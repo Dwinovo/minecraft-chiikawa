@@ -21,8 +21,9 @@ import com.dwinovo.chiikawa.anim.molang.MolangNode;
  * </pre>
  *
  * <h2>Constant channels</h2>
- * If the source uses the shorthand form {@code "rotation": {"vector": [..]}}
- * with no time keys, the channel is marked {@link #constant}: {@code times}
+ * If the source gives the channel a bare value rather than a time map
+ * ({@code "rotation": [x, y, z]}, or one number or Molang string for all three
+ * axes), the channel is marked {@link #constant}: {@code times}
  * is empty, {@code values} is exactly three floats, and {@code lerpModes}
  * is empty.
  *
