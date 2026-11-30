@@ -58,7 +58,7 @@ class AnimationBakerTest {
         assertSame("\"scale\": 0", "\"scale\": [0, 0, 0]");
         assertSame("\"position\": 2", "\"position\": [2, 2, 2]");
         assertSame("\"rotation\": 90", "\"rotation\": [90, 90, 90]");
-        assertSame("\"scale\": {\"vector\": 0.5}", "\"scale\": {\"vector\": [0.5, 0.5, 0.5]}");
+        assertSame("\"scale\": 0.5", "\"scale\": [0.5, 0.5, 0.5]");
         assertSame("\"scale\": \"0.5\"", "\"scale\": [0.5, 0.5, 0.5]");
     }
 
@@ -66,8 +66,8 @@ class AnimationBakerTest {
     void aKeyframeGivenAsAScalarBakesAsItsArray() {
         assertSame("\"scale\": {\"0\": 1, \"0.5\": 0, \"1\": 1}",
             "\"scale\": {\"0\": [1, 1, 1], \"0.5\": [0, 0, 0], \"1\": [1, 1, 1]}");
-        assertSame("\"rotation\": {\"0\": 10, \"1\": {\"vector\": 20}}",
-            "\"rotation\": {\"0\": [10, 10, 10], \"1\": {\"vector\": [20, 20, 20]}}");
+        assertSame("\"rotation\": {\"0\": 10, \"1\": 20}",
+            "\"rotation\": {\"0\": [10, 10, 10], \"1\": [20, 20, 20]}");
     }
 
     @Test
@@ -76,8 +76,8 @@ class AnimationBakerTest {
             "\"scale\": {\"0\": [1, 1, 1], \"0.5\": {\"pre\": [1, 1, 1], \"post\": [0, 0, 0]}, \"1\": [0, 0, 0]}");
         assertSame("\"scale\": {\"0\": 1, \"0.5\": {\"post\": 0}, \"1\": 1}",
             "\"scale\": {\"0\": [1, 1, 1], \"0.5\": {\"post\": [0, 0, 0]}, \"1\": [1, 1, 1]}");
-        assertSame("\"scale\": {\"0\": 1, \"0.5\": {\"pre\": {\"vector\": 0}}, \"1\": 1}",
-            "\"scale\": {\"0\": [1, 1, 1], \"0.5\": {\"pre\": {\"vector\": [0, 0, 0]}}, \"1\": [1, 1, 1]}");
+        assertSame("\"scale\": {\"0\": 1, \"0.5\": {\"pre\": 0}, \"1\": 1}",
+            "\"scale\": {\"0\": [1, 1, 1], \"0.5\": {\"pre\": [0, 0, 0]}, \"1\": [1, 1, 1]}");
     }
 
     @Test
