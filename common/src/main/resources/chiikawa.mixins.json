@@ -11,8 +11,7 @@
   "client": [
     "CameraAccessor",
     "GameRendererMixin",
-    "MinecraftAccessor",
-    "MinecraftMixin"
+    "MinecraftAccessor"
   ],
   "server": [],
   "injectors": {
