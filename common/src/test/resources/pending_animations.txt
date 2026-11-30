@@ -2,23 +2,9 @@
 # PetReaction), the first the flee errand's data names for a character to cower with and the sleep errand's to sleep with,
 # the pose and the moves of its part in each pastime, what it does for want of an animation to copy and the gesture of the
 # remarks it has a part in, that a character able
-# to reach it does not have yet, as `<character> <animation>`. The guitar is asked of Hachiware only, and the generic actions are
+# to reach it does not have yet, as `<character> <animation>`. The guitar and the photo are asked of Hachiware only, and the generic actions are
 # only what the others fall back to. AnimationBacklogTest holds the list to
 # the files both ways: a line for an animation that exists, or that the character cannot reach, fails it, and so does a
 # missing one with no line. Making an animation takes its line off; the list shrinks to empty.
 
-chiikawa photo
 chiikawa sleep_hug
-
-furuhonya photo
-
-
-kurimanju photo
-
-momonga photo
-
-rakko photo
-
-shisa photo
-
-usagi photo
