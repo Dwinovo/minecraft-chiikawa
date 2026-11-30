@@ -4,15 +4,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.Constants;
+import com.dwinovo.chiikawa.camera.PhotoScout;
 import com.dwinovo.chiikawa.data.ErrandSettingsData;
 import com.dwinovo.chiikawa.data.PastimeData;
 import com.dwinovo.chiikawa.data.PetRemarkData;
+import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandTunings;
 import com.dwinovo.chiikawa.entity.brain.errand.remark.PetRemark;
 import com.dwinovo.chiikawa.entity.job.impl.MusicianJob;
 import com.dwinovo.chiikawa.testing.AnimationFiles;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import net.minecraft.resources.Identifier;
@@ -31,19 +34,25 @@ import org.junit.jupiter.api.Test;
  * to empty as the animations are made.
  *
  * <p>A character is asked only for what it can reach. The first candidates of {@link PetActivity}, {@link PetAction} and
- * {@link PetReaction} are asked of every character, except those of an activity that belongs to a job only one
- * character can assume ({@link MusicianJob#PLAYER}, who plays the guitar), and the two generic actions, which only
+ * {@link PetReaction} are asked of every character, except those of an activity only one character comes to (the guitar
+ * of {@link MusicianJob#PLAYER}, the one job it alone can assume, and the photo of {@link PhotoScout#PHOTOGRAPHER}),
+ * which are asked of that character only, and the two generic actions, which only
  * the deprecated {@link com.dwinovo.chiikawa.entity.AbstractPet#triggerAnim} names and nothing calls: they are what
  * the other actions fall back to. The moves the scenes between pets name are data that needs the entity registry to
  * read, which a test outside a game has not. How a character cowers and sleeps, and what it does at the pastimes it has a part in
  * and when it makes a remark, are data that needs no registry, and are asked.
  */
 class AnimationBacklogTest {
+    /** The activities only one character comes to, and that character, as the code that lets it decides. */
+    private static final Map<PetActivity, Class<? extends AbstractPet>> ONLY_ONE_CHARACTER = Map.of(
+        PetActivity.PLAY_GUITAR, MusicianJob.PLAYER,
+        PetActivity.PHOTO, PhotoScout.PHOTOGRAPHER);
+
     /** @return the animation meant by each value of the enums, the first of its candidates, that the character can reach */
     private static Set<String> asked(String character) {
         Set<String> names = new TreeSet<>();
         Arrays.stream(PetActivity.values()).filter(activity -> activity != PetActivity.NONE)
-            .filter(activity -> activity != PetActivity.PLAY_GUITAR || plays(character))
+            .filter(activity -> !ONLY_ONE_CHARACTER.containsKey(activity) || is(character, ONLY_ONE_CHARACTER.get(activity)))
             .forEach(activity -> names.add(activity.animationCandidates().get(0)));
         Arrays.stream(PetAction.values())
             .filter(action -> action != PetAction.NONE && action != PetAction.GENERIC_USE_MAINHAND && action != PetAction.GENERIC_SWORD_ATTACK)
@@ -89,9 +98,9 @@ class AnimationBacklogTest {
         return flee.cowers().of(Identifier.fromNamespaceAndPath(Constants.MOD_ID, character)).get(0);
     }
 
-    /** @return whether the character is the one the musician job is open to, by the name of its class */
-    private static boolean plays(String character) {
-        return MusicianJob.PLAYER.getSimpleName().equalsIgnoreCase(character + "Pet");
+    /** @return whether the character is the one of this class, by the name of the class */
+    private static boolean is(String character, Class<? extends AbstractPet> type) {
+        return type.getSimpleName().equalsIgnoreCase(character + "Pet");
     }
 
     @BeforeAll
