@@ -12,6 +12,11 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     // Compile-only: the settings screen has a Mod Menu entry when Mod Menu is there, and the mod runs without it.
     modCompileOnly "maven.modrinth:modmenu:${modmenu_version}"
+    // Compile-only: pats on a pet end and squash it when PatPat is there, and the mod runs without it.
+    // The Forge build of PatPat is the one in Mojang names, which is what this project compiles in;
+    // the Fabric build is in intermediary and Loom refuses to remap it (built with a newer Loom).
+    // Only a class name and a method of PatPat are used, and those are the same in both builds.
+    compileOnly "maven.modrinth:patpat:${patpat_version}+forge"
     implementation 'io.github.jaredmdobson:concentus:1.0.2'
     include 'io.github.jaredmdobson:concentus:1.0.2'
 

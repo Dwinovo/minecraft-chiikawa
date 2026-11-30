@@ -93,6 +93,9 @@ dependencies {
 
     annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 
+    // Compile-only: pats on a pet end and squash it when PatPat is there, and the mod runs without it.
+    compileOnly "maven.modrinth:patpat:${patpat_version}+forge"
+
     // Audio decode libs. compileOnly: common references concentus/mp3spi classes directly (needed
     // to compile). Production gets them through jarJar, which Forge's JarInJar loads into the mod's layer;
     // dev runs do not have them (a jar on the dev classpath is a separate module the mod cannot read).
