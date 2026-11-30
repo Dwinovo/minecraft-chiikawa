@@ -10,8 +10,7 @@
   ],
   "client": [
     "CameraAccessor",
-    "CameraMixin",
-    "MinecraftMixin"
+    "CameraMixin"
   ],
   "server": [],
   "injectors": {
