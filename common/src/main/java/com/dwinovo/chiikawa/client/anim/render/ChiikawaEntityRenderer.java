@@ -17,6 +17,7 @@ import com.dwinovo.chiikawa.anim.pose.BoneVisibilityRule;
 import com.dwinovo.chiikawa.anim.pose.HeadLookInterceptor;
 import com.dwinovo.chiikawa.anim.pose.PoseComposer;
 import com.dwinovo.chiikawa.client.anim.render.layer.HeldItemLayer;
+import com.dwinovo.chiikawa.client.compat.patpat.PatPatCompat;
 import com.dwinovo.chiikawa.client.voice.SpeechBubbleRenderer;
 import com.dwinovo.chiikawa.voice.PetSpeech;
 import com.dwinovo.chiikawa.entity.AbstractPet;
@@ -329,7 +330,7 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
                        MultiBufferSource bufferSource, int packedLight) {
         ChiikawaRenderState state = new ChiikawaRenderState();
         fillRenderState(entity, state, partialTick);
-        renderState(entity, state, poseStack, bufferSource, packedLight);
+        renderState(entity, state, poseStack, bufferSource, packedLight, partialTick);
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         if (!drawingPortrait && entity instanceof AbstractPet pet) {
             // The bubble clears the name tag when there is one, which the renderer alone says.
@@ -338,7 +339,7 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
     }
 
     private void renderState(T entity, ChiikawaRenderState state, PoseStack poseStack,
-                             MultiBufferSource bufferSource, int packedLight) {
+                             MultiBufferSource bufferSource, int packedLight, float partialTick) {
         BakedModel model = ModelLibrary.get(state.modelKey);
         if (model == null) {
             return;
@@ -350,6 +351,8 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
         // Bedrock entity rendering — see ModelBaker for the X-mirror reasoning.
         rotBuf.identity().rotationY((float) Math.toRadians(180.0f - state.bodyRot));
         poseStack.mulPose(rotBuf);
+        // Where LivingEntityRenderer would let PatPat squash a patted mob and end its pat.
+        PatPatCompat.squashIfPatted(entity, poseStack, partialTick);
         poseStack.scale(PIXEL_SCALE, PIXEL_SCALE, PIXEL_SCALE);
 
         RenderType type = RenderType.entityCutoutNoCull(state.texture);

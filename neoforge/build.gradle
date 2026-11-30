@@ -67,6 +67,8 @@ configurations {
 }
 
 dependencies {
+    // Compile-only: pats on a pet end and squash it when PatPat is there, and the mod runs without it.
+    compileOnly "maven.modrinth:patpat:${patpat_version}+neoforge"
     implementation 'io.github.jaredmdobson:concentus:1.0.2'
     jarJar 'io.github.jaredmdobson:concentus:1.0.2'
 
