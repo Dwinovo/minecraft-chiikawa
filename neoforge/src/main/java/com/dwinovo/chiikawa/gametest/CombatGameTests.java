@@ -10,13 +10,17 @@ import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.data.WorkData;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetDirective;
+import com.dwinovo.chiikawa.entity.anim.PetAction;
 import com.dwinovo.chiikawa.entity.brain.errand.Outcome;
 import com.dwinovo.chiikawa.entity.brain.errand.decide.DecisionLog;
+import com.dwinovo.chiikawa.entity.brain.errand.step.LiveHandle;
+import com.dwinovo.chiikawa.entity.brain.errand.step.Release;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -46,6 +50,8 @@ public final class CombatGameTests {
     private static final int LEAVE_IT_TICKS = 400;
 
     private static final int STAND = 2;
+    /** Any cooldown: the cases that loose an arrow by hand look at the shot, not at what comes after it. */
+    private static final int COOLDOWN_TICKS = 20;
 
     /**
      * Night, and not for atmosphere: a zombie stood in the noon sun catches fire and loses
@@ -166,5 +172,57 @@ public final class CombatGameTests {
                 "an archer with an empty quiver hurt something anyway");
             helper.succeed();
         });
+    }
+
+    /**
+     * A loosed arrow is seen loosed: the bow's release is the action the pet's watchers are told of, as its draw is. The
+     * step is run by hand on a pet whose mind is not ticked, so that nothing else it might do is told of in between.
+     */
+    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = 40)
+    public static void an_archer_that_looses_an_arrow_plays_the_release(GameTestHelper helper) {
+        AbstractPet pet = stillArcher(helper);
+        Zombie zombie = stillZombie(helper);
+        pet.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, zombie);
+
+        loose(pet, new Release(zombie.getUUID(), COOLDOWN_TICKS));
+
+        helper.assertTrue(count(pet, Items.ARROW) == ARROWS - 1, "the archer did not loose an arrow");
+        helper.assertTrue(pet.lastAction() == PetAction.BOW_RELEASE, "the shot was told as " + pet.lastAction());
+        helper.succeed();
+    }
+
+    /** With no foe left to shoot at, the bow comes down with nothing loosed, and no shot is shown either. */
+    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = 40)
+    public static void an_archer_with_no_foe_left_plays_no_release(GameTestHelper helper) {
+        AbstractPet pet = stillArcher(helper);
+        Zombie zombie = stillZombie(helper);
+
+        loose(pet, new Release(zombie.getUUID(), COOLDOWN_TICKS));
+
+        helper.assertTrue(count(pet, Items.ARROW) == ARROWS, "the archer loosed an arrow at no foe");
+        helper.assertTrue(pet.lastAction() == PetAction.NONE, "with nothing loosed, " + pet.lastAction() + " was told");
+        helper.succeed();
+    }
+
+    /** An archer with a quiver whose mind is not ticked, so that nothing but the step at hand moves it. */
+    private static AbstractPet stillArcher(GameTestHelper helper) {
+        AbstractPet pet = holding(ownedPet(helper, new BlockPos(3, STAND, 4)), Items.BOW);
+        pet.setNoAi(true);
+        pet.pockets().stow(new ItemStack(Items.ARROW, ARROWS));
+        return pet;
+    }
+
+    private static Zombie stillZombie(GameTestHelper helper) {
+        Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(10, STAND, 4));
+        zombie.setNoAi(true);
+        return zombie;
+    }
+
+    /** Runs the release as the executor does: it begins, takes its one tick and lets go. */
+    private static void loose(AbstractPet pet, Release release) {
+        LiveHandle handle = new LiveHandle(pet);
+        release.begin(handle);
+        release.tick(handle);
+        release.release(handle);
     }
 }
