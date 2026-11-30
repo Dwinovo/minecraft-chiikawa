@@ -20,7 +20,7 @@ public class KurimanjuRenderer extends ChiikawaEntityRenderer<KurimanjuPet> {
         addBoneVisibilityRule("Mouth3", state -> isTalking(state));
         // Its yawn at an exam: the exam opens the mouth for it, and keeps it shut otherwise.
         addBoneVisibilityRule("Mouth3", ShownDuring.any("exam"));
-        addBoneVisibilityRule("HappyEyes", ShownDuring.any("happy", "yawn", "sleep", "drink", "sigh"));
-        addBoneVisibilityRule("Dots", ShownDuring.any("confused"));
+        addBoneVisibilityRule("HappyEyes", ShownDuring.any("happy", "yawn", "sleep", "drink", "sigh", "revive"));
+        addBoneVisibilityRule("Dots", ShownDuring.any("confused", "scratch_head"));
     }
 }
