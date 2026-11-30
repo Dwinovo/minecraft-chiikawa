@@ -27,6 +27,8 @@ dependencies {
     // fabric and neoforge both bundle mixinextras, so it is safe to use it in common
     compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.3.5'
+    // PatPat (mojmap, NeoForge build) is only named by compat.patpat.PatPatBridge; never bundled.
+    compileOnly "maven.modrinth:patpat:${patpat_version}+neoforge"
     api 'io.github.jaredmdobson:concentus:1.0.2'
     // Compile-only: MP3 decoding via mp3spi/JLayer. The actual jars are bundled (jar-in-jar)
     // by each loader; we reference the providers directly to avoid module-path SPI lookup.
