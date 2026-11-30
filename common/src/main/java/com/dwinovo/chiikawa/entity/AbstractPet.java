@@ -1001,6 +1001,14 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     }
 
     /**
+     * The one-shot action this pet was last asked to play, as the synced trigger carries it to its watchers;
+     * {@link PetAction#NONE} before any. The server's copy is what the clients are told, so it can be read on either side.
+     */
+    public PetAction lastAction() {
+        return PetAction.fromNetworkId(entityData.get(ANIM_TRIGGER) & 0xFF);
+    }
+
+    /**
      * Bumps the synced reaction trigger so clients can play short emotional
      * feedback on its own layer.
      *
@@ -1036,7 +1044,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         int seq = packed >>> 8;
         if (seq == 0 || seq == lastSeenTriggerSeq) return;
         lastSeenTriggerSeq = seq;
-        PetAction action = PetAction.fromNetworkId(packed & 0xFF);
+        PetAction action = lastAction();
         if (action != PetAction.NONE) {
             playActionAnimation(action);
         }
