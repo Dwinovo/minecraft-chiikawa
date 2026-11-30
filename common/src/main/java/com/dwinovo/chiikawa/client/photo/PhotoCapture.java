@@ -4,9 +4,7 @@ import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.mixin.CameraAccessor;
 import com.dwinovo.chiikawa.mixin.GameRendererAccessor;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.GpuFormat;
 import java.util.OptionalDouble;
 import java.util.function.Consumer;
 import net.minecraft.client.Camera;
@@ -19,14 +17,16 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.HitResult;
-import org.jetbrains.annotations.Nullable;
 import org.joml.Vector4f;
 
 /**
- * Draws the world once from an entity's eyes, without the player seeing any of it: into a
- * render target of its own, the size of the window, which the game and a shader pack are
- * told is the one they draw into. The player's screen does not flicker or jump, and what
- * comes out is the frame the game draws, shaders and all.
+ * Draws the world once from an entity's eyes, without the player seeing any of it: into the
+ * game's own main render target, the one it draws every frame into. Every renderer follows
+ * that target, so shaders, Sodium and Distant Horizons need no help; a target of our own
+ * would confuse the ones that track targets (Iris with Distant Horizons re-attaches the
+ * wrong depth and the far terrain draws over the near). The photo is taken during a client
+ * tick, and the next frame redraws the whole target before it is shown, so the player
+ * never sees it. What comes out is the frame the game draws, shaders and all.
  *
  * <p>Everything about the player's game that the frame has to differ in is changed, and put
  * back before this returns, whatever happens in between: whose eyes it is, how the camera
@@ -35,8 +35,8 @@ import org.joml.Vector4f;
  * also resets the screen effect the player has on.
  */
 public final class PhotoCapture {
-    /** The target the frame is being drawn into, while it is. */
-    private static volatile RenderTarget inUse;
+    /** Whether a frame is being drawn now. */
+    private static volatile boolean drawing;
     /** The lens it is being drawn through, in degrees, while it is. */
     private static volatile double lens = Double.NaN;
 
@@ -47,15 +47,9 @@ public final class PhotoCapture {
     private PhotoCapture() {
     }
 
-    /** @return the render target the game is to draw into now, or nothing when no photo is being taken */
-    @Nullable
-    public static RenderTarget targetInUse() {
-        return inUse;
-    }
-
     /** @return whether a photo is being drawn now */
     public static boolean isDrawing() {
-        return inUse != null;
+        return drawing;
     }
 
     /**
@@ -94,12 +88,9 @@ public final class PhotoCapture {
         HitResult hit = minecraft.hitResult;
         Entity pointedAt = minecraft.crosshairPickEntity;
 
-        RenderTarget target = new TextureTarget("Chiikawa photo", width, height, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
-        boolean read = false;
+        RenderTarget target = renderer.mainRenderTarget();
         try {
-            RenderSystem.getDevice().createCommandEncoder()
-                .clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(), target.getDepthTexture(), 0.0);
-            inUse = target;
+            drawing = true;
 
             if (!hudHidden) {
                 minecraft.gui.hud.toggle();
@@ -117,24 +108,21 @@ public final class PhotoCapture {
             renderer.update(minecraft.getDeltaTracker());
             renderer.extract(minecraft.getDeltaTracker(), true);
             placeTerrain(renderer);
+            // Prepared the way the game prepares it for a frame, before the level is drawn.
+            RenderSystem.getDevice().createCommandEncoder()
+                .clearColorAndDepthTextures(target.getColorTexture(), new Vector4f(), target.getDepthTexture(), 0.0);
             renderer.renderLevel();
 
             // The game hands the pixels over once the graphics card has finished with them, a few frames on.
             Screenshot.takeScreenshot(target, image -> {
                 try (image) {
                     done.accept(new Frame(image.getPixelsABGR(), image.getWidth(), image.getHeight()));
-                } finally {
-                    target.destroyBuffers();
                 }
             });
-            read = true;
         } catch (RuntimeException ex) {
             Constants.LOG.error("[chiikawa-photo] Could not draw a photo", ex);
         } finally {
-            inUse = null;
-            if (!read) {
-                target.destroyBuffers();
-            }
+            drawing = false;
             camera.setEntity(cameraEntity);
             eyes.chiikawa$setEyeHeight(eyeHeight);
             eyes.chiikawa$setEyeHeightOld(eyeHeightOld);
