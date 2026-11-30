@@ -17,6 +17,7 @@ import com.dwinovo.chiikawa.anim.pose.BoneVisibilityRule;
 import com.dwinovo.chiikawa.anim.pose.HeadLookInterceptor;
 import com.dwinovo.chiikawa.anim.pose.PoseComposer;
 import com.dwinovo.chiikawa.client.anim.render.layer.HeldItemLayer;
+import com.dwinovo.chiikawa.client.compat.patpat.PatPatCompat;
 import com.dwinovo.chiikawa.client.voice.SpeechBubbleRenderer;
 import com.dwinovo.chiikawa.voice.PetSpeech;
 import com.dwinovo.chiikawa.entity.AbstractPet;
@@ -358,6 +359,8 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
         // Bedrock entity rendering — see ModelBaker for the X-mirror reasoning.
         rotBuf.identity().rotationY((float) Math.toRadians(180.0f - state.bodyRot));
         poseStack.last().rotate(rotBuf);
+        // Where LivingEntityRenderer would let PatPat squash a patted mob and end its pat.
+        PatPatCompat.squashIfPatted(state, poseStack);
         poseStack.scale(PIXEL_SCALE, PIXEL_SCALE, PIXEL_SCALE);
 
         RenderType type = RenderType.entityCutoutNoCull(state.texture);
