@@ -32,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BaseSpawner;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -101,6 +102,10 @@ public final class ManualScene {
         if (actor.pet().isPresent()) {
             var type = BuiltInRegistries.ENTITY_TYPE.getOptional(actor.pet().get());
             if (type.isPresent() && type.get().create(Minecraft.getInstance().level, EntitySpawnReason.LOAD) instanceof AbstractPet pet) {
+                // Made here, a pet gets no id (a client level hands out none), and whatever draws
+                // it may ask for one. It takes the id vanilla gives its own entity that is only
+                // ever drawn, the mob turning in a spawner.
+                BaseSpawner.SET_DISPLAY_ENTITY_ID.process(pet);
                 return Optional.of(new StagedPet(actor, dress(pet, actor)));
             }
             Constants.LOG.warn("[chiikawa-manual] {} is not a pet, so it is left out of its panel", actor.pet().get());
