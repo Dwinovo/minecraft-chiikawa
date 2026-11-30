@@ -97,6 +97,10 @@ dependencies {
 
     annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 
+    // Compile-only: common names PatPat in one class. PatPat has no Forge build for this version, so it
+    // never loads here; the NeoForge build is the one in Mojang names, which is what this project compiles in.
+    compileOnly "maven.modrinth:patpat:${patpat_version}+neoforge"
+
     // Audio decode libs. compileOnly: common references concentus/mp3spi classes directly (needed
     // to compile). Production gets them through jarJar, which Forge's JarInJar loads into the mod's layer;
     // dev runs do not have them (a jar on the dev classpath is a separate module the mod cannot read).
