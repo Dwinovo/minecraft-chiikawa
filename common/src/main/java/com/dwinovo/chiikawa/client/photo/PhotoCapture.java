@@ -3,7 +3,6 @@ package com.dwinovo.chiikawa.client.photo;
 import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.mixin.CameraAccessor;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Optional;
@@ -16,13 +15,15 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.HitResult;
-import org.jetbrains.annotations.Nullable;
 
 /**
- * Draws the world once from an entity's eyes, without the player seeing any of it: into a
- * render target of its own, the size of the window, which the game and a shader pack are
- * told is the one they draw into. The player's screen does not flicker or jump, and what
- * comes out is the frame the game draws, shaders and all.
+ * Draws the world once from an entity's eyes, without the player seeing any of it: into the
+ * game's own main render target, the one it draws every frame into. Every renderer follows
+ * that target, so shaders, Sodium and Distant Horizons need no help; a target of our own
+ * would confuse the ones that track targets (Iris with Distant Horizons re-attaches the
+ * wrong depth and the far terrain draws over the near). The photo is taken during a client
+ * tick, and the next frame redraws the whole target before it is shown, so the player
+ * never sees it. What comes out is the frame the game draws, shaders and all.
  *
  * <p>Everything about the player's game that the frame has to differ in is changed, and put
  * back before this returns, whatever happens in between: whose eyes it is, how the camera
@@ -31,8 +32,8 @@ import org.jetbrains.annotations.Nullable;
  * also resets the screen effect the player has on.
  */
 public final class PhotoCapture {
-    /** The target the frame is being drawn into, while it is. */
-    private static volatile RenderTarget inUse;
+    /** Whether a frame is being drawn now. */
+    private static volatile boolean drawing;
     /** The lens it is being drawn through, in degrees, while it is. */
     private static volatile double lens = Double.NaN;
 
@@ -43,15 +44,9 @@ public final class PhotoCapture {
     private PhotoCapture() {
     }
 
-    /** @return the render target the game is to draw into now, or nothing when no photo is being taken */
-    @Nullable
-    public static RenderTarget targetInUse() {
-        return inUse;
-    }
-
     /** @return whether a photo is being drawn now */
     public static boolean isDrawing() {
-        return inUse != null;
+        return drawing;
     }
 
     /**
@@ -89,11 +84,9 @@ public final class PhotoCapture {
         HitResult hit = minecraft.hitResult;
         Entity pointedAt = minecraft.crosshairPickEntity;
 
-        RenderTarget target = new TextureTarget(width, height, true, Minecraft.ON_OSX);
+        RenderTarget target = minecraft.getMainRenderTarget();
         try {
-            target.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-            target.clear(Minecraft.ON_OSX);
-            inUse = target;
+            drawing = true;
 
             options.hideGui = true;
             options.setCameraType(CameraType.FIRST_PERSON);
@@ -105,8 +98,9 @@ public final class PhotoCapture {
             eyes.chiikawa$setEyeHeightOld(viewpoint.getEyeHeight());
             camera.reset();
 
-            minecraft.levelRenderer.graphicsChanged();
-            target.bindWrite(false);
+            // Prepared the way the game prepares it for a frame, before the level is drawn.
+            target.clear(Minecraft.ON_OSX);
+            target.bindWrite(true);
             renderer.renderLevel(minecraft.getFrameTime(), 0L, new PoseStack());
 
             NativeImage image = Screenshot.takeScreenshot(target);
@@ -119,8 +113,7 @@ public final class PhotoCapture {
             Constants.LOG.error("[chiikawa-photo] Could not draw a photo", ex);
             return Optional.empty();
         } finally {
-            inUse = null;
-            target.destroyBuffers();
+            drawing = false;
             minecraft.cameraEntity = cameraEntity;
             eyes.chiikawa$setEyeHeight(eyeHeight);
             eyes.chiikawa$setEyeHeightOld(eyeHeightOld);
@@ -131,8 +124,7 @@ public final class PhotoCapture {
             renderer.setRenderBlockOutline(true);
             minecraft.hitResult = hit;
             minecraft.crosshairPickEntity = pointedAt;
-            minecraft.levelRenderer.graphicsChanged();
-            minecraft.getMainRenderTarget().bindWrite(true);
+            target.bindWrite(true);
         }
     }
 }
