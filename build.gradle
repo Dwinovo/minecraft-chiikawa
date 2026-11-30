@@ -1,8 +1,9 @@
 plugins {
     // see https://fabricmc.net/develop/ for new versions
-    id 'fabric-loom' version '1.14-SNAPSHOT' apply false
+    // 本分支的 Minecraft 带混淆,用 Loom 的重映射版插件(26.x 是 net.fabricmc.fabric-loom)
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.6' apply false
     // see https://projects.neoforged.net/neoforged/moddevgradle for new versions
-    id 'net.neoforged.moddev' version '2.0.140' apply false
+    id 'net.neoforged.moddev' version '2.0.149' apply false
 }
 
 
