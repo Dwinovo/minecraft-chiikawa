@@ -35,6 +35,12 @@ import net.minecraft.world.phys.Vec3;
  * do next, and by the debug command, so it must not change the world or the pet.
  */
 public final class PhotoScout {
+    /**
+     * The one character that takes photos: Hachiware, who loves to. What the animation backlog asks the others of is
+     * read from here too.
+     */
+    public static final Class<? extends AbstractPet> PHOTOGRAPHER = HachiwarePet.class;
+
     private PhotoScout() {
     }
 
@@ -63,8 +69,7 @@ public final class PhotoScout {
     }
 
     public static PhotoOutlook outlook(AbstractPet pet) {
-        // Only Hachiware: the one who loves taking photos.
-        if (!(pet instanceof HachiwarePet)) {
+        if (!PHOTOGRAPHER.isInstance(pet)) {
             return PhotoOutlook.NONE;
         }
         Optional<Equipped> equipped = equipped(pet);
