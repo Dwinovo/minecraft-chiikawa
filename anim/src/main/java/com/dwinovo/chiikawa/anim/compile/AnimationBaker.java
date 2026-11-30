@@ -23,10 +23,12 @@ import java.util.Map;
  * {@link BakedAnimation}s, expressed against a specific {@link BakedModel}'s
  * bone layout.
  *
- * <p>The animation file schema is heterogeneous (a channel can be a constant
- * vector, a keyframe map, with shorthand or pre/post forms), so we walk the
- * raw {@code JsonObject} rather than introducing a Gson POJO layer that would
- * otherwise be mostly {@code JsonElement} fields anyway.
+ * <p>The file is read the way Blockbench writes it: a channel is a bare value
+ * (a number, a Molang string or {@code [x, y, z]}) or a map from time to
+ * keyframe, and a keyframe is a bare value or {@code {pre, post, lerp_mode}}.
+ * Those shapes differ by JSON type, so we walk the raw {@code JsonObject}
+ * rather than introducing a Gson POJO layer that would otherwise be mostly
+ * {@code JsonElement} fields anyway.
  *
  * <h2>Numbers vs Molang</h2>
  * Each scalar slot can be either a numeric literal or a Molang expression
@@ -104,7 +106,7 @@ public final class AnimationBaker {
 
     private static void bakeChannel(int boneIdx, byte type, JsonElement data, List<BakedBoneChannel> out) {
         if (isVectorValue(data)) {
-            // Bare shorthand ("rotation": [x, y, z], or "scale": 0 for all three axes).
+            // A bare value is the constant form ("rotation": [x, y, z], or "scale": 0 for all three axes).
             Vec3WithMolang v = readVec3(data);
             applyMirrorAndUnits(v, type);
             if (isConstantIdentity(type, v)) return;
@@ -113,15 +115,6 @@ public final class AnimationBaker {
         }
         if (!data.isJsonObject()) return;
         JsonObject obj = data.getAsJsonObject();
-
-        // Detect form: shorthand "vector" with no time keys = constant channel.
-        if (obj.has("vector") && !hasTimeKeys(obj)) {
-            Vec3WithMolang v = readVec3(obj.get("vector"));
-            applyMirrorAndUnits(v, type);
-            if (isConstantIdentity(type, v)) return;
-            out.add(new BakedBoneChannel(boneIdx, type, true, EMPTY_FLOATS, v.num, EMPTY_BYTES, v.molang));
-            return;
-        }
 
         // Keyframed form: gather all numeric keys, sort by time.
         List<TimedKey> keys = new ArrayList<>(obj.size());
@@ -158,26 +151,20 @@ public final class AnimationBaker {
                 post = v.shallowCopy();
             } else {
                 JsonObject kf = key.value.getAsJsonObject();
-                if (kf.has("vector")) {
-                    Vec3WithMolang v = readVec3(kf.get("vector"));
-                    pre = v;
-                    post = v.shallowCopy();
+                JsonElement preEl = kf.get("pre");
+                JsonElement postEl = kf.get("post");
+                if (preEl == null && postEl == null) {
+                    pre = Vec3WithMolang.zero();
+                    post = Vec3WithMolang.zero();
+                } else if (preEl == null) {
+                    post = readVec3(postEl);
+                    pre = post.shallowCopy();
+                } else if (postEl == null) {
+                    pre = readVec3(preEl);
+                    post = pre.shallowCopy();
                 } else {
-                    JsonElement preEl = kf.get("pre");
-                    JsonElement postEl = kf.get("post");
-                    if (preEl == null && postEl == null) {
-                        pre = Vec3WithMolang.zero();
-                        post = Vec3WithMolang.zero();
-                    } else if (preEl == null) {
-                        post = readVec3FromKfPart(postEl);
-                        pre = post.shallowCopy();
-                    } else if (postEl == null) {
-                        pre = readVec3FromKfPart(preEl);
-                        post = pre.shallowCopy();
-                    } else {
-                        pre = readVec3FromKfPart(preEl);
-                        post = readVec3FromKfPart(postEl);
-                    }
+                    pre = readVec3(preEl);
+                    post = readVec3(postEl);
                 }
                 if (kf.has("lerp_mode")) {
                     JsonElement lm = kf.get("lerp_mode");
@@ -248,18 +235,6 @@ public final class AnimationBaker {
         return true;
     }
 
-    private static boolean hasTimeKeys(JsonObject obj) {
-        for (String key : obj.keySet()) {
-            try {
-                Float.parseFloat(key);
-                return true;
-            } catch (NumberFormatException ignored) {
-                // not a numeric key
-            }
-        }
-        return false;
-    }
-
     /**
      * Whether {@code el} is a vector value in one of the forms Bedrock allows wherever a vector
      * stands: an array, or a single number or Molang string, which means that value on all
@@ -310,15 +285,6 @@ public final class AnimationBaker {
                 v.molang[i] = MolangCompiler.compile(s);
             }
         }
-    }
-
-    /** A keyframe's {@code pre} or {@code post}: a vector value, or an object holding it as {@code vector}. */
-    private static Vec3WithMolang readVec3FromKfPart(JsonElement kfPart) {
-        if (kfPart == null) return Vec3WithMolang.zero();
-        if (kfPart.isJsonObject()) {
-            return readVec3(kfPart.getAsJsonObject().get("vector"));
-        }
-        return readVec3(kfPart);
     }
 
     /**
