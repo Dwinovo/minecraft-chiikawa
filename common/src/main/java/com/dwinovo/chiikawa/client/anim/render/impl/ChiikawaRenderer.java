@@ -23,6 +23,6 @@ public class ChiikawaRenderer extends ChiikawaEntityRenderer<ChiikawaPet> {
         addBoneVisibilityRule("HappyEyes", ShownDuring.any("happy", "sleep", "revive"));
         addBoneVisibilityRule("CryEyes", ShownDuring.any("hurt", "yawn", "cry"));
         addBoneVisibilityRule("Tears", ShownDuring.any("hurt", "cry", "revive"));
-        addBoneVisibilityRule("Sweat", ShownDuring.any("confused", "exam"));
+        addBoneVisibilityRule("Sweat", ShownDuring.any("confused", "scratch_head", "exam"));
     }
 }
