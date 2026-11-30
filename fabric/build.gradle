@@ -8,6 +8,9 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     // Compile-only: the settings screen has a Mod Menu entry when Mod Menu is there, and the mod runs without it.
     compileOnly "maven.modrinth:modmenu:${modmenu_version}"
+    // Compile-only: pats on a pet end and squash it when PatPat is there, and the mod runs without it.
+    // The game is unobfuscated from here on, so the Fabric build of PatPat is in the names this project compiles in.
+    compileOnly "maven.modrinth:patpat:${patpat_version}+fabric"
     implementation 'io.github.jaredmdobson:concentus:1.0.2'
     include 'io.github.jaredmdobson:concentus:1.0.2'
 
