@@ -7,85 +7,18 @@
 # the files both ways: a line for an animation that exists, or that the character cannot reach, fails it, and so does a
 # missing one with no line. Making an animation takes its line off; the list shrinks to empty.
 
-chiikawa bow_draw
-chiikawa bow_release
-chiikawa deposit
-chiikawa harvest
 chiikawa photo
-chiikawa pickup
-chiikawa plant
-chiikawa scratch_head
-chiikawa slash
 chiikawa sleep_hug
 
-furuhonya bow_draw
-furuhonya bow_release
-furuhonya deposit
-furuhonya harvest
 furuhonya photo
-furuhonya pickup
-furuhonya plant
-furuhonya revive
-furuhonya scratch_head
-furuhonya slash
 
-hachiware bow_draw
-hachiware bow_release
-hachiware deposit
-hachiware harvest
-hachiware pickup
-hachiware plant
-hachiware slash
 
-kurimanju bow_draw
-kurimanju bow_release
-kurimanju deposit
-kurimanju harvest
 kurimanju photo
-kurimanju pickup
-kurimanju plant
-kurimanju revive
-kurimanju scratch_head
-kurimanju slash
 
-momonga bow_draw
-momonga bow_release
-momonga deposit
-momonga harvest
 momonga photo
-momonga pickup
-momonga plant
-momonga scratch_head
-momonga slash
 
-rakko bow_draw
-rakko bow_release
-rakko deposit
-rakko harvest
 rakko photo
-rakko pickup
-rakko plant
-rakko revive
-rakko scratch_head
-rakko slash
 
-shisa bow_draw
-shisa bow_release
-shisa deposit
-shisa harvest
 shisa photo
-shisa pickup
-shisa plant
-shisa scratch_head
-shisa slash
 
-usagi bow_draw
-usagi bow_release
-usagi deposit
-usagi harvest
 usagi photo
-usagi pickup
-usagi plant
-usagi revive
-usagi scratch_head
-usagi slash
