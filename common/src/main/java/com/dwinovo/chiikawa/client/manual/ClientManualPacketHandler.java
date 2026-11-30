@@ -9,6 +9,6 @@ public final class ClientManualPacketHandler {
     }
 
     public static void open() {
-        Minecraft.getInstance().setScreenAndShow(new HandbookScreen());
+        Minecraft.getInstance().gui.setScreen(new HandbookScreen());
     }
 }

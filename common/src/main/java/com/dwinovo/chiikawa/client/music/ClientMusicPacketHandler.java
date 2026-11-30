@@ -16,7 +16,7 @@ public final class ClientMusicPacketHandler {
         if (minecraft.gui.screen() instanceof MusicBoxScreen screen && screen.handIndex() == payload.handIndex()) {
             screen.replaceTracks(payload.tracks());
         } else if (payload.openScreen()) {
-            minecraft.setScreenAndShow(new MusicBoxScreen(payload.handIndex(), payload.tracks()));
+            minecraft.gui.setScreen(new MusicBoxScreen(payload.handIndex(), payload.tracks()));
         }
     }
 
