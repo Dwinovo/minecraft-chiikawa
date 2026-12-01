@@ -3,6 +3,9 @@ package com.dwinovo.chiikawa.testing;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.Constants;
+import com.dwinovo.chiikawa.anim.baked.BakedAnimation;
+import com.dwinovo.chiikawa.anim.baked.BakedModel;
+import com.dwinovo.chiikawa.anim.compile.AnimationBaker;
 import com.dwinovo.chiikawa.anim.compile.ModelBaker;
 import com.dwinovo.chiikawa.anim.format.BedrockGeoFile;
 import com.dwinovo.chiikawa.client.anim.BedrockResourceLoader;
@@ -66,6 +69,28 @@ public final class AnimationFiles {
         assertTrue(Files.isRegularFile(file), character + " has animations and no model at " + file);
         try (Reader reader = Files.newBufferedReader(file)) {
             return new TreeSet<>(ModelBaker.bake(new Gson().fromJson(reader, BedrockGeoFile.class)).boneIndex.keySet());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** @return the model of a character, baked as the game bakes it */
+    public static BakedModel bakedModel(String character) {
+        Path file = MODELS.resolve(character + BedrockResourceLoader.JSON_EXTENSION);
+        assertTrue(Files.isRegularFile(file), character + " has animations and no model at " + file);
+        try (Reader reader = Files.newBufferedReader(file)) {
+            return ModelBaker.bake(new Gson().fromJson(reader, BedrockGeoFile.class));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** @return the animations of a character's file, baked against its model as the game bakes them, by name */
+    public static Map<String, BakedAnimation> bakedAnimations(String character) {
+        Path file = ANIMATIONS.resolve(character + BedrockResourceLoader.JSON_EXTENSION);
+        try {
+            JsonObject root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            return new TreeMap<>(AnimationBaker.bake(root, bakedModel(character)));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
