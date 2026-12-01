@@ -28,7 +28,7 @@
 				{
 					"name": "UpBody",
 					"parent": "AllBody",
-					"pivot": [0, 0.25, 0]
+					"pivot": [0, 1.2538, -0.34497]
 				},
 				{
 					"name": "MUpperBody",
@@ -38,22 +38,22 @@
 				{
 					"name": "UpperBody",
 					"parent": "MUpperBody",
-					"pivot": [0, 0.25, 0]
+					"pivot": [0, 1.2538, -0.34497]
 				},
 				{
 					"name": "AllHead",
 					"parent": "UpperBody",
-					"pivot": [0, 9.25, -0.5]
+					"pivot": [0, 5.3738, -0.4976]
 				},
 				{
 					"name": "MHead",
 					"parent": "AllHead",
-					"pivot": [0, 9.25, -0.5]
+					"pivot": [0, 5.3738, -0.4976]
 				},
 				{
 					"name": "Head",
 					"parent": "MHead",
-					"pivot": [0, 8.98, -0.4976],
+					"pivot": [0, 5.3738, -0.4976],
 					"cubes": [
 						{
 							"origin": [-3.76, 5.69089, -4.6866],
@@ -2071,7 +2071,7 @@
 				},
 				{
 					"name": "Body",
-					"parent": "DownBody",
+					"parent": "UpperBody",
 					"pivot": [0, 3.82489, -0.34497],
 					"cubes": [
 						{
