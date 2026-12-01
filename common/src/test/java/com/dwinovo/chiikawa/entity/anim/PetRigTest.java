@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
  * feet, head turned at its own middle), so any lean slid the head off the body.
  */
 class PetRigTest {
-    private static final String HACHIWARE = "hachiware";
     private static final List<String> BONES = List.of("UpBody", "UpperBody", "Body", "AllHead", "MHead", "Head");
 
     @Test
@@ -42,9 +41,7 @@ class PetRigTest {
                         + pivot(allHead) + ", so the head chain does not turn about one neck");
                 }
             }
-            // Hachiware, whose rig the rest copy, keeps UpBody and UpperBody 0.5 px apart in depth (and 0.05 in height): the
-            // models are not to be touched for this, and HeadOnNeckTest holds that its head stays on the neck all the same.
-            if (!HACHIWARE.equals(character) && !samePivot(bone(model, "UpBody"), bone(model, "UpperBody"))) {
+            if (!samePivot(bone(model, "UpBody"), bone(model, "UpperBody"))) {
                 wrong.add(character + ": UpBody pivots at " + pivot(bone(model, "UpBody")) + " and UpperBody at "
                     + pivot(bone(model, "UpperBody")) + ", so the two do not bend at one waist");
             }
