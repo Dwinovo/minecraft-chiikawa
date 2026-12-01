@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -101,7 +102,7 @@ public final class PhotoCapture {
             // Prepared the way the game prepares it for a frame, before the level is drawn.
             target.clear(Minecraft.ON_OSX);
             target.bindWrite(true);
-            renderer.renderLevel(minecraft.getFrameTime(), 0L, new PoseStack());
+            renderer.renderLevel(minecraft.getFrameTime(), Util.getNanos(), new PoseStack());
 
             NativeImage image = Screenshot.takeScreenshot(target);
             try {
