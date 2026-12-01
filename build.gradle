@@ -1,6 +1,6 @@
 plugins {
-    id 'fabric-loom' version '1.6-SNAPSHOT' apply(false)
-    id 'net.neoforged.moddev.legacyforge' version '2.0.77' apply(false)
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.6' apply(false)
+    id 'net.neoforged.moddev.legacyforge' version '2.0.149' apply(false)
 }
 
 // 本分支的第二个 loader:1.20.6+ 是 neoforge,1.20.1–1.20.4 是 forge。由 settings.gradle 决定,这里只是读出来。
@@ -87,18 +87,15 @@ tasks.register('releaseJars', Sync) {
         }
     }
     // 成品出自哪个任务:Loom 要重映射时是 remapJar(26.1+ 原生 Mojang 名,没有这一步,就是 jar);
-    // moddev 把 jarJar 的内嵌库直接打进 jar;ForgeGradle 的 jarJar 另出一个 -all,内嵌了音频库的是它。
+    // moddev 把 jarJar 的内嵌库直接打进 jar;Forge 的成品是 jarJar 内嵌了音频库、再由 renamer 换成 SRG 名的那个 -all(renameJarJar)。
     def shipped = [
         fabric  : { p -> p.tasks.findByName('remapJar') ?: p.tasks.getByName('jar') },
         neoforge: { p -> p.tasks.getByName('jar') },
-        forge   : { p -> p.tasks.getByName('jarJar') },
+        forge   : { p -> p.tasks.getByName('renameJarJar') },
     ]
     loaders.each { loader ->
         from({ shipped[loader](project(":${loader}")) }) { into loader }
     }
-    // Forge 的成品还要过一道 reobf(official 名换成 SRG 名),它原地改写 jarJar 的产物,由 build 挂上、
-    // 不是 jarJar 自己的一步。只依赖 jarJar 的话拷走的是改写前的开发 jar,线上一调 MC 的方法就 NoSuchMethodError。
-    if (secondLoader == 'forge') dependsOn ':forge:reobfJarJar'
     // 数据生成的哈希缓存(.cache/)由 processResources 排除;这里对收进来的成品再查一遍,防止回归。
     doLast {
         fileTree(destinationDir) { include '**/*.jar' }.each { jar ->

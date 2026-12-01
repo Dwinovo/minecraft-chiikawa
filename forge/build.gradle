@@ -2,8 +2,10 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'multiloader-loader'
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
-    id 'org.spongepowered.mixin' version '0.7.+'
+    id 'net.minecraftforge.gradle' version '7.0.41'
+    // Forge 1.20.x runs on SRG names in production: the renamer turns the dev jar into the one players get.
+    id 'net.minecraftforge.renamer' version '1.2.0'
+    id 'net.minecraftforge.jarjar' version '0.2.3'
 }
 
 version = project.version
@@ -11,52 +13,35 @@ group = project.group
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-// Carries the exploded audio-lib classes into the mod's own MOD_CLASSES for dev runs (see
-// extractDevAudioLibs below). Declared before the minecraft{} block so the runs can reference it.
-sourceSets {
-    devlibs
-}
-
-configurations {
-    devAudioLibs
-}
-
 minecraft {
     mappings channel: 'official', version: minecraft_version
-    copyIdeResources = true
 
     runs {
         configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                    source sourceSets.devlibs
-                }
-            }
+            workingDir.convention layout.projectDirectory.dir('run')
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
         }
 
-        client {
-        }
+        register('client')
 
-        server {
+        register('server') {
             args '--nogui'
         }
+
         // Headless batch of the in-game cases: ./gradlew :forge:runGameTestServer
         // Its exit code is the number of failures, so CI reads it without parsing a log.
-        gameTestServer {
-            workingDirectory project.file('runs/gametestserver')
-            property 'forge.enabledGameTestNamespaces', mod_id
+        register('gameTestServer') {
+            workingDir = layout.projectDirectory.dir('runs/gametestserver')
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
         }
 
-        data {
-            workingDirectory project.file('run-data')
-            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath(), '--existing', project(':common').file('src/main/resources/').getAbsolutePath()
+        register('data') {
+            workingDir = layout.projectDirectory.dir('run-data')
+            args '--mod', mod_id, '--all',
+                    '--output', layout.projectDirectory.dir('src/generated/resources'),
+                    '--existing', layout.projectDirectory.dir('src/main/resources'),
+                    '--existing', project(':common').layout.projectDirectory.dir('src/main/resources')
         }
     }
 }
@@ -78,81 +63,78 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     }
 }
 
-mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
+// Mixin: the annotation processor writes the refmap in the dev names; the renamer rewrites it to SRG
+// for the shipped jar, and hands the dev runs the mappings to read it with.
+renamer.enableMixinRefmaps {
     config "${mod_id}.mixins.json"
     // Forge's own: the props' client extensions (see ItemAccessor).
     config "${mod_id}.forge.mixins.json"
     // The GameTest harness's own: later versions' behaviour for a passed case (see GameTestInfoMixin).
     config "${mod_id}.gametest.mixins.json"
+    refMap = "${mod_id}.refmap.json"
 }
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
-sourceSets.each {
-    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
-    it.output.resourcesDir = dir
-    it.java.destinationDirectory = dir
-}
-
 repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
     maven {
         name = 'Modrinth'
         url = 'https://api.modrinth.com/maven'
     }
 }
 
-jarJar.enable()
+jarJar.register()
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
 
-    annotationProcessor("org.spongepowered:mixin:0.8.5-SNAPSHOT:processor")
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 
     // Audio decode libs. compileOnly: common references concentus/mp3spi classes directly (needed
-    // to compile) but we must NOT put them on the dev runtime classpath as jars — Forge 48's dev
-    // ModuleClassLoader would treat them as separate modules the mod can't read. Instead they go
-    // into the mod's own classes via the devlibs sourceSet (extractDevAudioLibs). Production uses
-    // jarJar, which Forge's JarInJar loads into the mod's layer.
+    // to compile). Production gets them through jarJar, which Forge's JarInJar loads into the mod's layer;
+    // dev runs do not have them (a jar on the dev classpath is a separate module the mod cannot read).
     compileOnly 'io.github.jaredmdobson:concentus:1.0.2'
     compileOnly 'com.googlecode.soundlibs:mp3spi:1.9.5.4'
     compileOnly 'com.googlecode.soundlibs:jlayer:1.0.1.4'
     compileOnly 'com.googlecode.soundlibs:tritonus-share:0.3.7.4'
 
-    // Same artifacts, resolved so they can be exploded into the dev MOD_CLASSES.
-    devAudioLibs 'io.github.jaredmdobson:concentus:1.0.2'
-    devAudioLibs('com.googlecode.soundlibs:mp3spi:1.9.5.4') { transitive = false }
-    devAudioLibs('com.googlecode.soundlibs:jlayer:1.0.1.4') { transitive = false }
-    devAudioLibs('com.googlecode.soundlibs:tritonus-share:0.3.7.4') { transitive = false }
-
-    // transitive = false: nest exactly these four artifacts (otherwise soundlibs drag in a
-    // test-scoped junit 3.8.2 that would get bundled into the mod jar).
-    jarJar(group: 'io.github.jaredmdobson', name: 'concentus', version: '[1.0.2,2.0)') { transitive = false }
-    jarJar(group: 'com.googlecode.soundlibs', name: 'mp3spi', version: '[1.9.5.4,2.0)') { transitive = false }
-    jarJar(group: 'com.googlecode.soundlibs', name: 'jlayer', version: '[1.0.1.4,2.0)') { transitive = false }
-    jarJar(group: 'com.googlecode.soundlibs', name: 'tritonus-share', version: '[0.3.7.4,1.0)') { transitive = false }
+    // Nest exactly these four artifacts (transitive = false: otherwise soundlibs drag in a
+    // test-scoped junit 3.8.2 that would get bundled into the mod jar), each declared for any version up
+    // to the next major one.
+    jarJar('io.github.jaredmdobson:concentus:1.0.2') {
+        transitive = false
+        jarJar.configure(it) { range = '[1.0.2,2.0)' }
+    }
+    jarJar('com.googlecode.soundlibs:mp3spi:1.9.5.4') {
+        transitive = false
+        jarJar.configure(it) { range = '[1.9.5.4,2.0)' }
+    }
+    jarJar('com.googlecode.soundlibs:jlayer:1.0.1.4') {
+        transitive = false
+        jarJar.configure(it) { range = '[1.0.1.4,2.0)' }
+    }
+    jarJar('com.googlecode.soundlibs:tritonus-share:0.3.7.4') {
+        transitive = false
+        jarJar.configure(it) { range = '[0.3.7.4,1.0)' }
+    }
 }
-
-// Explode the audio libs INTO the devlibs sourceSet's own classes/resources dir, so they become
-// part of the mod's MOD_CLASSES for dev runs (devlibs is registered via `source sourceSets.devlibs`
-// above). FG6 reads a sourceSet's classes/resources dirs for MOD_CLASSES (NOT extra output.dir()
-// entries), so the libs must land in that exact dir. The mod's SecureModuleClassLoader then loads
-// them like its own classes. Production is unaffected (jar uses main; libs ship via jarJar).
-def devlibsClassesDir = layout.buildDirectory.dir('sourcesSets/devlibs')
-def extractDevAudioLibs = tasks.register('extractDevAudioLibs', Copy) {
-    // Run after the (source-less, no-op) devlibs compile/resources tasks so they don't clobber us.
-    dependsOn tasks.named('compileDevlibsJava'), tasks.named('processDevlibsResources')
-    from { configurations.devAudioLibs.collect { zipTree(it) } }
-    into devlibsClassesDir
-    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/*.EC', 'module-info.class'
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-// Make building the devlibs classes (which dev runs depend on) trigger the extraction.
-tasks.named('devlibsClasses') { dependsOn extractDevAudioLibs }
 
 jar {
-    finalizedBy('reobfJar')
     manifest.attributes([
             "MixinConfigs": "${mod_id}.mixins.json,${mod_id}.forge.mixins.json,${mod_id}.gametest.mixins.json"
     ])
+}
+
+// The jar with the audio libs nested is the one that ships. Dev names go to SRG on its way out
+// (this is what ForgeGradle 6's reobfJarJar did); the file keeps the -all name it always had.
+tasks.named('jarJar') {
+    archiveClassifier = 'all-unobfuscated'
+}
+renamer.mappings.from minecraft.dependency.toSrgFile
+renamer.classes(tasks.named('jarJar', Jar)) {
+    archiveClassifier = 'all'
+    mappings renamer.mixin.generatedMappings
 }
