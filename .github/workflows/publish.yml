@@ -42,7 +42,7 @@ jobs:
       loaders: ${{ steps.jars.outputs.loaders }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0 # 要看全部 tag:判重,以及找上一个版本写更新日志
 
@@ -91,13 +91,13 @@ jobs:
           fi
 
       - name: Setup Java ${{ steps.facts.outputs.java }}
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: ${{ steps.facts.outputs.java }}
           distribution: temurin
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       # 语言文件、标签、物品模型是生成出来的,不跑就打出一个没有翻译的包。
       - name: Run data generation
@@ -138,7 +138,7 @@ jobs:
           cat build/changelog.md
 
       - name: Keep the jars and changelog for the next jobs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release
           path: |
@@ -165,7 +165,7 @@ jobs:
       matrix:
         loader: ${{ fromJSON(needs.build.outputs.loaders) }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release
           path: build
