@@ -355,12 +355,12 @@
 				{
 					"name": "AllHead",
 					"parent": "UpperBody",
-					"pivot": [0.2625, 8.75, 0]
+					"pivot": [0.2625, 5.2, 0]
 				},
 				{
 					"name": "MHead",
 					"parent": "AllHead",
-					"pivot": [0.2625, 9.25, -0.25]
+					"pivot": [0.2625, 5.2, 0]
 				},
 				{
 					"name": "Head",
