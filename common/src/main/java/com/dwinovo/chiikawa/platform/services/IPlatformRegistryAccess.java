@@ -4,6 +4,7 @@ import com.dwinovo.chiikawa.entity.brain.sensor.PetAttackbleEntitySensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetPlacesSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetWorkSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetPickableItemSensor;
+import com.dwinovo.chiikawa.entity.brain.sensor.PetKeepsakeSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetSocialSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetSurroundingsSensor;
 import com.dwinovo.chiikawa.menu.PetBackpackMenu;
@@ -24,6 +25,8 @@ public interface IPlatformRegistryAccess {
 
     /** Notices the other pets a pet could play a scene with. */
     Supplier<SensorType<PetSocialSensor>> petSocialSensor();
+
+    Supplier<SensorType<PetKeepsakeSensor>> petKeepsakeSensor();
 
     /** Looks at what is within a few blocks of a pet: shelter, creatures, things lying about and its owner coming back. */
     Supplier<SensorType<PetSurroundingsSensor>> petSurroundingsSensor();

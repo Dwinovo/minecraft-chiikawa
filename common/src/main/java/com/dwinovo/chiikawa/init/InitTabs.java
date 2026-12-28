@@ -65,7 +65,8 @@ public final class InitTabs {
         InitItems.PET_BELL,
         InitItems.WHISTLE_CANDY,
         InitItems.CAMERA,
-        InitItems.FILM
+        InitItems.FILM,
+        InitItems.PRAISE_RIBBON
     );
 
     private InitTabs() {

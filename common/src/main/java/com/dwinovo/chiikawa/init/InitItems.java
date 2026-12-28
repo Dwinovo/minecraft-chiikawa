@@ -5,6 +5,7 @@ import com.dwinovo.chiikawa.item.BagItem;
 import com.dwinovo.chiikawa.item.ChiikawaWeapon;
 import com.dwinovo.chiikawa.item.HachiwareWeapon;
 import com.dwinovo.chiikawa.item.DescribedItem;
+import com.dwinovo.chiikawa.item.KeepsakeItem;
 import com.dwinovo.chiikawa.item.FilmItem;
 import com.dwinovo.chiikawa.item.HandbookItem;
 import com.dwinovo.chiikawa.item.MusicBoxItem;
@@ -67,6 +68,10 @@ public final class InitItems {
 
     public static final Supplier<Item> PET_BELL =
         registerItem("pet_bell", () -> new PetBellItem(new Item.Properties()));
+
+    /** What Chiikawa gives Hachiware for passing its weeding exam, and which Hachiware keeps. It does not burn. */
+    public static final Supplier<Item> PRAISE_RIBBON =
+        registerItem("praise_ribbon", () -> new KeepsakeItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     /** Hold to blow: the pets nearby take the order it is set to; sneak-use to change the order. */
     public static final Supplier<Item> WHISTLE_CANDY =

@@ -154,6 +154,25 @@ public final class InitMemory {
             () -> new MemoryModuleType<>(Optional.empty())
         );
 
+    /**
+     * Present, with an expiry, while a pet is looking for a keepsake it misses; written by
+     * {@code PetKeepsakeSensor} alone. Not saved: since when it has been gone is, with the pet.
+     */
+    public static final Supplier<MemoryModuleType<Unit>> KEEPSAKE_ON_MIND =
+        Services.REGISTRY.<MemoryModuleType<Unit>>register(
+            BuiltInRegistries.MEMORY_MODULE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "keepsake_on_mind"),
+            () -> new MemoryModuleType<>(Optional.empty())
+        );
+
+    /** A keepsake the pet misses that it sees lying. */
+    public static final Supplier<MemoryModuleType<net.minecraft.world.entity.item.ItemEntity>> KEEPSAKE_SEEN =
+        Services.REGISTRY.<MemoryModuleType<net.minecraft.world.entity.item.ItemEntity>>register(
+            BuiltInRegistries.MEMORY_MODULE_TYPE,
+            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "keepsake_seen"),
+            () -> new MemoryModuleType<>(Optional.empty())
+        );
+
     /** An episode the pet means to set off with other pets, see {@link Encounter}. */
     public static final Supplier<MemoryModuleType<Encounter>> ENCOUNTER =
         Services.REGISTRY.<MemoryModuleType<Encounter>>register(

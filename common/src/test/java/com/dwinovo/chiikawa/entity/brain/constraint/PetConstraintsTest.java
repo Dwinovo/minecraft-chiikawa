@@ -167,6 +167,8 @@ class PetConstraintsTest {
         assertTrue(PetConstraints.allows(PetDirective.STAY, OWNED, rules, PASTIMES, ErrandCategory.STAY));
         assertTrue(PetConstraints.allows(PetDirective.FREE, OWNED, rules, PASTIMES, ErrandCategory.WORK));
         assertTrue(PetConstraints.allows(PetDirective.FREE, OWNED, rules, PASTIMES, ErrandCategory.SHOP));
+        assertTrue(PetConstraints.allows(PetDirective.FREE, OWNED, rules, PASTIMES, ErrandCategory.KEEPSAKE),
+            "its own keepsake is not something lying about that the owner told it to leave");
     }
 
     @Test
@@ -174,7 +176,7 @@ class PetConstraintsTest {
         assertPermits(PetDirective.FOLLOW, OWNED,
             EnumSet.of(ErrandCategory.FOLLOW_OWNER, ErrandCategory.WANDER, ErrandCategory.TAKE_TASK,
                 ErrandCategory.GIFT, ErrandCategory.COMBAT, ErrandCategory.SOCIAL, ErrandCategory.EXAM, ErrandCategory.PHOTO,
-                ErrandCategory.PASTIME, ErrandCategory.SLEEP, ErrandCategory.SAFETY));
+                ErrandCategory.PASTIME, ErrandCategory.SLEEP, ErrandCategory.SAFETY, ErrandCategory.KEEPSAKE));
     }
 
     @Test
@@ -187,7 +189,7 @@ class PetConstraintsTest {
         assertPermits(PetDirective.FREE, OWNED, EnumSet.of(ErrandCategory.WANDER, ErrandCategory.WORK, ErrandCategory.FORAGE,
             ErrandCategory.COMBAT, ErrandCategory.PICK_UP, ErrandCategory.TAKE_TASK, ErrandCategory.SHOP,
             ErrandCategory.GIFT, ErrandCategory.SOCIAL, ErrandCategory.EXAM, ErrandCategory.PHOTO, ErrandCategory.PASTIME,
-            ErrandCategory.SLEEP, ErrandCategory.SAFETY));
+            ErrandCategory.SLEEP, ErrandCategory.SAFETY, ErrandCategory.KEEPSAKE));
     }
 
     @Test
@@ -196,7 +198,7 @@ class PetConstraintsTest {
             assertPermits(directive, PetOwnership.WILD,
                 EnumSet.of(ErrandCategory.WANDER, ErrandCategory.FORAGE, ErrandCategory.COMBAT, ErrandCategory.TAKE_TASK,
                     ErrandCategory.SOCIAL, ErrandCategory.CURIOUS, ErrandCategory.PASTIME, ErrandCategory.SLEEP,
-                    ErrandCategory.SAFETY));
+                    ErrandCategory.SAFETY, ErrandCategory.KEEPSAKE));
         }
     }
 

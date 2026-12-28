@@ -23,4 +23,8 @@ public sealed interface Cue {
     /** The pet has just been paid for a slip: it sparkles, looks pleased and says something. */
     record Paid() implements Cue {
     }
+
+    /** A keepsake the pet was missing is back in its bag: it is glad. */
+    record Reunited() implements Cue {
+    }
 }

@@ -7,6 +7,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.impl.DefendSelfErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.FleeErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.FollowOwnerErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.GiftOwnerErrand;
+import com.dwinovo.chiikawa.entity.brain.errand.impl.LookForKeepsakeErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.OfferGiftErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.PickUpItemErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.PlayRoleErrand;
@@ -65,7 +66,8 @@ public final class Errands {
         register(new TakePhotoErrand()),
         register(new DefendSelfErrand()),
         register(new FleeErrand()),
-        register(new SleepErrand())
+        register(new SleepErrand()),
+        register(new LookForKeepsakeErrand())
     );
 
     private static volatile Map<ResourceLocation, WorkErrand<?, ?>> works = Map.of();

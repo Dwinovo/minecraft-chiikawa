@@ -37,6 +37,7 @@ public final class ModItemModelProvider extends ItemModelProvider {
         basicItem(InitItems.PET_BELL.get());
         basicItem(InitItems.WHISTLE_CANDY.get());
         basicItem(InitItems.FILM.get());
+        basicItem(InitItems.PRAISE_RIBBON.get());
         // The props' item models, the weapons' among them, come from PropItemModelProvider, shared with Fabric.
     }
 }

@@ -93,6 +93,7 @@ public final class ErrandFixtures {
         Map.entry(ErrandIds.ANSWER_WHISTLE, free().ownership(PetOwnership.WILD).whistleHeard(east(2))),
         Map.entry(ErrandIds.TAKE_PHOTO, free().creature(FRIEND, east(4)).photo(readyToShoot())),
         Map.entry(ErrandIds.SLEEP, free().phase(DayPhase.NIGHT)),
+        Map.entry(ErrandIds.LOOK_FOR_KEEPSAKE, free().missingKeepsake()),
         Map.entry(PastimeData.RAIN_SHELTER, free().species(PetCharacters.HACHIWARE).weather(Weather.RAIN, true)
             .surroundings(new Surroundings(Optional.of(east(3).pos()), List.of(), List.of(), false))),
         Map.entry(PastimeData.RAIN_PLAY, free().species(PetCharacters.USAGI).weather(Weather.RAIN, true)),

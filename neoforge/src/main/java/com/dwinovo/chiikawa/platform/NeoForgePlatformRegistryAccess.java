@@ -5,6 +5,7 @@ import com.dwinovo.chiikawa.entity.brain.sensor.PetAttackbleEntitySensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetPlacesSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetWorkSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetPickableItemSensor;
+import com.dwinovo.chiikawa.entity.brain.sensor.PetKeepsakeSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetSocialSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetSurroundingsSensor;
 import com.dwinovo.chiikawa.menu.PetBackpackMenu;
@@ -41,6 +42,8 @@ public final class NeoForgePlatformRegistryAccess implements IPlatformRegistryAc
         SENSOR_TYPES.register("pet_places_sensor", () -> new SensorType<>(PetPlacesSensor::new));
     private static final DeferredHolder<SensorType<?>, SensorType<PetSocialSensor>> PET_SOCIAL_SENSOR =
         SENSOR_TYPES.register("pet_social_sensor", () -> new SensorType<>(PetSocialSensor::new));
+    private static final DeferredHolder<SensorType<?>, SensorType<PetKeepsakeSensor>> PET_KEEPSAKE_SENSOR =
+        SENSOR_TYPES.register("pet_keepsake_sensor", () -> new SensorType<>(PetKeepsakeSensor::new));
 
     private static final DeferredHolder<SensorType<?>, SensorType<PetSurroundingsSensor>> PET_SURROUNDINGS_SENSOR =
         SENSOR_TYPES.register("pet_surroundings_sensor", () -> new SensorType<>(PetSurroundingsSensor::new));
@@ -79,6 +82,11 @@ public final class NeoForgePlatformRegistryAccess implements IPlatformRegistryAc
     @Override
     public Supplier<SensorType<PetSocialSensor>> petSocialSensor() {
         return PET_SOCIAL_SENSOR;
+    }
+
+    @Override
+    public Supplier<SensorType<PetKeepsakeSensor>> petKeepsakeSensor() {
+        return PET_KEEPSAKE_SENSOR;
     }
 
     @Override

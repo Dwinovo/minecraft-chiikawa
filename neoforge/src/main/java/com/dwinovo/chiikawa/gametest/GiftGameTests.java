@@ -168,8 +168,8 @@ public final class GiftGameTests {
     /**
      * The shipped settings with every occasion certain and none put off, and a pet forgetting a present after this long: what
      * a case about what a pet does with a present in mind wants, which is not to wait on a roll of the dice. The gifts are
-     * the shipped ones and wheat seeds, a sword and arrows besides, which no pet gives from its bag as a rule: a case about
-     * what a pet never gives needs a list that gives them, to show it is the pet that does not.
+     * the shipped ones and wheat seeds, a sword, arrows and the praise ribbon besides, which no pet gives from its bag
+     * as a rule: a case about what a pet never gives needs a list that gives them, to show it is the pet that does not.
      */
     private static GiftingSettings certain(int fadeTicks) {
         GiftingSettings data = GiftingSettings.current().orElseThrow();
@@ -178,7 +178,7 @@ public final class GiftGameTests {
             sure.put(occasion, new GiftingSettings.OccasionSettings(1.0F, 0));
         }
         List<GiftingSettings.Gift> gifts = new ArrayList<>(data.gifts());
-        for (Item item : List.of(Items.WHEAT_SEEDS, Items.IRON_SWORD, Items.ARROW)) {
+        for (Item item : List.of(Items.WHEAT_SEEDS, Items.IRON_SWORD, Items.ARROW, InitItems.PRAISE_RIBBON.get())) {
             gifts.add(new GiftingSettings.Gift(Either.left(item), 1, List.of()));
         }
         return new GiftingSettings(data.cooldownTicks(), data.ownerDailyLimit(), fadeTicks, sure, gifts, data.never());
@@ -541,6 +541,27 @@ public final class GiftGameTests {
             helper.assertTrue(farmersOwner.getInventory().countItem(Items.WHEAT_SEEDS) == 0
                 && count(farmer, Items.WHEAT_SEEDS) == 4, "the farmer gave the seeds it plants");
         });
+    }
+
+    /** A pet keeps its ribbon, though the list of gifts has ribbons on it; a pet with seeds gives those. */
+    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = WALK_TICKS)
+    public static void a_pet_never_gives_its_keepsake(GameTestHelper helper) {
+        ServerPlayer keepersOwner = ownerAcross(helper);
+        ServerPlayer idlersOwner = ownerAcross(helper);
+        AbstractPet keeper = ownedBy(helper, InitEntity.HACHIWARE_PET.get(), keepersOwner);
+        keeper.getBackpack().setItem(2, KeepsakeGameTests.ribbonOf(keeper));
+        AbstractPet idler = ownedBy(helper, InitEntity.USAGI_PET.get(), idlersOwner);
+        idler.getBackpack().setItem(2, new ItemStack(Items.WHEAT_SEEDS, 4));
+        thinkOf(keeper, GiftOccasion.GOT_PAID);
+        thinkOf(idler, GiftOccasion.GOT_PAID);
+
+        helper.startSequence()
+            .thenWaitUntil(() -> helper.assertTrue(idlersOwner.getInventory().countItem(Items.WHEAT_SEEDS) == 1,
+                "the pet with seeds never gave one"))
+            .thenIdle(THINKING_TICKS)
+            .thenExecute(() -> helper.assertTrue(keepersOwner.getInventory().countItem(InitItems.PRAISE_RIBBON.get()) == 0
+                && carries(keeper, InitItems.PRAISE_RIBBON.get()), "the pet gave its ribbon away"))
+            .thenSucceed();
     }
 
     /** A fencer's sword and an archer's arrows are what they fight with, and a pet that fights with neither gives them. */
