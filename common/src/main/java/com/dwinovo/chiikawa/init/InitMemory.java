@@ -5,9 +5,8 @@ import com.dwinovo.chiikawa.entity.brain.errand.remark.RemarkRests;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.SubjectRests;
 import com.dwinovo.chiikawa.entity.brain.errand.view.OwnerSeen;
 import com.dwinovo.chiikawa.entity.brain.errand.view.Surroundings;
+import com.dwinovo.chiikawa.episode.Encounter;
 import com.dwinovo.chiikawa.platform.Services;
-import com.dwinovo.chiikawa.social.InteractionPlan;
-import com.dwinovo.chiikawa.social.SocialCooldowns;
 import com.dwinovo.chiikawa.task.FinishedSlip;
 import com.dwinovo.chiikawa.whistle.WhistleHeard;
 import com.dwinovo.chiikawa.voice.PetSpeech;
@@ -155,19 +154,11 @@ public final class InitMemory {
             () -> new MemoryModuleType<>(Optional.empty())
         );
 
-    /** A scene the pet means to play with another pet, see {@link InteractionPlan}. */
-    public static final Supplier<MemoryModuleType<InteractionPlan>> INTERACTION_PLAN =
-        Services.REGISTRY.<MemoryModuleType<InteractionPlan>>register(
+    /** An episode the pet means to set off with other pets, see {@link Encounter}. */
+    public static final Supplier<MemoryModuleType<Encounter>> ENCOUNTER =
+        Services.REGISTRY.<MemoryModuleType<Encounter>>register(
             BuiltInRegistries.MEMORY_MODULE_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "interaction_plan"),
-            () -> new MemoryModuleType<>(Optional.empty())
-        );
-
-    /** Which scenes the pet has lately played with whom. */
-    public static final Supplier<MemoryModuleType<SocialCooldowns>> SOCIAL_COOLDOWNS =
-        Services.REGISTRY.<MemoryModuleType<SocialCooldowns>>register(
-            BuiltInRegistries.MEMORY_MODULE_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "social_cooldowns"),
+            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "encounter"),
             () -> new MemoryModuleType<>(Optional.empty())
         );
 

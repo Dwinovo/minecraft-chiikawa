@@ -4,17 +4,12 @@ import com.dwinovo.chiikawa.entity.AbstractPet;
 import java.util.Optional;
 
 /**
- * One pet playing its part in a scene, from the moment the two meet until the scene is
- * over: it plays the opening beat, the recurring beat each time it comes round, and the
- * closing beat as it lets go. Held by the step the pet plays its part in, the one that
- * came over or the one visited, so both play a part the same way. The part's pose is
- * not its to hold: the step claims it, and the executor shows it.
+ * One pet playing a part for as long as it lasts, in a role of an episode or at a pastime of its own: it plays the opening
+ * beat, the recurring beat each time it comes round, and the closing beat as it lets go. Held by the step the pet plays
+ * its part in. The part's pose is not its to hold: the step claims it, and the executor shows it.
  */
 public final class PartPlayer {
-    /**
-     * What a part is made of: the beats it plays. A pet's part in a scene with another pet is one, and so is the way a pet
-     * carries on at a pastime of its own.
-     */
+    /** What a part is made of: the beats it plays. */
     public interface Script {
         /** @return what it does as it begins */
         Optional<Beat> begin();

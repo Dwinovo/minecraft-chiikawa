@@ -97,6 +97,16 @@ public final class TestErrands {
         return scoreOf(errand(id), view);
     }
 
+    /** @return how much the errand matters to the pet */
+    public static int priority(ResourceLocation id, PetView view) {
+        return priorityOf(errand(id), view);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <P extends Plan, T> int priorityOf(ErrandType<P, T> type, PetView view) {
+        return type.priority(view, (ErrandSettings<T>) settings(type));
+    }
+
     @SuppressWarnings("unchecked")
     private static <P extends Plan, T> Offers<P> answerOf(ErrandType<P, T> type, PetView view) {
         return type.offers(view, (T) settings(type).tuning());
