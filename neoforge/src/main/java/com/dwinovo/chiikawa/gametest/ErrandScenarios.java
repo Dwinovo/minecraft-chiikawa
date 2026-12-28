@@ -239,7 +239,6 @@ final class ErrandScenarios {
         Map.entry(ErrandIds.COOPERATE, ErrandScenarios::cooperate),
         Map.entry(ErrandIds.ANSWER_WHISTLE, ErrandScenarios::answerWhistle),
         Map.entry(ErrandIds.SLEEP, ErrandScenarios::sleep),
-        Map.entry(ErrandIds.LOOK_FOR_KEEPSAKE, ErrandScenarios::lookForKeepsake),
         Map.entry(PastimeData.RAIN_SHELTER, ErrandScenarios::rainShelter),
         Map.entry(PastimeData.RAIN_PLAY, ErrandScenarios::rainPlay),
         Map.entry(PastimeData.WATCH_OWNER_WORK, ErrandScenarios::watchOwnerWork),
@@ -261,7 +260,7 @@ final class ErrandScenarios {
      * so these pets are put off strolling: the cue is where the scenario put it when the pet looks. A scenario is one of
      * these if the reach of what finds its cue is less than a stroll further than where the pet starts.
      */
-    private static final Set<ResourceLocation> CUED = Set.of(ErrandIds.PICK_UP_ITEM, ErrandIds.LOOK_FOR_KEEPSAKE,
+    private static final Set<ResourceLocation> CUED = Set.of(ErrandIds.PICK_UP_ITEM,
         WorkData.HARVEST, WorkData.PLANT, WorkData.DELIVER, WorkData.WEED, WorkData.PICK_MUSHROOM,
         PastimeData.RAIN_SHELTER, CharacterPastimeData.COWER, CharacterPastimeData.SWEETS_STARE);
 
@@ -566,21 +565,6 @@ final class ErrandScenarios {
                 return Optional.of("the wheat on the floor was touched, though the pet does not have it");
             }
             return Optional.empty();
-        });
-    }
-
-    /**
-     * A pet whose ribbon lies on the floor across the yard: it walks over and takes it back. Cut short, the ribbon is in the
-     * pet's bag or on the floor, and never gone.
-     */
-    private static Scenario lookForKeepsake(GameTestHelper helper) {
-        AbstractPet pet = ownedPet(helper, new BlockPos(4, STAND, 8));
-        ItemEntity ribbon = KeepsakeGameTests.lying(helper, KeepsakeGameTests.ribbonOf(pet), new BlockPos(10, STAND, 8));
-        return new Scenario(pet, 2, ran -> {
-            if (carries(pet, InitItems.PRAISE_RIBBON.get())) {
-                return Optional.of("the pet has the ribbon, though the errand was not done");
-            }
-            return ribbon.isAlive() ? Optional.empty() : Optional.of("the ribbon is gone, and the pet does not have it");
         });
     }
 

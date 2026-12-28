@@ -20,7 +20,6 @@ import com.dwinovo.chiikawa.qualification.PetLicences;
 import com.dwinovo.chiikawa.entity.interact.PetInteractHandler;
 import com.dwinovo.chiikawa.entity.job.api.PetCapability;
 import com.dwinovo.chiikawa.gifting.GiftIntentions;
-import com.dwinovo.chiikawa.keepsake.PetKeepsakes;
 import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.init.InitMemory;
 import com.dwinovo.chiikawa.init.InitRegistry;
@@ -228,8 +227,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         InitMemory.SHOP_COOLDOWN.get(),
         InitMemory.LAST_FINISHED_SLIP.get(),
         InitMemory.ENCOUNTER.get(),
-        InitMemory.KEEPSAKE_ON_MIND.get(),
-        InitMemory.KEEPSAKE_SEEN.get(),
         InitMemory.LAST_SAID.get(),
         InitMemory.WHISTLE_HEARD.get(),
         InitMemory.PHOTO_COOLDOWN.get(),
@@ -250,7 +247,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         InitSensor.PET_ITEM_ENTITY_SENSOR.get(),
         InitSensor.PET_PLACES_SENSOR.get(),
         InitSensor.PET_SOCIAL_SENSOR.get(),
-        InitSensor.PET_KEEPSAKE_SENSOR.get(),
         InitSensor.PET_SURROUNDINGS_SENSOR.get()
     );
     /** Lazily allocated on first client-side read; server instances pay nothing. */
@@ -271,8 +267,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
 
     /** The present it has in mind for its owner; kept on the server, saved with the pet. */
     private final GiftIntentions giftIntentions = new GiftIntentions();
-    /** What it knows of its keepsakes; kept on the server, saved with the pet. */
-    private final PetKeepsakes keepsakes = new PetKeepsakes();
     /** No tool is put aside, see {@link #lentTool}. */
     private static final int NOT_LENT = -1;
     /**
@@ -1168,7 +1162,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         licences.save(tag);
         mind.save(tag);
         giftIntentions.save(tag, level().registryAccess());
-        keepsakes.save(tag);
         CompoundTag rules = this.entityData.get(RULES);
         if (!rules.isEmpty()) {
             tag.put("Rules", rules);
@@ -1198,7 +1191,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         licences.load(tag);
         mind.load(tag);
         giftIntentions.load(tag, level().registryAccess());
-        keepsakes.load(tag);
         this.entityData.set(RULES, tag.contains("Rules", Tag.TAG_COMPOUND) ? tag.getCompound("Rules") : new CompoundTag());
     }
 
@@ -1213,11 +1205,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     /** @return the present this pet has in mind for its owner, if it has one */
     public GiftIntentions giftIntentions() {
         return giftIntentions;
-    }
-
-    /** @return what this pet knows of its keepsakes */
-    public PetKeepsakes keepsakes() {
-        return keepsakes;
     }
 
     /** @return where this pet stands with every licence */

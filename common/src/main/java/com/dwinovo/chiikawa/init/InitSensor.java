@@ -3,7 +3,6 @@ package com.dwinovo.chiikawa.init;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetAttackbleEntitySensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetPlacesSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetPickableItemSensor;
-import com.dwinovo.chiikawa.entity.brain.sensor.PetKeepsakeSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetSocialSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetSurroundingsSensor;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetWorkSensor;
@@ -22,8 +21,6 @@ public final class InitSensor {
         Services.PLATFORM_REGISTRY.petPlacesSensor();
     public static final Supplier<SensorType<PetSocialSensor>> PET_SOCIAL_SENSOR =
         Services.PLATFORM_REGISTRY.petSocialSensor();
-    public static final Supplier<SensorType<PetKeepsakeSensor>> PET_KEEPSAKE_SENSOR =
-        Services.PLATFORM_REGISTRY.petKeepsakeSensor();
 
     public static final Supplier<SensorType<PetSurroundingsSensor>> PET_SURROUNDINGS_SENSOR =
         Services.PLATFORM_REGISTRY.petSurroundingsSensor();

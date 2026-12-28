@@ -1,7 +1,6 @@
 package com.dwinovo.chiikawa.gifting;
 
 import com.dwinovo.chiikawa.entity.AbstractPet;
-import com.dwinovo.chiikawa.init.InitTag;
 import com.dwinovo.chiikawa.entity.brain.personality.Personality;
 import com.dwinovo.chiikawa.item.GiftReadiness;
 import com.dwinovo.chiikawa.shop.ShopBasket;
@@ -33,7 +32,7 @@ import net.minecraft.world.item.ItemStack;
  * other thing is given in its place.
  *
  * <p>Pooled are the things in the bag's storage slots, not the tool in its hand nor the bag it wears. Never given:
- * what the pet works with, what it keeps for itself, money, its keepsakes and what the settings say never: but a thing that says
+ * what the pet works with, what it keeps for itself, money and what the settings say never: but a thing that says
  * for itself whether it is ready to be given ({@link GiftReadiness}) is asked instead of what the pet keeps, which
  * is how a full roll of film is a present though film is something a pet keeps.
  *
@@ -72,12 +71,10 @@ public final class GiftChoice {
     /**
      * @param settings how pets give presents
      * @param workItems what the pet works with
-     * @return what no pet gives, whatever else is said of it: what it works with, money, a keepsake and what the settings
-     *         say never
+     * @return what no pet gives, whatever else is said of it: what it works with, money and what the settings say never
      */
     public static Predicate<ItemStack> never(GiftingSettings settings, Predicate<ItemStack> workItems) {
-        return stack -> workItems.test(stack) || Wallet.isMoney(stack) || stack.is(InitTag.KEEPSAKE)
-            || stack.is(settings.never());
+        return stack -> workItems.test(stack) || Wallet.isMoney(stack) || stack.is(settings.never());
     }
 
     /**

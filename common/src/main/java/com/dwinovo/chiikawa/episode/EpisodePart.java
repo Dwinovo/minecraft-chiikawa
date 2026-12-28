@@ -9,7 +9,6 @@ import com.dwinovo.chiikawa.entity.brain.errand.step.Buy;
 import com.dwinovo.chiikawa.entity.brain.errand.step.Goal;
 import com.dwinovo.chiikawa.entity.brain.errand.step.WalkTo;
 import com.dwinovo.chiikawa.entity.interact.PetInteractHandler;
-import com.dwinovo.chiikawa.init.InitTag;
 import com.dwinovo.chiikawa.shop.NearestShop;
 import com.dwinovo.chiikawa.shop.Wallet;
 import com.mojang.serialization.Codec;
@@ -176,12 +175,10 @@ public sealed interface EpisodePart {
             return true;
         }
 
-        /** A keepsake is never handed over, whatever else it is. */
         private OptionalInt slot(AbstractPet pet) {
             SimpleContainer backpack = pet.getBackpack();
             for (int slot = AbstractPet.BAG_SLOT + 1; slot < backpack.getContainerSize(); slot++) {
-                ItemStack stack = backpack.getItem(slot);
-                if (matches(stack) && !stack.is(InitTag.KEEPSAKE)) {
+                if (matches(backpack.getItem(slot))) {
                     return OptionalInt.of(slot);
                 }
             }
@@ -245,40 +242,12 @@ public sealed interface EpisodePart {
         }
     }
 
-    /**
-     * The pet is given something, which is what comes of the episode: it keeps it however the episode ends from then on,
-     * so it is not written in the ledger. What does not fit in its bag is left at its feet. A keepsake is its own from
-     * then on, see {@code PetKeepsakes}.
-     *
-     * @param item what, by item id
-     */
-    record Reward(Item item, int afterTicks) implements OnTheSpot {
-        static final MapCodec<Reward> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(Reward::item),
-            ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("after_ticks", 0).forGetter(Reward::afterTicks)
-        ).apply(instance, Reward::new));
-
-        @Override
-        public boolean perform(AbstractPet pet, Episode episode) {
-            ItemStack gained = new ItemStack(item);
-            pet.keepsakes().gain(pet, gained);
-            pet.stowOrDrop(gained);
-            return true;
-        }
-
-        @Override
-        public Type type() {
-            return Type.REWARD;
-        }
-    }
-
     /** The kinds of part, as a file names them. */
     enum Type implements StringRepresentable {
         BUY("buy", Purchase.MAP_CODEC),
         HAND_OVER("hand_over", HandOver.MAP_CODEC),
         EAT("eat", Eat.MAP_CODEC),
-        EAGERNESS("eagerness", Eagerness.MAP_CODEC),
-        REWARD("reward", Reward.MAP_CODEC);
+        EAGERNESS("eagerness", Eagerness.MAP_CODEC);
 
         static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 

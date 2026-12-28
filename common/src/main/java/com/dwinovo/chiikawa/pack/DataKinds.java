@@ -9,7 +9,6 @@ import com.dwinovo.chiikawa.entity.brain.sensor.SurroundingsSettings;
 import com.dwinovo.chiikawa.entity.job.JobWork;
 import com.dwinovo.chiikawa.episode.EpisodeDefinitions;
 import com.dwinovo.chiikawa.gifting.GiftingSettings;
-import com.dwinovo.chiikawa.keepsake.KeepsakeSettings;
 import com.dwinovo.chiikawa.manual.ManualPages;
 import com.dwinovo.chiikawa.qualification.Qualifications;
 import com.dwinovo.chiikawa.shop.ShopCatalogs;
@@ -29,7 +28,6 @@ public final class DataKinds {
         WhistleSettings.KIND,
         CameraSettings.KIND,
         GiftingSettings.KIND,
-        KeepsakeSettings.KIND,
         SurroundingsSettings.KIND,
         AnchorSettings.KIND,
         PetSpawns.KIND,

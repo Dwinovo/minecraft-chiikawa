@@ -360,17 +360,6 @@ public final class LivePetView implements PetView {
     }
 
     @Override
-    public boolean keepsakeOnMind() {
-        return pet.getBrain().hasMemoryValue(InitMemory.KEEPSAKE_ON_MIND.get());
-    }
-
-    @Override
-    public Optional<PickableItem> keepsakeLying() {
-        return pet.getBrain().getMemory(InitMemory.KEEPSAKE_SEEN.get())
-            .flatMap(found -> PickableItem.keepsake(pet, found));
-    }
-
-    @Override
     public Optional<PickableItem> pickable(UUID item) {
         return pet.level() instanceof ServerLevel level && level.getEntity(item) instanceof ItemEntity found
             ? PickableItem.of(pet, found) : Optional.empty();

@@ -133,8 +133,7 @@ public final class PetConstraints {
             case STAY -> !wild && directive == PetDirective.STAY;
             // Meeting other pets goes wherever wandering does: at heel it happens around the
             // owner's feet, since the follow anchor calls the pet back before it gets far.
-            // Looking for something of its own goes there too: it is what the pet does with its idle time while it is gone.
-            case WANDER, TAKE_TASK, SOCIAL, KEEPSAKE -> wild || directive != PetDirective.STAY;
+            case WANDER, TAKE_TASK, SOCIAL -> wild || directive != PetDirective.STAY;
             // A pastime is what a pet does with its time where wandering would, and only while the world has them on.
             case PASTIME -> pastimes > 0.0F && (wild || directive != PetDirective.STAY);
             // A pet sleeps where it may walk to a place to do it: told to sit, it sits. Whether it is the time for it is the

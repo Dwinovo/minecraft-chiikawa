@@ -93,7 +93,6 @@ public final class LanguageData {
                     "%s没有回应，可能已经不在原来的地方了");
             addShopScreenTranslations(adder, "商店", "买%s", "卖%s", "今天什么都不卖",
                     "上一页", "下一页");
-            addKeepsakeTranslations(adder, "表扬丝带", "%s的丝带", "找东西", "没有丢东西", "珍藏");
             addIntentNameTranslations(adder, "跟着你", "坐着", "闲逛", "拾取物品", "去领工作牌",
                 "收割", "种地", "存放收获", "拔草", "采蘑菇", "讨伐", "射箭讨伐", "演奏", "去买东西", "送礼物");
             addCombatTranslations(adder, "巡逻讨伐", "巡逻讨伐", "自卫", "躲开",
@@ -341,7 +340,6 @@ public final class LanguageData {
                     "%sから返事がない。もとの場所にはもういないかもしれない");
             addShopScreenTranslations(adder, "お店", "買う %s", "売る %s", "今日は売り物がありません",
                     "前のページ", "次のページ");
-            addKeepsakeTranslations(adder, "ほめられリボン", "%sのリボン", "さがしもの", "なくしものはない", "たからもの");
             addIntentNameTranslations(adder, "あなたについていく", "おすわり中", "ぶらぶら", "アイテムを拾う", "仕事カードを取りに行く",
                 "収穫", "種まき", "収穫物をしまう", "草むしり", "キノコ採り", "討伐", "敵を弓で射る", "演奏", "お買い物", "プレゼントを渡す");
             addCombatTranslations(adder, "見回って討伐", "見回って討伐", "身を守る", "逃げる",
@@ -592,7 +590,6 @@ public final class LanguageData {
                     "%s não respondeu; talvez não esteja mais onde estava");
             addShopScreenTranslations(adder, "Loja", "Comprar %s", "Vender %s", "Nada à venda hoje",
                     "Página anterior", "Próxima página");
-            addKeepsakeTranslations(adder, "Fita de Elogio", "Fita de %s", "Procurando", "Nada foi perdido", "Lembranças Queridas");
             addIntentNameTranslations(adder, "Seguindo você", "Sentando", "Passeando", "Pegando um item",
                 "Buscando uma ficha", "Colhendo", "Plantando", "Guardando colheita", "Capinando", "Colhendo cogumelos",
                 "Lutando", "Atirando em monstro", "Se apresentando", "Fazendo compras", "Trazendo presente");
@@ -842,7 +839,6 @@ public final class LanguageData {
                     "%s(은)는 대답이 없어. 원래 있던 곳에 없을지도 몰라");
             addShopScreenTranslations(adder, "상점", "%s 사기", "%s 팔기", "오늘은 파는 게 없어",
                     "이전 페이지", "다음 페이지");
-            addKeepsakeTranslations(adder, "칭찬 리본", "%s의 리본", "물건 찾기", "잃어버린 물건 없음", "소중한 물건");
             addIntentNameTranslations(adder, "너를 따라가는 중", "앉아 있기", "어슬렁", "물건 줍기",
                 "전표 받으러 가기", "수확", "심기", "수확물 넣기", "잡초 뽑기", "버섯 따기",
                 "토벌", "몬스터에게 활 쏘기", "연주", "쇼핑", "선물 전달");
@@ -1095,7 +1091,6 @@ public final class LanguageData {
                     "%s did not answer; it may no longer be where it was");
             addShopScreenTranslations(adder, "Shop", "Buy %s", "Sell %s", "Nothing for sale today",
                     "Previous page", "Next page");
-            addKeepsakeTranslations(adder, "Praise Ribbon", "%s's ribbon", "Looking for it", "Nothing is lost", "Keepsakes");
             addIntentNameTranslations(adder, "Following you", "Sitting", "Wandering", "Picking up an item",
                 "Fetching a slip", "Harvesting", "Planting", "Storing the harvest", "Pulling weeds", "Picking mushrooms",
                 "Fighting", "Shooting a monster", "Performing", "Out shopping", "Bringing a present");
@@ -1598,19 +1593,6 @@ public final class LanguageData {
         adder.add("intent.chiikawa.sweets_stare", sweetsStare);
         adder.add("intent.chiikawa.sword_practice", swordPractice);
         adder.add("intent.chiikawa.greet_owner", greetOwner);
-    }
-
-    /**
-     * The praise ribbon and what goes with a pet's keepsakes: the name, the line under it saying whose it is, what a pet
-     * looking for one is doing, why it is not, and the tag they are all in.
-     */
-    private static void addKeepsakeTranslations(Adder adder, String praiseRibbon, String praiseRibbonOwner,
-            String lookForKeepsake, String nothingLost, String keepsakeTag) {
-        adder.add("item.chiikawa.praise_ribbon", praiseRibbon);
-        adder.add("tooltip.chiikawa.praise_ribbon", praiseRibbonOwner);
-        adder.add("intent.chiikawa.look_for_keepsake", lookForKeepsake);
-        adder.add("intent.chiikawa.fail.nothing_lost", nothingLost);
-        adder.add("tag.item.chiikawa.keepsake", keepsakeTag);
     }
 
     /** Names of what a pet may be doing, shown in its backpack; one per errand. */

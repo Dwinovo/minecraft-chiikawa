@@ -341,7 +341,6 @@ public final class PetMind {
                 handle.say(pose.line());
             }
             case Cue.Paid paid -> SlipWages.rejoice(pet);
-            case Cue.Reunited reunited -> handle.reaction(PetReaction.HAPPY);
         }
     }
 

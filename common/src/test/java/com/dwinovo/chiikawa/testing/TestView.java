@@ -68,8 +68,6 @@ public final class TestView implements PetView {
     private boolean carryingGift;
     private Optional<RoleOffer> encounter = Optional.empty();
     private Optional<RoleOffer> roleCall = Optional.empty();
-    private boolean keepsakeOnMind;
-    private Optional<PickableItem> keepsakeLying = Optional.empty();
     private boolean eager;
     private boolean attackCoolingDown;
     private boolean hasArrows;
@@ -193,18 +191,6 @@ public final class TestView implements PetView {
     /** A shop the pet knows about and has both a reason and the money to visit. */
     public TestView shopWorthVisiting(GlobalPos shop) {
         this.shopWorthVisiting = Optional.of(shop);
-        return this;
-    }
-
-    /** The pet is looking for a keepsake it misses. */
-    public TestView missingKeepsake() {
-        this.keepsakeOnMind = true;
-        return this;
-    }
-
-    /** A keepsake the pet misses, lying where it can see it. */
-    public TestView keepsakeLying(PickableItem keepsake) {
-        this.keepsakeLying = Optional.of(keepsake);
         return this;
     }
 
@@ -434,16 +420,6 @@ public final class TestView implements PetView {
     @Override
     public PerceivedTargets targets() {
         return targets;
-    }
-
-    @Override
-    public boolean keepsakeOnMind() {
-        return keepsakeOnMind;
-    }
-
-    @Override
-    public Optional<PickableItem> keepsakeLying() {
-        return keepsakeLying;
     }
 
     /** The item the pet perceives is the only one there is. */

@@ -25,7 +25,6 @@ public final class ErrandIds {
     public static final ResourceLocation DEFEND_SELF = id("defend_self");
     public static final ResourceLocation FLEE = id("flee");
     public static final ResourceLocation SLEEP = id("sleep");
-    public static final ResourceLocation LOOK_FOR_KEEPSAKE = id("look_for_keepsake");
 
     private ErrandIds() {
     }

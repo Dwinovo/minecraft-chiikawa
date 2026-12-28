@@ -42,11 +42,6 @@ public enum ErrandCategory implements StringRepresentable {
      * and only while the world has pastimes on.
      */
     PASTIME,
-    /**
-     * Looking for a keepsake of the pet's own that is gone from its bag, and taking it back where it lies: where the pet may
-     * walk, whatever it is told about picking things up.
-     */
-    KEEPSAKE,
     /** Lying down to sleep at night, near home, or while the owner sleeps. Where a pet may walk, not told to sit. */
     SLEEP,
     /** Getting out of harm's way: the one thing a pet does whatever it is told, a pet told to sit included. */

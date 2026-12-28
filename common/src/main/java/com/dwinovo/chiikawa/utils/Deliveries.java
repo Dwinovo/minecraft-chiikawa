@@ -1,6 +1,5 @@
 package com.dwinovo.chiikawa.utils;
 
-import com.dwinovo.chiikawa.init.InitTag;
 import com.dwinovo.chiikawa.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
@@ -12,8 +11,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * What a delivery asks of the world: which blocks it puts things in, which of the pet's things it puts there, never a
- * keepsake of any kind, and whether they would fit. The one place that says so, for the sensor that finds the chest, the view that checks it
+ * What a delivery asks of the world: which blocks it puts things in, which of the pet's things it puts there, and
+ * whether they would fit. The one place that says so, for the sensor that finds the chest, the view that checks it
  * still holds and the steps that fill it; which blocks and which things is the delivery's to name.
  *
  * @param containers the blocks the pets deliver to
@@ -34,15 +33,11 @@ public record Deliveries(TagKey<Block> containers, TagKey<Item> items) {
     public ItemStack first(Container bag) {
         for (int i = 0; i < bag.getContainerSize(); i++) {
             ItemStack stack = bag.getItem(i);
-            if (delivers(stack)) {
+            if (!stack.isEmpty() && stack.is(items)) {
                 return stack;
             }
         }
         return ItemStack.EMPTY;
-    }
-
-    private boolean delivers(ItemStack stack) {
-        return !stack.isEmpty() && stack.is(items) && !stack.is(InitTag.KEEPSAKE);
     }
 
     /**
@@ -54,7 +49,7 @@ public record Deliveries(TagKey<Block> containers, TagKey<Item> items) {
         if (Services.ITEM_TRANSFER.hasBlockStorage(level, pos)) {
             for (int i = 0; i < bag.getContainerSize(); i++) {
                 ItemStack stack = bag.getItem(i);
-                if (!delivers(stack)) {
+                if (stack.isEmpty() || !stack.is(items)) {
                     continue;
                 }
                 ItemStack testStack = stack.copy();
@@ -71,7 +66,7 @@ public record Deliveries(TagKey<Block> containers, TagKey<Item> items) {
         }
         for (int i = 0; i < bag.getContainerSize(); i++) {
             ItemStack stack = bag.getItem(i);
-            if (!delivers(stack)) {
+            if (stack.isEmpty() || !stack.is(items)) {
                 continue;
             }
             for (int slot = 0; slot < container.getContainerSize(); slot++) {

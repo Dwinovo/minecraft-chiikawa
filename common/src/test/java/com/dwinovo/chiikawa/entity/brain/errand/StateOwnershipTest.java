@@ -117,13 +117,6 @@ class StateOwnershipTest {
         new Rule("the present a pet has in mind, given up for the one in its paws",
             Pattern.compile("\\bgiftIntentions\\(\\)\\s*\\.\\s*consume\\("),
             Set.of(STEPS + "TakePresent.java")),
-        new Rule("what a pet looks for and where it sees it",
-            Pattern.compile(WRITE + "InitMemory\\.(?:KEEPSAKE_ON_MIND|KEEPSAKE_SEEN)\\b"),
-            Set.of(SENSORS + "PetKeepsakeSensor.java")),
-        new Rule("a keepsake a pet has been given", Pattern.compile("\\bkeepsakes\\(\\)\\s*\\.\\s*gain\\("),
-            Set.of("episode/EpisodePart.java")),
-        new Rule("since when a pet's keepsake has been gone", Pattern.compile("\\bkeepsakes\\s*\\.\\s*look\\("),
-            Set.of(SENSORS + "PetKeepsakeSensor.java")),
         new Rule("the presents an owner was given today", Pattern.compile("\\bGiftLedger\\.of\\([^)]*\\)\\s*\\.\\s*record\\("),
             Set.of(GIFTING + "Presents.java")));
 

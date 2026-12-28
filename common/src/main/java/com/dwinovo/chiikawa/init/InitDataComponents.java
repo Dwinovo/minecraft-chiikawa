@@ -2,7 +2,6 @@ package com.dwinovo.chiikawa.init;
 
 import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.PetDirective;
-import com.dwinovo.chiikawa.keepsake.KeepsakeOwner;
 import com.dwinovo.chiikawa.music.MusicBoxSelection;
 import com.dwinovo.chiikawa.music.PlaybackMode;
 import com.dwinovo.chiikawa.photo.FilmRoll;
@@ -73,18 +72,6 @@ public final class InitDataComponents {
             () -> DataComponentType.<Integer>builder()
                 .persistent(ExtraCodecs.POSITIVE_INT)
                 .networkSynchronized(ByteBufCodecs.VAR_INT)
-                .build()
-        );
-
-    /** Whose a keepsake is, see {@code PetKeepsakes}; a thing with none is nobody's. */
-    public static final Supplier<DataComponentType<KeepsakeOwner>> KEEPSAKE_OWNER =
-        Services.REGISTRY.register(
-            BuiltInRegistries.DATA_COMPONENT_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "keepsake_owner"),
-            () -> DataComponentType.<KeepsakeOwner>builder()
-                .persistent(KeepsakeOwner.CODEC)
-                .networkSynchronized(KeepsakeOwner.STREAM_CODEC)
-                .cacheEncoding()
                 .build()
         );
 

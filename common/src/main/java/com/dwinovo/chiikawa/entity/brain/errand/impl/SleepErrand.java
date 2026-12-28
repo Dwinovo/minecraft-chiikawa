@@ -89,25 +89,21 @@ public final class SleepErrand implements ErrandType<SleepErrand.Resting, Errand
         return ErrandTunings.Sleep.CODEC;
     }
 
-    /**
-     * @return when it is time for a pet to sleep, what wakes it from that sleep: at heel, its owner's waking, while they
-     *         are in bed; otherwise the morning, at night. Nothing while it is not time
-     */
-    public static Optional<Sleep.Wake> timeToSleep(PetView view) {
-        if (view.anchor().followsOwner()) {
-            return view.ownerBedside().map(bedside -> Sleep.Wake.WITH_OWNER);
-        }
-        // A level that is always dark, as the Nether is, has no night to sleep through.
-        return view.phase() == DayPhase.NIGHT && view.bedsWork() ? Optional.of(Sleep.Wake.AT_MORNING) : Optional.empty();
-    }
-
     @Override
     public Offers<Resting> offers(PetView view, ErrandTunings.Sleep tuning) {
-        Optional<Sleep.Wake> time = timeToSleep(view);
-        if (time.isEmpty()) {
-            return Offers.none(Check.fail(view.anchor().followsOwner() ? "owner_awake" : "not_night"));
+        Sleep.Wake wake;
+        if (view.anchor().followsOwner()) {
+            if (view.ownerBedside().isEmpty()) {
+                return Offers.none(Check.fail("owner_awake"));
+            }
+            wake = Sleep.Wake.WITH_OWNER;
+        } else {
+            // A level that is always dark, as the Nether is, has no night to sleep through.
+            if (view.phase() != DayPhase.NIGHT || !view.bedsWork()) {
+                return Offers.none(Check.fail("not_night"));
+            }
+            wake = Sleep.Wake.AT_MORNING;
         }
-        Sleep.Wake wake = time.get();
         Optional<GlobalPos> bed = view.freeBed().filter(found -> view.anchor().admits(found, true));
         Resting plan = bed.<Resting>map(found -> new OnBed(found, wake))
             .orElseGet(() -> new OnGround(groundFor(view), wake));

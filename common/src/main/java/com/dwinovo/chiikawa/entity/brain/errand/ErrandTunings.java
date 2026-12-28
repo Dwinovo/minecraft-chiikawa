@@ -242,30 +242,6 @@ public final class ErrandTunings {
     }
 
     /**
-     * How a pet looks for a keepsake it misses.
-     *
-     * @param strollSpeed how fast it wanders about looking
-     * @param strollRadius how far from where it stands it wanders to, each way
-     * @param strollAttempts how many spots it tries for one it can stand on
-     * @param strollTicks the longest one wander lasts
-     * @param scratchChance the chance, after each, that it scratches its head over it
-     * @param scratchTicks how long it stands there at a loss
-     * @param fetch how it goes to get it once it sees it
-     */
-    public record LookFor(float strollSpeed, int strollRadius, int strollAttempts, int strollTicks, float scratchChance,
-                          int scratchTicks, PickUp fetch) {
-        public static final Codec<LookFor> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Fields.SPEED.fieldOf("stroll_speed").forGetter(LookFor::strollSpeed),
-            Fields.BLOCKS.fieldOf("stroll_radius").forGetter(LookFor::strollRadius),
-            Fields.TICKS.fieldOf("stroll_attempts").forGetter(LookFor::strollAttempts),
-            Fields.TICKS.fieldOf("stroll_ticks").forGetter(LookFor::strollTicks),
-            Codec.floatRange(0.0F, 1.0F).fieldOf("scratch_chance").forGetter(LookFor::scratchChance),
-            Fields.TICKS.fieldOf("scratch_ticks").forGetter(LookFor::scratchTicks),
-            PickUp.CODEC.fieldOf("fetch").forGetter(LookFor::fetch)
-        ).apply(instance, LookFor::new));
-    }
-
-    /**
      * A pastime that is done where the pet stands.
      *
      * @param cooldownTicks how long the pet leaves it alone once it has done it, in a world where the pastimes are as

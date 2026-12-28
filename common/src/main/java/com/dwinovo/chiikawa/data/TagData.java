@@ -78,7 +78,6 @@ public final class TagData {
         tags.add(InitTag.SWEETS,
             Items.CAKE, Items.COOKIE, Items.PUMPKIN_PIE, Items.HONEY_BOTTLE, Items.SWEET_BERRIES);
         tags.add(InitTag.NEVER_GIFTED);
-        tags.add(InitTag.KEEPSAKE, InitItems.PRAISE_RIBBON.get());
         tags.add(InitTag.ENTITY_PICKABLE_ITEMS,
             Items.WHEAT, Items.WHEAT_SEEDS, Items.POTATO, Items.CARROT, Items.BEETROOT, Items.MELON_SLICE, Items.PUMPKIN);
         tags.addOptionalTag(InitTag.ENTITY_PICKABLE_ITEMS, InitTag.GIFT_FINDS.location());

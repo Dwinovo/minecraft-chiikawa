@@ -13,7 +13,6 @@ import com.dwinovo.chiikawa.episode.RoleCondition;
 import com.dwinovo.chiikawa.episode.StageEnd;
 import com.dwinovo.chiikawa.happening.HappeningFilter;
 import com.dwinovo.chiikawa.init.InitEntity;
-import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.init.InitTag;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import java.util.Arrays;
@@ -195,8 +194,7 @@ public final class EpisodeData {
                             "receiver", 0))),
                     "receiver", new RoleAction(Optional.empty(),
                         List.of(acting("eat").begin(beat(PetReaction.HAPPY, VoiceMoment.TREATED)).build()),
-                        List.of(new EpisodePart.Eat(40),
-                            new EpisodePart.Reward(InitItems.PRAISE_RIBBON.get(), 40))))),
+                        List.of(new EpisodePart.Eat(40))))),
             MAX_TICKS, 0, 0);
     }
 

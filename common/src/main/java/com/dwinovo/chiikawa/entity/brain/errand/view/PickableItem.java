@@ -31,24 +31,6 @@ public record PickableItem(UUID id, GlobalPos where) {
         return Optional.of(new PickableItem(item.getUUID(), GlobalPos.of(item.level().dimension(), item.blockPosition())));
     }
 
-    /**
-     * A keepsake of the pet's own is its to take back whether or not it is a thing the pets pick up.
-     *
-     * @return it as that pet's to take back, or nothing if it is not its own, still too new to be picked up, or there is
-     *         no room for it
-     */
-    public static Optional<PickableItem> keepsake(AbstractPet pet, ItemEntity item) {
-        if (!isOwnKeepsake(pet, item) || store(pet, item.getItem(), true) <= 0) {
-            return Optional.empty();
-        }
-        return Optional.of(new PickableItem(item.getUUID(), GlobalPos.of(item.level().dimension(), item.blockPosition())));
-    }
-
-    /** @return whether the item is there to be picked up and is a keepsake of the pet's, whatever the room in its bag */
-    public static boolean isOwnKeepsake(AbstractPet pet, ItemEntity item) {
-        return item.isAlive() && !item.hasPickUpDelay() && pet.keepsakes().isOwn(item.getItem());
-    }
-
     /** @return whether the item is there to be picked up and is of the kind the pets pick up, whatever the room in the bag */
     public static boolean isForPets(ItemEntity item) {
         return item.isAlive() && !item.hasPickUpDelay() && item.getItem().is(InitTag.ENTITY_PICKABLE_ITEMS);

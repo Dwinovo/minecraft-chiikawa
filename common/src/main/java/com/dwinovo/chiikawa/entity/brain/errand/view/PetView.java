@@ -176,12 +176,6 @@ public interface PetView {
      */
     Optional<PickableItem> pickable(UUID item);
 
-    /** @return whether the pet is looking for a keepsake it misses, see {@code PetKeepsakeSensor} */
-    boolean keepsakeOnMind();
-
-    /** @return the keepsake it misses that it has seen lying, while it is still there to be taken back */
-    Optional<PickableItem> keepsakeLying();
-
     /**
      * @param kind whom
      * @param range how near, in blocks

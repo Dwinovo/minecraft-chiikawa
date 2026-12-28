@@ -22,8 +22,8 @@ import net.minecraft.resources.ResourceLocation;
  * it and how long it leaves it alone afterwards.
  *
  * <p>Running from harm is priority 100. Fights in defence, the present in a pet's paws and the exam are priority 80; the
- * slip, work, hunting and playing music 50; a photo 40; picking things up and taking a present out of the bag 30; looking
- * for a keepsake that is gone 20; pottering about, staying put, sleeping and the pastimes 10. A role in an episode has the priority the episode gives it, 80 for a
+ * slip, work, hunting and playing music 50; a photo 40; picking things up and taking a present out of the bag 30; pottering
+ * about, staying put, sleeping and the pastimes 10. A role in an episode has the priority the episode gives it, 80 for a
  * pet that has been asked and 30 for one that sets it off, so its errands have 0 here. Within a priority the score
  * settles which comes first.
  *
@@ -79,11 +79,6 @@ public final class ErrandSettingsData {
             entry(ErrandIds.STAY, errand(10, 1.0F, LONGEST_HABIT, giveUp(20), ErrandTunings.Untuned.NONE)),
             entry(ErrandIds.WANDER, errand(10, 0.05F, LONGEST_HABIT, giveUp(20), new ErrandTunings.Wander(0.6F, 4, 10, 100, 0.6F))
                 .withOverlays(Overlays.IDLE_CHATTER)),
-            // A pet missing its keepsake looks for it instead of pottering about or passing the time: it rests from it for
-            // nothing, so it goes on for as long as it has it on its mind. One it sees and cannot get to is left a while.
-            entry(ErrandIds.LOOK_FOR_KEEPSAKE, errand(20, 0.5F, HALF_A_MINUTE,
-                Rests.of(NONE, RestSpec.ticksPerSubject(100), NONE),
-                new ErrandTunings.LookFor(0.6F, 6, 10, 100, 0.5F, 40, new ErrandTunings.PickUp(0.8F, 1.5, 400, 0)))),
             entry(ErrandIds.PICK_UP_ITEM, errand(30, 0.4F, HALF_A_MINUTE,
                 Rests.of(NONE, RestSpec.ticksPerSubject(40), NONE), new ErrandTunings.PickUp(0.7F, 1.5, 400, 0))),
             entry(WorkData.HARVEST, errand(50, 0.6F, HALF_A_MINUTE, blockWork, reaping)),

@@ -32,11 +32,6 @@ public final class InitTag {
     public static final TagKey<Item> SWEETS = tag("sweets");
     /** What no pet gives as a present, whatever else the gifting settings say; empty, for a pack to fill. */
     public static final TagKey<Item> NEVER_GIFTED = tag("never_gifted");
-    /**
-     * What a pet keeps once it is its own: never given, handed over, put in a chest or sold by a pet, and missed when it
-     * is gone from its bag, see {@code PetKeepsakes}. Its owner may still take it.
-     */
-    public static final TagKey<Item> KEEPSAKE = tag("keepsake");
 
     public static final TagKey<EntityType<?>> ENTITY_HOSTILE_ENTITY = tagEntity("entity_hostile_entity");
     /** The eight characters, as a pet's pastimes see them about. */
