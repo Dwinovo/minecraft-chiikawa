@@ -8,6 +8,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.run.Step;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepStatus;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepTag;
 import com.dwinovo.chiikawa.beat.PartPlayer;
+import com.dwinovo.chiikawa.voice.PetSpeech;
 import java.util.Set;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,7 +38,7 @@ public final class Ask implements Step {
     @Override
     public void begin(Handle handle) {
         startedAt = handle.now();
-        part = PartPlayer.begin(LiveHandle.of(handle).pet(), stage, startedAt);
+        part = PartPlayer.begin(LiveHandle.of(handle).pet(), stage, startedAt, PetSpeech.Delivery.CHATTER);
     }
 
     @Override

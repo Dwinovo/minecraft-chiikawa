@@ -11,6 +11,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.run.StepTag;
 import com.dwinovo.chiikawa.episode.Episode;
 import com.dwinovo.chiikawa.episode.EpisodePart;
 import com.dwinovo.chiikawa.episode.RoleAction;
+import com.dwinovo.chiikawa.voice.PetSpeech;
 import java.util.Optional;
 import java.util.Set;
 import org.jetbrains.annotations.Nullable;
@@ -58,7 +59,8 @@ public final class PlayStage implements Step {
             action = run.offer().definition().stages().get(stage).actionOf(run.offer().role());
         }
         acting = action.actingOf(live.pet().getType().builtInRegistryHolder());
-        acting.ifPresent(script -> part = PartPlayer.begin(live.pet(), script, startedAt));
+        acting.ifPresent(script -> part = PartPlayer.begin(live.pet(), script, startedAt,
+            PetSpeech.Delivery.CUE));
         action.approach().ifPresent(approach -> new Goal.Creature(run.offer().cast().get(approach.to()))
             .walkTo(live, run.speed(), approach.distance()));
         arrived = action.approach().isEmpty();

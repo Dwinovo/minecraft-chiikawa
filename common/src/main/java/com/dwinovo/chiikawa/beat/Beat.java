@@ -32,11 +32,15 @@ public record Beat(Optional<String> animation, Optional<PetReaction> reaction, O
     ).apply(instance, Beat::new));
     public static final Codec<Beat> CODEC = MAP_CODEC.codec();
 
-    /** The pet makes the move, pulls the face and says the line, all at once. Server side. */
-    public void play(AbstractPet pet) {
+    /**
+     * The pet makes the move, pulls the face and says the line, all at once. Server side.
+     *
+     * @param delivery how the line comes to be said: what the part it belongs to is
+     */
+    public void play(AbstractPet pet, PetSpeech.Delivery delivery) {
         animation.ifPresent(name -> PetGesture.make(pet, name));
         reaction.ifPresent(pet::triggerReaction);
-        voice.ifPresent(moment -> PetSpeech.say(pet, moment));
+        voice.ifPresent(moment -> PetSpeech.say(pet, moment, delivery));
     }
 
     /**
