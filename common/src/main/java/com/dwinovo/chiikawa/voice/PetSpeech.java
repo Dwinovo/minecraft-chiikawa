@@ -24,19 +24,14 @@ public final class PetSpeech {
     }
 
     /**
-     * The pet says something fitting for the moment as {@link Delivery#CHATTER chatter} of its own: if it has anything to
-     * say then, is not still getting over the last thing it said, and is not one voice too many in a crowd. Server side;
-     * a no-op on the client.
+     * The pet says something fitting for the moment, if it has anything to say then, is not
+     * still getting over the last thing it said, and is not one voice too many in a crowd.
+     * Server side; a no-op on the client.
      *
      * @return the translation key of what it said, or nothing when it kept quiet
      */
     public static Optional<String> say(AbstractPet pet, VoiceMoment moment) {
         return say(pet, moment, Optional.empty());
-    }
-
-    /** As {@link #say(AbstractPet, VoiceMoment)}, for a line that comes to be said as told. */
-    public static Optional<String> say(AbstractPet pet, VoiceMoment moment, Delivery delivery) {
-        return say(pet, moment, Optional.empty(), delivery);
     }
 
     /**
@@ -47,12 +42,6 @@ public final class PetSpeech {
      * @param subject the translation key of what the line is about; each player's game puts it in their language
      */
     public static Optional<String> say(AbstractPet pet, VoiceMoment moment, Optional<String> subject) {
-        return say(pet, moment, subject, Delivery.CHATTER);
-    }
-
-    /** The one way a line gets said, however it comes to be. */
-    private static Optional<String> say(AbstractPet pet, VoiceMoment moment, Optional<String> subject,
-            Delivery delivery) {
         if (!(pet.level() instanceof ServerLevel level) || !pet.isAlive()) {
             return Optional.empty();
         }
@@ -61,13 +50,12 @@ public final class PetSpeech {
         boolean coolingDown = pet.getBrain().getMemory(InitMemory.LAST_SAID.get())
             .filter(said -> now - said.gameTime() < voice.cooldownTicks())
             .isPresent();
-        if (coolingDown && delivery == Delivery.CHATTER) {
+        if (coolingDown) {
             return Optional.empty();
         }
         Optional<String> line = voice.draw(moment, pet.getRandom(), WorldSettingsStore.of(level).get().chatter());
         double range = voice.hearingRange();
-        if (line.isEmpty()
-                || delivery == Delivery.CHATTER && talkingNearby(level, pet, now, range) >= voice.crowdLimit()) {
+        if (line.isEmpty() || talkingNearby(level, pet, now, range) >= voice.crowdLimit()) {
             return Optional.empty();
         }
         pet.getBrain().setMemory(InitMemory.LAST_SAID.get(), new Said(line.get(), now, voice.talkTicks()));
@@ -93,14 +81,6 @@ public final class PetSpeech {
      */
     public static String mouth(String line) {
         return MOUTHS.get(Math.floorMod(line.hashCode(), MOUTHS.size()));
-    }
-
-    /** How a line comes to be said. Either way a world with no chatter hears nothing, and the line counts as said. */
-    public enum Delivery {
-        /** The pet's own: it waits out its cooldown, and takes turns with the pets around it. */
-        CHATTER,
-        /** Given it by a scene it plays a part in: said when the scene says, whatever has just been said. */
-        CUE
     }
 
     /**

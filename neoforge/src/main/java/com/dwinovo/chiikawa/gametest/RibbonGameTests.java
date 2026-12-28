@@ -1,10 +1,8 @@
 package com.dwinovo.chiikawa.gametest;
 
 import static com.dwinovo.chiikawa.gametest.GameTestKit.NOON;
-import static com.dwinovo.chiikawa.gametest.GameTestKit.assertSaid;
 import static com.dwinovo.chiikawa.gametest.GameTestKit.carries;
 import static com.dwinovo.chiikawa.gametest.GameTestKit.count;
-import static com.dwinovo.chiikawa.gametest.GameTestKit.lastSaid;
 import static com.dwinovo.chiikawa.gametest.GameTestKit.settleWorld;
 import static com.dwinovo.chiikawa.gametest.GameTestKit.wild;
 
@@ -20,10 +18,6 @@ import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.qualification.ExamStage;
 import com.dwinovo.chiikawa.qualification.Licence;
 import com.dwinovo.chiikawa.shop.Wallet;
-import com.dwinovo.chiikawa.voice.PetSpeech;
-import com.dwinovo.chiikawa.voice.PetVoices;
-import com.dwinovo.chiikawa.voice.VoiceMoment;
-import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.BeforeBatch;
@@ -47,7 +41,6 @@ public final class RibbonGameTests {
     private static final String RIBBON_BATCH = "chiikawa_ribbon";
     private static final String NO_GIVER_BATCH = "chiikawa_ribbon_no_giver";
     private static final String CUT_BATCH = "chiikawa_ribbon_cut";
-    private static final String LINES_BATCH = "chiikawa_ribbon_lines";
 
     private static final int STAND = 2;
     private static final int WAGES = 8;
@@ -72,11 +65,6 @@ public final class RibbonGameTests {
 
     @BeforeBatch(batch = NO_GIVER_BATCH)
     public static void settleForNoGiver(ServerLevel level) {
-        settleWorld(level, Difficulty.NORMAL, NOON);
-    }
-
-    @BeforeBatch(batch = LINES_BATCH)
-    public static void settleForTheLines(ServerLevel level) {
         settleWorld(level, Difficulty.NORMAL, NOON);
     }
 
@@ -107,38 +95,6 @@ public final class RibbonGameTests {
                 helper.assertTrue(count(chiikawa, InitItems.RIBBON_COOKIE.get()) == 0
                     && count(hachiware, InitItems.RIBBON_COOKIE.get()) == 0, "the cookie was not eaten");
                 helper.assertTrue(!carries(chiikawa, InitItems.BLUE_RIBBON.get()), "Chiikawa kept a ribbon");
-            })
-            .thenSucceed();
-    }
-
-    /**
-     * Both pets have just spoken when the cookie changes hands, Hachiware of its exam and Chiikawa at the shop: they say
-     * the episode's lines all the same.
-     */
-    @GameTest(template = "floor16", batch = LINES_BATCH, timeoutTicks = EPISODE_TICKS)
-    public static void the_cookie_lines_are_said_by_pets_that_have_just_spoken(GameTestHelper helper) {
-        clearPetsAway(helper);
-        AbstractPet hachiware = wild(helper, InitEntity.HACHIWARE_PET.get(), new BlockPos(4, STAND, 8));
-        AbstractPet chiikawa = chiikawaWithWages(helper, new BlockPos(9, STAND, 8));
-        AtomicReference<PetSpeech.Said> passed = new AtomicReference<>();
-
-        helper.startSequence()
-            .thenWaitUntil(() -> {
-                passWeeding(helper, hachiware);
-                helper.assertTrue(engaged(hachiware), "nothing came of the exam");
-            })
-            .thenExecute(() -> {
-                assertSaid(helper, hachiware, VoiceMoment.EXAM_PASS);
-                passed.set(lastSaid(hachiware).orElseThrow());
-            })
-            .thenWaitUntil(() -> helper.assertTrue(carries(hachiware, InitItems.BLUE_RIBBON.get()),
-                "Hachiware never got its ribbon"))
-            .thenExecute(() -> {
-                assertSaid(helper, chiikawa, VoiceMoment.TREAT);
-                assertSaid(helper, hachiware, VoiceMoment.CONGRATULATED);
-                long apart = lastSaid(hachiware).orElseThrow().gameTime() - passed.get().gameTime();
-                helper.assertTrue(apart < PetVoices.of(hachiware.getType()).cooldownTicks(),
-                    "the case proves nothing: " + apart + " ticks had gone by since Hachiware last spoke");
             })
             .thenSucceed();
     }
