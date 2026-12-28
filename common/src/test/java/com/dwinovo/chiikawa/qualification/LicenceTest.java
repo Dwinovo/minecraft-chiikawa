@@ -36,7 +36,7 @@ class LicenceTest {
 
     @AfterEach
     void forgetLicences() {
-        Qualifications.replaceAll(Map.of());
+        Qualifications.KIND.slot().replace(Map.of());
     }
 
     /** The exam spends the practice and the book; the result waits, with the board, for the morning. */
@@ -76,7 +76,7 @@ class LicenceTest {
 
     @Test
     void finishingASlipIsPracticeOnlyForTheLicencesItIsPracticeFor() {
-        Qualifications.replaceAll(Map.of(WEEDING, weeding()));
+        Qualifications.KIND.slot().replace(Map.of(WEEDING, weeding()));
         PetLicences licences = new PetLicences();
 
         licences.practised(WEEDING_SLIP);
@@ -88,7 +88,7 @@ class LicenceTest {
     /** "Grade 3 or better" is grade 3, 2 or 1; nothing counts while no data pack has the licence. */
     @Test
     void aRequirementIsMetByTheGradeNamedOrABetterOne() {
-        Qualifications.replaceAll(Map.of(WEEDING, weeding()));
+        Qualifications.KIND.slot().replace(Map.of(WEEDING, weeding()));
         LicenceRequirement gradeThree = new LicenceRequirement(WEEDING, 3);
         PetLicences licences = new PetLicences();
 
@@ -100,7 +100,7 @@ class LicenceTest {
         licences.set(WEEDING, Licence.holding(5));
         assertTrue(gradeThree.metBy(licences), "grade 1");
 
-        Qualifications.replaceAll(Map.of());
+        Qualifications.KIND.slot().replace(Map.of());
         assertFalse(gradeThree.metBy(licences), "a licence no pack has");
     }
 

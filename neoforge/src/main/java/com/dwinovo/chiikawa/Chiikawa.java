@@ -21,15 +21,11 @@ import com.dwinovo.chiikawa.init.InitDataComponents;
 import com.dwinovo.chiikawa.entity.PetFollowKeeper;
 import com.dwinovo.chiikawa.entity.PetRecall;
 import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalityLoader;
-import com.dwinovo.chiikawa.qualification.QualificationLoader;
-import com.dwinovo.chiikawa.social.PetInteractionLoader;
 import com.dwinovo.chiikawa.spawn.PetSpawnsBiomeModifier;
 import com.dwinovo.chiikawa.task.BoardLevelsLoader;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettingsLoader;
 import com.dwinovo.chiikawa.entity.job.JobWorkLoader;
 import com.dwinovo.chiikawa.photo.PhotoSystem;
-import com.dwinovo.chiikawa.task.PetTaskTypeLoader;
-import com.dwinovo.chiikawa.task.PetTaskTypes;
 import com.dwinovo.chiikawa.entity.brain.task.farmer.crop.FarmRegistry;
 import com.dwinovo.chiikawa.item.PetDollItem;
 import com.dwinovo.chiikawa.item.PetReviveRitualManager;
@@ -93,13 +89,10 @@ public class Chiikawa {
         NeoForge.EVENT_BUS.addListener(Chiikawa::registerCommands);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> {
             event.addListener(new PetPersonalityLoader());
-            event.addListener(new PetTaskTypeLoader());
             event.addListener(DataKinds.SERVER.listener());
             event.addListener(new BoardLevelsLoader());
-            event.addListener(new PetInteractionLoader());
             event.addListener(new ErrandSettingsLoader());
             event.addListener(new JobWorkLoader());
-            event.addListener(new QualificationLoader(task -> PetTaskTypes.all().containsKey(task)));
         });
 
         InitCapabilities.register(modEventBus);

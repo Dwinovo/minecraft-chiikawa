@@ -5,9 +5,12 @@ import com.dwinovo.chiikawa.entity.brain.constraint.AnchorSettings;
 import com.dwinovo.chiikawa.entity.brain.errand.remark.PetRemarks;
 import com.dwinovo.chiikawa.entity.brain.sensor.SurroundingsSettings;
 import com.dwinovo.chiikawa.gifting.GiftingSettings;
+import com.dwinovo.chiikawa.qualification.Qualifications;
 import com.dwinovo.chiikawa.shop.ShopCatalogs;
+import com.dwinovo.chiikawa.social.PetInteractions;
 import com.dwinovo.chiikawa.spawn.PetSpawns;
 import com.dwinovo.chiikawa.spawn.WildSettings;
+import com.dwinovo.chiikawa.task.PetTaskTypes;
 import com.dwinovo.chiikawa.voice.PetVoices;
 import com.dwinovo.chiikawa.whistle.WhistleSettings;
 import java.util.List;
@@ -25,7 +28,10 @@ public final class DataKinds {
         PetSpawns.KIND,
         WildSettings.KIND,
         PetVoices.KIND,
-        PetRemarks.KIND);
+        PetRemarks.KIND,
+        PetTaskTypes.KIND,
+        PetInteractions.KIND,
+        Qualifications.KIND);
 
     /** The kinds that are server data. */
     public static final KindSet SERVER = KindSet.of(PackType.SERVER_DATA, ALL);

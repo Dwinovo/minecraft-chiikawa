@@ -21,13 +21,10 @@ public class FabricDataGenerators implements DataGeneratorEntrypoint {
         pack.addProvider(FabricModRecipeProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<PetPersonalityProvider>) PetPersonalityProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<net.minecraft.data.DataProvider>) DataKinds.SERVER::provider);
-        pack.addProvider((net.minecraft.data.DataProvider.Factory<PetTaskTypeProvider>) PetTaskTypeProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<GameTestStructureProvider>) GameTestStructureProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<LaborBoardLevelProvider>) LaborBoardLevelProvider::new);
-        pack.addProvider((net.minecraft.data.DataProvider.Factory<PetInteractionProvider>) PetInteractionProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<ErrandSettingsProvider>) ErrandSettingsProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<JobWorkProvider>) JobWorkProvider::new);
-        pack.addProvider((net.minecraft.data.DataProvider.Factory<QualificationProvider>) QualificationProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<ManualProvider>) ManualProvider::new);
         pack.addProvider((output, registries) -> new ModAdvancementProvider(output, registries));
         pack.addProvider((output, registries) -> new ModLootTableProvider(output, registries));
