@@ -37,7 +37,8 @@ public final class PartPlayer {
      * The part begins: the pet plays the opening beat.
      *
      * @param gameTime the current game time
-     * @param delivery how the lines of its beats come to be said: cued by a scene, or the pet's own chatter
+     * @param delivery how the lines of the opening and closing beats come to be said: cued by a scene, or the pet's own
+     *        chatter. What the recurring beat says is a flourish that comes round again, and is always chatter.
      * @return the part under way, to be ticked while it lasts and ended when it is over
      */
     public static PartPlayer begin(AbstractPet pet, Script side, long gameTime, PetSpeech.Delivery delivery) {
@@ -50,7 +51,7 @@ public final class PartPlayer {
     /** Plays the recurring beat when it is due. */
     public void tick(AbstractPet pet, long gameTime) {
         side.nowAndThen().filter(recurring -> gameTime >= nextBeat).ifPresent(recurring -> {
-            recurring.beat().play(pet, delivery);
+            recurring.beat().play(pet, PetSpeech.Delivery.CHATTER);
             nextBeat = gameTime + recurring.nextWait(pet.getRandom());
         });
     }
