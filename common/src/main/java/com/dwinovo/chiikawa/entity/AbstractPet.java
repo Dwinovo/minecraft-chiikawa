@@ -28,6 +28,7 @@ import com.dwinovo.chiikawa.item.PetDollData;
 import com.dwinovo.chiikawa.sound.PetSoundCue;
 import com.dwinovo.chiikawa.sound.PetSoundKind;
 import com.dwinovo.chiikawa.sound.PetSoundSet;
+import com.dwinovo.chiikawa.spawn.WildLeaving;
 import com.dwinovo.chiikawa.spawn.WildSpawning;
 import com.dwinovo.chiikawa.task.PetTask;
 import com.dwinovo.chiikawa.utils.Utils;
@@ -1204,12 +1205,21 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
             setItemSlot(EquipmentSlot.MAINHAND, PetPersonalities.of(getType()).drawWildTool(level.getRandom()));
             // And with whatever licences it happens to hold; any other pet starts with none.
             licences.drawWild(PetPersonalities.of(getType()), level.getRandom());
+        } else {
+            // Somebody decided it should be here, so it is here to stay.
+            setPersistenceRequired();
         }
         // However it came, a new pet is nobody's yet, and goes its own way until it is tamed.
         setPetDirective(PetDirective.FREE);
         // And it has not yet done anything, so what it would do for no reason is not due the moment it is there.
         mind.born(level.getRandom());
         return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
+    }
+
+    /** Whether the game may remove this pet when nobody is near: {@link WildLeaving} says. */
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return WildLeaving.mayLeave(this);
     }
 
     /** A newly tamed pet follows its owner, keeping everything it carries. */
