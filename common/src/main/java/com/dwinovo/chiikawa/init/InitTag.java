@@ -30,8 +30,6 @@ public final class InitTag {
     public static final TagKey<Item> GIFT_FINDS = tag("gift_finds");
     /** The sweets Rakko gives its owner, see {@code pet_gifting}. */
     public static final TagKey<Item> SWEETS = tag("sweets");
-    /** What saves a pet that has it in its backpack from death, once, see {@code PetGuards}. */
-    public static final TagKey<Item> GUARDS_PETS = tag("guards_pets");
     /** What no pet gives as a present, whatever else the gifting settings say. */
     public static final TagKey<Item> NEVER_GIFTED = tag("never_gifted");
 

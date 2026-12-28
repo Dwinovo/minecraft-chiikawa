@@ -77,7 +77,6 @@ public final class TagData {
         // Sweets, which Rakko gives its owner out of its bag; a pack can add to them.
         tags.add(InitTag.SWEETS,
             Items.CAKE, Items.COOKIE, Items.PUMPKIN_PIE, Items.HONEY_BOTTLE, Items.SWEET_BERRIES);
-        tags.add(InitTag.GUARDS_PETS, InitItems.BLUE_RIBBON.get());
         // A pet does not give away what may save its life.
         tags.add(InitTag.NEVER_GIFTED, InitItems.BLUE_RIBBON.get());
         tags.add(InitTag.ENTITY_PICKABLE_ITEMS,

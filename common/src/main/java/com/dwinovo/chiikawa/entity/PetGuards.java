@@ -1,27 +1,18 @@
 package com.dwinovo.chiikawa.entity;
 
-import com.dwinovo.chiikawa.init.InitItems;
-import com.dwinovo.chiikawa.init.InitTag;
-import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * What a pet has in its backpack that saves it from death, once each: vanilla's totem of undying, for pets. A thing
- * guards a pet if it is in {@code #chiikawa:guards_pets}; what it has turned into afterwards is said here.
+ * What a pet has in its backpack that saves it from death, once each: vanilla's totem of undying, for pets. Which
+ * things guard a pet, and what each is afterwards, is what {@link GuardSettings} holds.
  */
 public final class PetGuards {
-    /** What a guard is once it has saved a pet. One that is not named here is used up. */
-    private static final Map<Supplier<Item>, Supplier<Item>> SPENT =
-        Map.of(InitItems.BLUE_RIBBON, InitItems.SPENT_BLUE_RIBBON);
-
     private PetGuards() {
     }
 
@@ -33,16 +24,16 @@ public final class PetGuards {
      * @return whether it did
      */
     public static boolean protect(AbstractPet pet, DamageSource source) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        Optional<GuardSettings> settings = GuardSettings.current();
+        if (settings.isEmpty() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
         SimpleContainer backpack = pet.getBackpack();
         for (int slot = 0; slot < backpack.getContainerSize(); slot++) {
-            ItemStack guard = backpack.getItem(slot);
-            if (guard.is(InitTag.GUARDS_PETS)) {
-                Optional<ItemStack> spent = spent(guard);
+            Optional<GuardSettings.Guard> guard = settings.get().of(backpack.getItem(slot));
+            if (guard.isPresent()) {
                 backpack.removeItem(slot, 1);
-                putAway(pet, spent, slot);
+                putAway(pet, guard.get().spent(), slot);
                 pet.setHealth(1.0F);
                 pet.removeAllEffects();
                 pet.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 900, 1));
@@ -53,13 +44,6 @@ public final class PetGuards {
             }
         }
         return false;
-    }
-
-    private static Optional<ItemStack> spent(ItemStack guard) {
-        return SPENT.entrySet().stream()
-            .filter(entry -> guard.is(entry.getKey().get()))
-            .findFirst()
-            .map(entry -> new ItemStack(entry.getValue().get()));
     }
 
     /** With the ones it already has, or else where the guard was; at its feet if there is room in neither. */

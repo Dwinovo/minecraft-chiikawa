@@ -36,7 +36,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "更多玩法见官网 →");
             addJobTranslations(adder, "职业：%s", "无", "农夫", "剑士", "弓箭手", "音乐家", "未知");
             addEntityTranslations(adder, "乌萨奇", "小八", "吉伊", "狮萨", "飞鼠", "栗子馒头", "獭师父", "古本屋");
-            addItemTagTranslations(adder, "农夫工具", "剑士工具", "弓箭手工具", "音乐家工具", "驯服食物", "种子", "运送物品", "可拾取物品", "请客用的零食", "护身物", "箭");
+            addItemTagTranslations(adder, "农夫工具", "剑士工具", "弓箭手工具", "音乐家工具", "驯服食物", "种子", "运送物品", "可拾取物品", "请客用的零食", "箭");
             addItemTranslations(
                 adder,
                 "乌萨奇刷怪蛋",
@@ -286,7 +286,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "詳しくは公式サイトへ →");
             addJobTranslations(adder, "職業: %s", "なし", "農家", "剣士", "弓使い", "音楽家", "不明");
             addEntityTranslations(adder, "うさぎ", "ハチワレ", "ちいかわ", "シーサー", "モモンガ", "くりまんじゅう", "ラッコ", "古本屋");
-            addItemTagTranslations(adder, "農家の道具", "剣士の道具", "弓使いの道具", "音楽家の道具", "なつかせる食べ物", "種", "運ぶアイテム", "拾えるアイテム", "おごる食べ物", "お守り", "矢");
+            addItemTagTranslations(adder, "農家の道具", "剣士の道具", "弓使いの道具", "音楽家の道具", "なつかせる食べ物", "種", "運ぶアイテム", "拾えるアイテム", "おごる食べ物", "矢");
             addItemTranslations(
                 adder,
                 "うさぎのスポーンエッグ",
@@ -537,7 +537,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "Mais no site →");
             addJobTranslations(adder, "Trabalho: %s", "Nenhum", "Cultivo", "Esgrima", "Arqueria", "Música", "Incerto");
             addEntityTranslations(adder, "Usagi", "Hachiware", "Chiikawa", "Shisa", "Momonga", "Kurimanju", "Rakko", "Furuhonya");
-            addItemTagTranslations(adder, "Ferramentas de Agricultura", "Ferramentas de Esgrima", "Ferramentas de Arqueria", "Ferramentas de Música", "Comidas para Domar", "Sementes", "Itens para Entregar", "Itens Coletáveis", "Petiscos para Pets", "Amuletos de Pet", "Flechas");
+            addItemTagTranslations(adder, "Ferramentas de Agricultura", "Ferramentas de Esgrima", "Ferramentas de Arqueria", "Ferramentas de Música", "Comidas para Domar", "Sementes", "Itens para Entregar", "Itens Coletáveis", "Petiscos para Pets", "Flechas");
             addItemTranslations(
                 adder,
                 "Ovo de Usagi",
@@ -794,7 +794,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "더 자세한 내용은 웹사이트에서 →");
             addJobTranslations(adder, "직업: %s", "없음", "농부", "검사", "궁수", "음악가", "알 수 없음");
             addEntityTranslations(adder, "우사기", "하치와레", "치이카와", "시사", "모몽가", "쿠리만쥬", "랏코", "후루혼야");
-            addItemTagTranslations(adder, "농부 도구", "검사 도구", "궁수 도구", "음악가 도구", "길들이기 음식", "씨앗", "배달 아이템", "주울 수 있는 아이템", "펫 간식", "펫의 부적", "화살");
+            addItemTagTranslations(adder, "농부 도구", "검사 도구", "궁수 도구", "음악가 도구", "길들이기 음식", "씨앗", "배달 아이템", "주울 수 있는 아이템", "펫 간식", "화살");
             addItemTranslations(
                 adder,
                 "우사기 생성 알",
@@ -1046,7 +1046,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "More on the website →");
             addJobTranslations(adder, "Job: %s", "None", "Farmer", "Fencer", "Archer", "Musician", "Unknown");
             addEntityTranslations(adder, "Usagi", "Hachiware", "Chiikawa", "Shisa", "Momonga", "Kurimanju", "Rakko", "Furuhonya");
-            addItemTagTranslations(adder, "Farmer Tools", "Fencer Tools", "Archer Tools", "Musician Tools", "Tame Foods", "Seeds", "Deliver Items", "Pickable Items", "Pet Treats", "Pet Charms", "Arrows");
+            addItemTagTranslations(adder, "Farmer Tools", "Fencer Tools", "Archer Tools", "Musician Tools", "Tame Foods", "Seeds", "Deliver Items", "Pickable Items", "Pet Treats", "Arrows");
             addItemTranslations(
                 adder,
                 "Usagi Spawn Egg",
@@ -1821,7 +1821,6 @@ public final class LanguageData {
         String deliverItems,
         String pickableItems,
         String petTreats,
-        String guardsPets,
         String arrows
     ) {
         adder.add("tag.item.chiikawa.entity_farmer_tools", farmerTools);
@@ -1833,7 +1832,6 @@ public final class LanguageData {
         adder.add("tag.item.chiikawa.entity_deliver_items", deliverItems);
         adder.add("tag.item.chiikawa.entity_pickable_items", pickableItems);
         adder.add("tag.item.chiikawa.pet_treats", petTreats);
-        adder.add("tag.item.chiikawa.guards_pets", guardsPets);
         // What an archer says it is short of: a tag of the game's own, which has no name of its own in 1.21.1.
         adder.add("tag.item.minecraft.arrows", arrows);
     }
