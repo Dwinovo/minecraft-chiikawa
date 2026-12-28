@@ -70,7 +70,7 @@ public final class RibbonGuardGameTests {
         helper.succeed();
     }
 
-    /** A ribbon that has saved a pet once is only a keepsake: the pet dies, and leaves its doll as ever. */
+    /** A ribbon that has saved a pet once saves it no more: the pet dies, and leaves its doll as ever. */
     @GameTest(template = "floor8", batch = BATCH, timeoutTicks = TICKS)
     public static void a_pet_with_only_a_spent_ribbon_dies(GameTestHelper helper) {
         AbstractPet pet = wildPet(helper, HERE);
