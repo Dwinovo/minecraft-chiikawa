@@ -31,7 +31,7 @@ public final class DataGenerators {
                 new ModItemModelProvider(output, existingFileHelper));
         event.getGenerator().addProvider(client, new ModBlockModelProvider(output));
         event.getGenerator().addProvider(client, new PropItemModelProvider(output));
-        event.getGenerator().addProvider(client, new ManualProvider(output));
+        event.getGenerator().addProvider(client, DataKinds.CLIENT.provider(output));
         for (String locale : LanguageData.LOCALES) {
             event.getGenerator().addProvider(client, new ModLanguageProvider(output, locale));
         }
@@ -47,7 +47,6 @@ public final class DataGenerators {
         event.getGenerator().addProvider(server, new ModRecipeProvider(output, lookupProvider));
         event.getGenerator().addProvider(server, DataKinds.SERVER.provider(output));
         event.getGenerator().addProvider(server, new GameTestStructureProvider(output));
-        event.getGenerator().addProvider(server, new LaborBoardLevelProvider(output));
         event.getGenerator().addProvider(server, new ModAdvancementProvider(output, lookupProvider));
         event.getGenerator().addProvider(server, new ModLootTableProvider(output, lookupProvider));
         // Entity tags.

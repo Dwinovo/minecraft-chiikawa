@@ -22,7 +22,6 @@ import com.dwinovo.chiikawa.entity.PetFollowKeeper;
 import com.dwinovo.chiikawa.entity.PetRecall;
 import com.dwinovo.chiikawa.platform.FabricReloadListeners;
 import com.dwinovo.chiikawa.spawn.FabricPetSpawns;
-import com.dwinovo.chiikawa.task.BoardLevelsLoader;
 import com.dwinovo.chiikawa.photo.PhotoSystem;
 import com.dwinovo.chiikawa.entity.brain.task.farmer.crop.FarmRegistry;
 import com.dwinovo.chiikawa.item.PetDollItem;
@@ -74,7 +73,6 @@ public class ChiikawaFabricMod implements ModInitializer {
             return dollItem.tryStartCakeRitual(level, player, stack, hitResult.getBlockPos());
         });
         FabricReloadListeners.register(PackType.SERVER_DATA, DataKinds.SERVER.id(), DataKinds.SERVER.listener());
-        FabricReloadListeners.register(PackType.SERVER_DATA, BoardLevelsLoader.ID, new BoardLevelsLoader());
         ServerTickEvents.END_SERVER_TICK.register(PetReviveRitualManager::tickServer);
         ServerTickEvents.END_SERVER_TICK.register(ServerMusicSystem::tickServer);
         ServerTickEvents.END_SERVER_TICK.register(PetFollowKeeper::tickServer);
