@@ -394,6 +394,14 @@ public final class PetMind {
         }
     }
 
+    /** Takes the place the pet has in an episode it was not asked into, while that is under way. */
+    private void place(Message.RoleGiven given) {
+        if (pet.level() instanceof ServerLevel level && Episodes.of(level).running(given.episode())
+                .filter(episode -> episode.casts(given.role(), pet.getUUID())).isPresent()) {
+            takeSeat(new EpisodeSeat(given.episode(), given.role()));
+        }
+    }
+
     /** Answers being asked to take a role in an episode, and then decides what to do about having said yes. */
     private void answer(Message.RoleCall call, long now) {
         if (!(pet.level() instanceof ServerLevel level)) {
@@ -456,6 +464,10 @@ public final class PetMind {
                 undo.entry().undo(pet, undo.drop());
                 yield undo;
             }
+            case Message.RoleGiven given -> {
+                place(given);
+                yield given;
+            }
         };
         return new Message.Settled(kept);
     }
@@ -487,6 +499,7 @@ public final class PetMind {
             // What is put back changes nothing the pet has to think about at once.
             case Message.Undo undo -> {
             }
+            case Message.RoleGiven given -> decideNow = true;
         }
     }
 

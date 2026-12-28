@@ -120,6 +120,8 @@ class StateOwnershipTest {
         new Rule("what a pet looks for and where it sees it",
             Pattern.compile(WRITE + "InitMemory\\.(?:KEEPSAKE_ON_MIND|KEEPSAKE_SEEN)\\b"),
             Set.of(SENSORS + "PetKeepsakeSensor.java")),
+        new Rule("a keepsake a pet has been given", Pattern.compile("\\bkeepsakes\\(\\)\\s*\\.\\s*gain\\("),
+            Set.of("episode/EpisodePart.java")),
         new Rule("since when a pet's keepsake has been gone", Pattern.compile("\\bkeepsakes\\s*\\.\\s*look\\("),
             Set.of(SENSORS + "PetKeepsakeSensor.java")),
         new Rule("the presents an owner was given today", Pattern.compile("\\bGiftLedger\\.of\\([^)]*\\)\\s*\\.\\s*record\\("),
