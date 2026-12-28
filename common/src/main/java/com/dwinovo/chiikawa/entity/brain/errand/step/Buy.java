@@ -7,7 +7,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Step;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepStatus;
 import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalities;
-import com.dwinovo.chiikawa.entity.interact.PetInteractHandler;
+import com.dwinovo.chiikawa.entity.PetMeals;
 import com.dwinovo.chiikawa.init.InitBlockEntities;
 import com.dwinovo.chiikawa.shop.ShopBasket;
 import com.dwinovo.chiikawa.shop.ShopCatalog;
@@ -55,8 +55,7 @@ public final class Buy implements Step {
             @Override
             public void keep(AbstractPet pet, ItemStack goods) {
                 if (pet.getHealth() < pet.getMaxHealth() && goods.has(DataComponents.FOOD)) {
-                    pet.heal(PetInteractHandler.FEED_HEAL);
-                    return;
+                    PetMeals.eat(pet, goods.split(1));
                 }
                 pet.stowOrDrop(goods);
             }

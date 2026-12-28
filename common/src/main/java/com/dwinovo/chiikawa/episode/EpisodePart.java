@@ -1,6 +1,7 @@
 package com.dwinovo.chiikawa.episode;
 
 import com.dwinovo.chiikawa.entity.AbstractPet;
+import com.dwinovo.chiikawa.entity.PetMeals;
 import com.dwinovo.chiikawa.entity.brain.constraint.PetConstraints;
 import com.dwinovo.chiikawa.entity.brain.constraint.PetOwnership;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Routine;
@@ -8,7 +9,6 @@ import com.dwinovo.chiikawa.entity.brain.errand.step.AtOnce;
 import com.dwinovo.chiikawa.entity.brain.errand.step.Buy;
 import com.dwinovo.chiikawa.entity.brain.errand.step.Goal;
 import com.dwinovo.chiikawa.entity.brain.errand.step.WalkTo;
-import com.dwinovo.chiikawa.entity.interact.PetInteractHandler;
 import com.dwinovo.chiikawa.shop.NearestShop;
 import com.dwinovo.chiikawa.shop.Wallet;
 import com.mojang.serialization.Codec;
@@ -191,7 +191,7 @@ public sealed interface EpisodePart {
         }
     }
 
-    /** The pet eats what it has been handed, which is worth what a snack from its owner is. Eaten is not put back. */
+    /** The pet eats what it has been handed, as it would a snack from its owner. Eaten is not put back. */
     record Eat(int afterTicks) implements OnTheSpot {
         static final MapCodec<Eat> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("after_ticks", 0).forGetter(Eat::afterTicks)
@@ -200,10 +200,7 @@ public sealed interface EpisodePart {
         @Override
         public boolean perform(AbstractPet pet, Episode episode) {
             Optional<ItemStack> food = episode.takeHanded(pet.getUUID());
-            food.ifPresent(eaten -> {
-                pet.heal(PetInteractHandler.FEED_HEAL);
-                pet.playSound(pet.getEatingSound(eaten), 1.0F, 1.0F);
-            });
+            food.ifPresent(eaten -> PetMeals.eat(pet, eaten));
             return food.isPresent();
         }
 
