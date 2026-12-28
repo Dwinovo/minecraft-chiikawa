@@ -47,7 +47,7 @@ public final class SlipWages {
                 pet.spawnAtLocation(remainder);
             }
         }
-        Happenings.report(level, new Happening.GotPaid(pet, task));
+        Happenings.report(new Happening.GotPaid(pet, task));
     }
 
     /** The pet shows it has been paid: a sparkle, joy, the happy sound and something to say. Server-side. */

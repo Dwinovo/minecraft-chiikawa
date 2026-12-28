@@ -4,7 +4,6 @@ import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.happening.Happening;
 import java.util.Optional;
-import net.minecraft.server.level.ServerLevel;
 
 /**
  * What of the things that happen can put a present in a pet's mind: each happening is one of the
@@ -15,7 +14,7 @@ public final class GiftHappenings {
     }
 
     /** Tells the pet of the occasion, with what it may set aside for its owner because of it. Server-side. */
-    public static void heard(ServerLevel level, Happening happening) {
+    public static void heard(Happening happening) {
         Message.Occasion occasion = switch (happening) {
             case Happening.FoundSomething found ->
                 new Message.Occasion(GiftOccasion.FOUND_SOMETHING, Optional.of(found.item()));

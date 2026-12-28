@@ -2,7 +2,6 @@ package com.dwinovo.chiikawa.happening;
 
 import com.dwinovo.chiikawa.gifting.GiftHappenings;
 import java.util.List;
-import net.minecraft.server.level.ServerLevel;
 
 /** The one outlet of what happens in the world, and the one place its listeners are named, for every loader. */
 public final class Happenings {
@@ -13,7 +12,7 @@ public final class Happenings {
     }
 
     /** Reports something that happened, once, where it happens. Server-side. */
-    public static void report(ServerLevel level, Happening happening) {
-        OUTLET.report(level, happening);
+    public static void report(Happening happening) {
+        OUTLET.report(happening);
     }
 }

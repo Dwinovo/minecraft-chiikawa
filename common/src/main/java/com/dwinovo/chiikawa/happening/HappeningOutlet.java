@@ -2,7 +2,6 @@ package com.dwinovo.chiikawa.happening;
 
 import com.dwinovo.chiikawa.Constants;
 import java.util.List;
-import net.minecraft.server.level.ServerLevel;
 
 /**
  * Tells everyone who listens what happened, one after another in the order they are given in. A listener that fails
@@ -16,10 +15,10 @@ public final class HappeningOutlet {
     }
 
     /** Tells every listener, now, on the server thread. */
-    public void report(ServerLevel level, Happening happening) {
+    public void report(Happening happening) {
         for (Listener listener : listeners) {
             try {
-                listener.heard(level, happening);
+                listener.heard(happening);
             } catch (RuntimeException ex) {
                 Constants.LOG.error("[chiikawa-happening] a listener failed on {}", happening, ex);
             }
@@ -29,6 +28,6 @@ public final class HappeningOutlet {
     /** Something that follows from what happens. */
     @FunctionalInterface
     public interface Listener {
-        void heard(ServerLevel level, Happening happening);
+        void heard(Happening happening);
     }
 }

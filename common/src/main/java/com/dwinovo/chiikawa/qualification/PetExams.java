@@ -16,7 +16,6 @@ import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -160,7 +159,7 @@ public final class PetExams {
         int rank = qualification.get().rank(licence.held() + 1);
         pet.licences().set(id, licence.announced());
         if (paper.get().passed()) {
-            Happenings.report((ServerLevel) pet.level(), new Happening.PassedExam(pet, id, rank));
+            Happenings.report(new Happening.PassedExam(pet, id, rank));
         }
         return Optional.of(new ExamResult(paper.get().passed(), rank));
     }

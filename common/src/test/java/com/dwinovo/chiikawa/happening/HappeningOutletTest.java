@@ -11,14 +11,14 @@ class HappeningOutletTest {
     void aFailingListenerDoesNotKeepTheOthersFromHearing() {
         List<String> heard = new ArrayList<>();
         HappeningOutlet outlet = new HappeningOutlet(List.of(
-            (level, happening) -> heard.add("first"),
-            (level, happening) -> {
+            happening -> heard.add("first"),
+            happening -> {
                 throw new IllegalStateException("broken on purpose");
             },
-            (level, happening) -> heard.add("last")));
+            happening -> heard.add("last")));
 
         // The outlet hands both on without looking at them, so no world is needed.
-        outlet.report(null, new Happening.Treated(null, Happening.Treat.SNACK));
+        outlet.report(new Happening.Treated(null, Happening.Treat.SNACK));
 
         assertEquals(List.of("first", "last"), heard);
     }

@@ -11,7 +11,6 @@ import com.dwinovo.chiikawa.happening.Happenings;
 import com.dwinovo.chiikawa.init.InitTag;
 import java.util.Optional;
 import java.util.UUID;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -54,7 +53,7 @@ public final class PickUp implements Step {
         handle.action(PetAction.PICKUP);
         pet.take(found, inserted);
         if (stack.is(InitTag.GIFT_FINDS)) {
-            Happenings.report((ServerLevel) pet.level(), new Happening.FoundSomething(pet, stack.copyWithCount(1)));
+            Happenings.report(new Happening.FoundSomething(pet, stack.copyWithCount(1)));
         }
         if (stack.getCount() - inserted <= 0) {
             found.discard();

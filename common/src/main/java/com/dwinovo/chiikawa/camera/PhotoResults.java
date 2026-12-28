@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -65,7 +64,7 @@ public final class PhotoResults {
         }
         if (FilmItem.rollOf(roll.get()).full()) {
             // The roll is finished, which is something to show the owner.
-            Happenings.report((ServerLevel) pet.level(), new Happening.FilmFull(pet, roll.get().copy()));
+            Happenings.report(new Happening.FilmFull(pet, roll.get().copy()));
         }
         stored.biome().ifPresent(place -> {
             List<ResourceLocation> places = new ArrayList<>(PhotoScout.photographed(pet));

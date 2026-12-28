@@ -18,7 +18,6 @@ import com.dwinovo.chiikawa.voice.PetSpeech;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -116,7 +115,7 @@ public final class PetInteractHandler {
             pet.triggerReaction(PetReaction.HAPPY);
             pet.playTameSound();
             PetMind.nudge(pet, "fed");
-            Happenings.report((ServerLevel) level, new Happening.Treated(pet, Happening.Treat.MEAL));
+            Happenings.report(new Happening.Treated(pet, Happening.Treat.MEAL));
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
@@ -163,7 +162,7 @@ public final class PetInteractHandler {
             pet.triggerReaction(PetReaction.HAPPY);
             pet.playTameSound();
             PetMind.nudge(pet, "paid");
-            Happenings.report((ServerLevel) level, new Happening.Treated(pet, Happening.Treat.MONEY));
+            Happenings.report(new Happening.Treated(pet, Happening.Treat.MONEY));
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
@@ -180,7 +179,7 @@ public final class PetInteractHandler {
                 pet.triggerReaction(PetReaction.HAPPY);
             }
             if (PetPersonalities.of(pet.getType()).likes().stream().anyMatch(liking -> liking.item() == food)) {
-                Happenings.report((ServerLevel) level, new Happening.Treated(pet, Happening.Treat.SNACK));
+                Happenings.report(new Happening.Treated(pet, Happening.Treat.SNACK));
             }
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
