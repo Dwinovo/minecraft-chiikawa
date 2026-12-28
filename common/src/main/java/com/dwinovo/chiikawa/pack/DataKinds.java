@@ -2,8 +2,11 @@ package com.dwinovo.chiikawa.pack;
 
 import com.dwinovo.chiikawa.camera.CameraSettings;
 import com.dwinovo.chiikawa.entity.brain.constraint.AnchorSettings;
+import com.dwinovo.chiikawa.entity.brain.errand.Errands;
 import com.dwinovo.chiikawa.entity.brain.errand.remark.PetRemarks;
+import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalities;
 import com.dwinovo.chiikawa.entity.brain.sensor.SurroundingsSettings;
+import com.dwinovo.chiikawa.entity.job.JobWork;
 import com.dwinovo.chiikawa.gifting.GiftingSettings;
 import com.dwinovo.chiikawa.qualification.Qualifications;
 import com.dwinovo.chiikawa.shop.ShopCatalogs;
@@ -31,7 +34,10 @@ public final class DataKinds {
         PetRemarks.KIND,
         PetTaskTypes.KIND,
         PetInteractions.KIND,
-        Qualifications.KIND);
+        Qualifications.KIND,
+        Errands.KIND,
+        PetPersonalities.KIND,
+        JobWork.KIND);
 
     /** The kinds that are server data. */
     public static final KindSet SERVER = KindSet.of(PackType.SERVER_DATA, ALL);

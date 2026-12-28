@@ -20,12 +20,9 @@ import com.dwinovo.chiikawa.init.InitTabs;
 import com.dwinovo.chiikawa.init.InitCapabilities;
 import com.dwinovo.chiikawa.entity.PetFollowKeeper;
 import com.dwinovo.chiikawa.entity.PetRecall;
-import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalityLoader;
 import com.dwinovo.chiikawa.platform.FabricReloadListeners;
 import com.dwinovo.chiikawa.spawn.FabricPetSpawns;
 import com.dwinovo.chiikawa.task.BoardLevelsLoader;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettingsLoader;
-import com.dwinovo.chiikawa.entity.job.JobWorkLoader;
 import com.dwinovo.chiikawa.photo.PhotoSystem;
 import com.dwinovo.chiikawa.entity.brain.task.farmer.crop.FarmRegistry;
 import com.dwinovo.chiikawa.item.PetDollItem;
@@ -76,11 +73,8 @@ public class ChiikawaFabricMod implements ModInitializer {
             }
             return dollItem.tryStartCakeRitual(level, player, stack, hitResult.getBlockPos());
         });
-        FabricReloadListeners.register(PackType.SERVER_DATA, PetPersonalityLoader.ID, new PetPersonalityLoader());
         FabricReloadListeners.register(PackType.SERVER_DATA, DataKinds.SERVER.id(), DataKinds.SERVER.listener());
         FabricReloadListeners.register(PackType.SERVER_DATA, BoardLevelsLoader.ID, new BoardLevelsLoader());
-        FabricReloadListeners.register(PackType.SERVER_DATA, ErrandSettingsLoader.ID, new ErrandSettingsLoader());
-        FabricReloadListeners.register(PackType.SERVER_DATA, JobWorkLoader.ID, new JobWorkLoader());
         ServerTickEvents.END_SERVER_TICK.register(PetReviveRitualManager::tickServer);
         ServerTickEvents.END_SERVER_TICK.register(ServerMusicSystem::tickServer);
         ServerTickEvents.END_SERVER_TICK.register(PetFollowKeeper::tickServer);

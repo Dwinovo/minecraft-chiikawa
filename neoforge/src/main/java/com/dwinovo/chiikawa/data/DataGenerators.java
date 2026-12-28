@@ -45,12 +45,9 @@ public final class DataGenerators {
         event.getGenerator().addProvider(server,
                 new ModItemTagsProvider(output, lookupProvider, existingFileHelper));
         event.getGenerator().addProvider(server, new ModRecipeProvider(output, lookupProvider));
-        event.getGenerator().addProvider(server, new PetPersonalityProvider(output));
         event.getGenerator().addProvider(server, DataKinds.SERVER.provider(output));
         event.getGenerator().addProvider(server, new GameTestStructureProvider(output));
         event.getGenerator().addProvider(server, new LaborBoardLevelProvider(output));
-        event.getGenerator().addProvider(server, new ErrandSettingsProvider(output));
-        event.getGenerator().addProvider(server, new JobWorkProvider(output));
         event.getGenerator().addProvider(server, new ModAdvancementProvider(output, lookupProvider));
         event.getGenerator().addProvider(server, new ModLootTableProvider(output, lookupProvider));
         // Entity tags.
