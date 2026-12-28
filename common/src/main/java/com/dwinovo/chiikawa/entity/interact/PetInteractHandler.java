@@ -7,7 +7,8 @@ import com.dwinovo.chiikawa.entity.PetFriends;
 import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalities;
-import com.dwinovo.chiikawa.gifting.GiftOccasion;
+import com.dwinovo.chiikawa.happening.Happening;
+import com.dwinovo.chiikawa.happening.Happenings;
 import com.dwinovo.chiikawa.platform.Services;
 import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.init.InitTag;
@@ -17,6 +18,7 @@ import com.dwinovo.chiikawa.voice.PetSpeech;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -114,7 +116,7 @@ public final class PetInteractHandler {
             pet.triggerReaction(PetReaction.HAPPY);
             pet.playTameSound();
             PetMind.nudge(pet, "fed");
-            PetMind.post(pet, new Message.Occasion(GiftOccasion.WAS_TREATED, Optional.empty()));
+            Happenings.report((ServerLevel) level, new Happening.Treated(pet, Happening.Treat.MEAL));
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
@@ -161,7 +163,7 @@ public final class PetInteractHandler {
             pet.triggerReaction(PetReaction.HAPPY);
             pet.playTameSound();
             PetMind.nudge(pet, "paid");
-            PetMind.post(pet, new Message.Occasion(GiftOccasion.WAS_TREATED, Optional.empty()));
+            Happenings.report((ServerLevel) level, new Happening.Treated(pet, Happening.Treat.MONEY));
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
     }
@@ -178,7 +180,7 @@ public final class PetInteractHandler {
                 pet.triggerReaction(PetReaction.HAPPY);
             }
             if (PetPersonalities.of(pet.getType()).likes().stream().anyMatch(liking -> liking.item() == food)) {
-                PetMind.post(pet, new Message.Occasion(GiftOccasion.WAS_TREATED, Optional.empty()));
+                Happenings.report((ServerLevel) level, new Happening.Treated(pet, Happening.Treat.SNACK));
             }
         }
         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;

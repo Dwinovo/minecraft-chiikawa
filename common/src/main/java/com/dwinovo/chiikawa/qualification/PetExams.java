@@ -7,7 +7,8 @@ import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.personality.Personality;
 import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalities;
-import com.dwinovo.chiikawa.gifting.GiftOccasion;
+import com.dwinovo.chiikawa.happening.Happening;
+import com.dwinovo.chiikawa.happening.Happenings;
 import com.dwinovo.chiikawa.voice.PetSpeech;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import java.util.Map;
@@ -15,6 +16,7 @@ import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -158,7 +160,7 @@ public final class PetExams {
         int rank = qualification.get().rank(licence.held() + 1);
         pet.licences().set(id, licence.announced());
         if (paper.get().passed()) {
-            PetMind.post(pet, new Message.Occasion(GiftOccasion.PASSED_EXAM, Optional.empty()));
+            Happenings.report((ServerLevel) pet.level(), new Happening.PassedExam(pet, id, rank));
         }
         return Optional.of(new ExamResult(paper.get().passed(), rank));
     }

@@ -2,16 +2,16 @@ package com.dwinovo.chiikawa.entity.brain.errand.step;
 
 import com.dwinovo.chiikawa.entity.anim.PetAction;
 import com.dwinovo.chiikawa.entity.AbstractPet;
-import com.dwinovo.chiikawa.entity.brain.PetMind;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Step;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepStatus;
 import com.dwinovo.chiikawa.entity.brain.errand.view.PickableItem;
-import com.dwinovo.chiikawa.gifting.GiftOccasion;
+import com.dwinovo.chiikawa.happening.Happening;
+import com.dwinovo.chiikawa.happening.Happenings;
 import com.dwinovo.chiikawa.init.InitTag;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -54,7 +54,7 @@ public final class PickUp implements Step {
         handle.action(PetAction.PICKUP);
         pet.take(found, inserted);
         if (stack.is(InitTag.GIFT_FINDS)) {
-            PetMind.post(pet, new Message.Occasion(GiftOccasion.FOUND_SOMETHING, Optional.of(stack.copyWithCount(1))));
+            Happenings.report((ServerLevel) pet.level(), new Happening.FoundSomething(pet, stack.copyWithCount(1)));
         }
         if (stack.getCount() - inserted <= 0) {
             found.discard();

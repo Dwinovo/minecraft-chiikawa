@@ -2,13 +2,11 @@ package com.dwinovo.chiikawa.task;
 
 import com.dwinovo.chiikawa.entity.anim.PetReaction;
 import com.dwinovo.chiikawa.entity.AbstractPet;
-import com.dwinovo.chiikawa.entity.brain.PetMind;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
-import com.dwinovo.chiikawa.gifting.GiftOccasion;
+import com.dwinovo.chiikawa.happening.Happening;
+import com.dwinovo.chiikawa.happening.Happenings;
 import com.dwinovo.chiikawa.init.InitMemory;
 import com.dwinovo.chiikawa.voice.PetSpeech;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
-import java.util.Optional;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -49,7 +47,7 @@ public final class SlipWages {
                 pet.spawnAtLocation(remainder);
             }
         }
-        PetMind.post(pet, new Message.Occasion(GiftOccasion.GOT_PAID, Optional.empty()));
+        Happenings.report(level, new Happening.GotPaid(pet, task));
     }
 
     /** The pet shows it has been paid: a sparkle, joy, the happy sound and something to say. Server-side. */
