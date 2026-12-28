@@ -37,6 +37,11 @@ public final class ModItemModelProvider extends ItemModelProvider {
         basicItem(InitItems.PET_BELL.get());
         basicItem(InitItems.WHISTLE_CANDY.get());
         basicItem(InitItems.FILM.get());
+        basicItem(InitItems.RIBBON_COOKIE.get());
+        basicItem(InitItems.BLUE_RIBBON.get());
+        // The same ribbon, without the glint: one sprite for both.
+        withExistingParent("spent_blue_ribbon", "item/generated")
+            .texture("layer0", modLoc("item/blue_ribbon"));
         // The props' item models, the weapons' among them, come from PropItemModelProvider, shared with Fabric.
     }
 }
