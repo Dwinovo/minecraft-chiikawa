@@ -28,6 +28,7 @@ import com.dwinovo.chiikawa.item.PetDollData;
 import com.dwinovo.chiikawa.sound.PetSoundCue;
 import com.dwinovo.chiikawa.sound.PetSoundKind;
 import com.dwinovo.chiikawa.sound.PetSoundSet;
+import com.dwinovo.chiikawa.spawn.WildSpawning;
 import com.dwinovo.chiikawa.task.PetTask;
 import com.dwinovo.chiikawa.utils.Utils;
 import com.dwinovo.chiikawa.voice.PetSpeech;
@@ -1199,7 +1200,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType,
             @Nullable SpawnGroupData spawnGroupData) {
         // One the world found for itself comes with a tool, as a pet met in the wild does.
-        if (spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION) {
+        if (WildSpawning.isWild(spawnType)) {
             setItemSlot(EquipmentSlot.MAINHAND, PetPersonalities.of(getType()).drawWildTool(level.getRandom()));
             // And with whatever licences it happens to hold; any other pet starts with none.
             licences.drawWild(PetPersonalities.of(getType()), level.getRandom());
