@@ -25,7 +25,7 @@ import java.util.function.Predicate;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The work of a job, loaded from {@code data/<namespace>/pet_job/<job>.json} see {@link #KIND}: one file per
+ * The work of a job, loaded from {@code data/<namespace>/pet_job/<job>.json}, see {@link #KIND}: one file per
  * job, named by the job's id, so a pack can give a job other work.
  *
  * <p>Server-side only: a player's game is told what a pet is doing, not what it could be doing.
