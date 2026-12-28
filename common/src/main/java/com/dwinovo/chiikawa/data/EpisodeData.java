@@ -11,7 +11,9 @@ import com.dwinovo.chiikawa.episode.EpisodeTrigger;
 import com.dwinovo.chiikawa.episode.RoleAction;
 import com.dwinovo.chiikawa.episode.RoleCondition;
 import com.dwinovo.chiikawa.episode.StageEnd;
+import com.dwinovo.chiikawa.happening.HappeningFilter;
 import com.dwinovo.chiikawa.init.InitEntity;
+import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.init.InitTag;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import java.util.Arrays;
@@ -24,10 +26,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 /**
- * The generated episodes (0.1.6 design, section 4), each as the characters get on in the series. These are the little
- * scenes of two pets: one thinks of it on seeing the other, walks up, and both play their parts for a few seconds.
+ * The generated episodes (0.1.6 design, section 4), each as the characters get on in the series. Most are the little
+ * scenes of two pets: one thinks of it on seeing the other, walks up, and both play their parts for a few seconds. One
+ * is set off by something that happens to a pet: the praise ribbon.
  *
  * <p>Every character answers in its own way, which is why a role lists those who may play it one by one rather than as
  * "anyone", and why an acting entry may be for some of them only: Chiikawa cries when something is unpleasant, Usagi never
@@ -49,6 +54,12 @@ public final class EpisodeData {
     /** Anyone sits down by Hachiware busking, listens for a while and claps along. */
     public static final ResourceLocation LISTEN_TO_MUSIC = id("listen_to_music");
 
+    /** Chiikawa gives the Hachiware that passed its weeding exam at grade 5 a cookie, and a praise ribbon. */
+    public static final ResourceLocation PRAISE_RIBBON = id("praise_ribbon");
+
+    /** The grade of the weeding licence that Chiikawa makes something of. */
+    private static final int WEEDING_GRADE = 5;
+
     /** A listener claps every three to eight seconds: now and then, not in time. */
     private static final UniformInt CLAPS = UniformInt.of(60, 160);
 
@@ -61,6 +72,8 @@ public final class EpisodeData {
     private static final int MAX_TICKS = 1200;
     /** A pet turned down, or that never got there, is not asked again for a few seconds. */
     private static final int RETRY_TICKS = 100;
+    /** Time to get to a shop, which may be across the yard, and buy something. */
+    private static final int SHOPPING_TICKS = 700;
 
     private EpisodeData() {
     }
@@ -68,6 +81,7 @@ public final class EpisodeData {
     /** @return episodes by id */
     public static Map<ResourceLocation, EpisodeDefinition> all() {
         return Map.of(
+            PRAISE_RIBBON, praiseRibbon(),
             // Momonga clings on and wants to be praised; the one clung to minds. Chiikawa, whom it has bitten more than
             // once, cries; the rest are put out each in its own way, and Rakko and Kurimanju hardly let it show. Nobody
             // praises it, so as it lets go it bursts into its fake tears and wants comforting instead.
@@ -152,6 +166,38 @@ public final class EpisodeData {
                                 new Beat(Optional.of("clap"), Optional.empty(), Optional.of(VoiceMoment.LISTEN)))))),
                 6000)
         );
+    }
+
+    /**
+     * As Chiikawa did when Hachiware passed its weeding exam: it buys a cookie, brings it over, and the two have it
+     * that Hachiware eats it and comes away with the ribbon. Only Chiikawa gives it, whoever either belongs to. The
+     * Hachiware it happened to is taken up in it, with the priority of a pet that has said yes, so that it does not go
+     * back to its weeds and leave Chiikawa with the cookie. A Hachiware passes that grade once, so it needs no rest.
+     */
+    private static EpisodeDefinition praiseRibbon() {
+        Map<String, EpisodeRole> roles = new LinkedHashMap<>();
+        roles.put("giver", role(ASKED, pets(InitEntity.CHIIKAWA_PET.get())));
+        roles.put("receiver", role(ASKED, pets(InitEntity.HACHIWARE_PET.get())));
+        Item cookie = Items.COOKIE;
+        return new EpisodeDefinition(
+            new EpisodeTrigger.OnHappening("receiver",
+                new HappeningFilter.PassedExam(QualificationData.WEEDING, WEEDING_GRADE), 0.5F, 16.0),
+            roles,
+            List.of(
+                new EpisodeStage(new StageEnd.AllDone(SHOPPING_TICKS), Map.of("giver",
+                    new RoleAction(Optional.empty(), List.of(), List.of(new EpisodePart.Purchase(cookie, 2, 0))))),
+                walk("giver", "receiver", 1, 400),
+                play(80,
+                    "giver", new RoleAction(Optional.empty(),
+                        List.of(acting("hand_over").begin(beat(null, VoiceMoment.TREAT)).build()),
+                        List.of(new EpisodePart.HandOver(
+                            new ExtraCodecs.TagOrElementLocation(BuiltInRegistries.ITEM.getKey(cookie), false),
+                            "receiver", 0))),
+                    "receiver", new RoleAction(Optional.empty(),
+                        List.of(acting("eat").begin(beat(PetReaction.HAPPY, VoiceMoment.TREATED)).build()),
+                        List.of(new EpisodePart.Eat(40),
+                            new EpisodePart.Reward(InitItems.PRAISE_RIBBON.get(), 40))))),
+            MAX_TICKS, 0, 0);
     }
 
     /** Two roles and two stages: the lead walks up, and they play it out. */
