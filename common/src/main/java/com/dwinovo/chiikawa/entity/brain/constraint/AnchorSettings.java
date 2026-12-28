@@ -1,14 +1,19 @@
 package com.dwinovo.chiikawa.entity.brain.constraint;
 
+import com.dwinovo.chiikawa.Constants;
+import com.dwinovo.chiikawa.data.AnchorSettingsData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
 /**
  * How big the area a pet acts in is, in blocks, loaded from
- * {@code data/<namespace>/pet_anchor/anchor.json} by {@link AnchorSettingsLoader}: one file for the
+ * {@code data/<namespace>/pet_anchor/anchor.json}: one file for the
  * whole mod, so a pack can replace it outright. Where the area is, and what it is the middle of, is
  * {@link PetConstraints}'s; this is only its size.
  *
@@ -62,14 +67,17 @@ public record AnchorSettings(Follow follow, Area free, Area wild) {
         Area.CODEC.fieldOf("wild").forGetter(AnchorSettings::wild)
     ).apply(instance, AnchorSettings::new));
 
-    private static volatile Optional<AnchorSettings> current = Optional.empty();
+    /** The one file the settings are in. */
+    public static final ResourceLocation FILE = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "anchor");
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<AnchorSettings> KIND = DataKind
+        .serverData("anchor", "pet_anchor", FileFormat.of(AnchorSettings.CODEC))
+        .oneFile(FILE, "pets stay where they are")
+        .defaults(AnchorSettingsData::all)
+        .build();
 
     /** @return the sizes of the areas pets act in, or nothing when no data pack says */
     public static Optional<AnchorSettings> current() {
-        return current;
-    }
-
-    static void replace(Optional<AnchorSettings> settings) {
-        current = settings;
+        return KIND.slot().one();
     }
 }

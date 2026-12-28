@@ -192,7 +192,7 @@ public final class CameraGameTests {
         if (dataPackCameras == null) {
             dataPackCameras = CameraSettings.all();
         }
-        CameraSettings.replaceAll(dataPackCameras);
+        CameraSettings.KIND.slot().replace(dataPackCameras);
     }
 
     /** All it needs, and a photo comes of it: a roll begun with the shot on it, and a rest before the next. */
@@ -694,7 +694,7 @@ public final class CameraGameTests {
     /** Has the camera pose photos this often, until the next case puts it back. */
     private static void posedChance(float chance) {
         CameraSettings camera = camera();
-        CameraSettings.replaceAll(Map.of(BuiltInRegistries.ITEM.getKey(InitItems.CAMERA.get()), new CameraSettings(
+        CameraSettings.KIND.slot().replace(Map.of(BuiltInRegistries.ITEM.getKey(InitItems.CAMERA.get()), new CameraSettings(
             camera.film(), camera.ownerRange(), camera.cooldownTicks(), camera.retryTicks(), camera.width(),
             camera.height(), camera.fov(), camera.subjects(), camera.aimTicks(), camera.exposures(), chance)));
     }

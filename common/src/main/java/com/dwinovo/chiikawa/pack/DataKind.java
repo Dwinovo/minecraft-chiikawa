@@ -14,7 +14,7 @@ import net.minecraft.server.packs.PackType;
 
 /**
  * One kind of data a pack holds: where its files are, how one is read, what datagen writes and what is in force. A kind
- * is declared once, next to the class that answers questions about its values, and listed with the others in one place; reading,
+ * is declared once, next to the class that answers questions about its values, and listed in {@link DataKinds}; reading,
  * storing and generating it are the same for every kind.
  *
  * @param <T> what a file holds
