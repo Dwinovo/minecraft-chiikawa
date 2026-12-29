@@ -17,7 +17,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.work.Work;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkAction;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkActions;
 import com.dwinovo.chiikawa.init.InitTag;
-import com.dwinovo.chiikawa.social.Beat;
+import com.dwinovo.chiikawa.beat.Beat;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import com.mojang.datafixers.util.Either;
 import java.util.HashMap;
