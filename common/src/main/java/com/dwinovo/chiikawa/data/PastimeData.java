@@ -100,14 +100,16 @@ public final class PastimeData {
         works.put(RAIN_PLAY, new Work<>(WorkActions.PERFORM, ErrandCategory.PASTIME, Optional.empty(), List.of(), Optional.empty(),
             Optional.of(new Pastime(List.of(new PastimeCue.WeatherIs(Weather.RAIN), new PastimeCue.UnderSky()),
                 Map.of(PetCharacters.USAGI, new Stage(Optional.empty(), Optional.empty(),
-                    Optional.of(new Beat(Optional.empty(), Optional.of(PetReaction.HAPPY), Optional.empty())),
+                    Optional.of(new Beat(Optional.empty(), Optional.of(PetReaction.PLAYFUL), Optional.empty())),
                     Optional.of(new Beat.Recurring(UniformInt.of(20, 50), jump)), Optional.empty(), Optional.empty(), PLAYING_TICKS))))));
 
         // Everyone comes over to the owner at work and claps, as often as the owner swings.
         Map<ResourceLocation, Stage> watching = new HashMap<>();
         Beat clap = new Beat(Optional.of("clap"), Optional.empty(), Optional.empty());
+        // Coming upon it is the fun of it: the first clap has the face that goes with play.
+        Beat delight = new Beat(Optional.of("clap"), Optional.of(PetReaction.PLAYFUL), Optional.empty());
         for (ResourceLocation character : PetCharacters.all()) {
-            watching.put(character, new Stage(Optional.of(new Destination.ToOwner()), Optional.empty(), Optional.of(clap),
+            watching.put(character, new Stage(Optional.of(new Destination.ToOwner()), Optional.empty(), Optional.of(delight),
                 Optional.of(new Beat.Recurring(UniformInt.of(40, 80), clap)), Optional.empty(), Optional.empty(), WATCHING_TICKS));
         }
         works.put(WATCH_OWNER_WORK, new Work<>(WorkActions.VISIT, ErrandCategory.PASTIME, Optional.empty(), List.of(),
