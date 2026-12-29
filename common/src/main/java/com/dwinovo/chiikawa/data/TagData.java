@@ -57,7 +57,8 @@ public final class TagData {
             Items.APPLE, Items.BAKED_POTATO, Items.BREAD, Items.CARROT, Items.COOKED_BEEF, Items.COOKED_CHICKEN, Items.COOKED_COD,
             Items.COOKED_MUTTON, Items.COOKED_PORKCHOP, Items.COOKED_RABBIT, Items.COOKED_SALMON, Items.COOKIE, Items.GLOW_BERRIES,
             Items.GOLDEN_APPLE, Items.GOLDEN_CARROT, Items.HONEY_BOTTLE, Items.MELON_SLICE, Items.MUSHROOM_STEW, Items.PUMPKIN_PIE,
-            Items.POTATO, Items.BEETROOT, Items.RABBIT_STEW, Items.SWEET_BERRIES, InitItems.RIBBON_COOKIE.get());
+            Items.POTATO, Items.BEETROOT, Items.RABBIT_STEW, Items.SWEET_BERRIES, InitItems.RIBBON_COOKIE.get(),
+            InitItems.ICE_POP.get());
         tags.add(InitTag.ENTITY_PLANT_CROPS,
             Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.POTATO, Items.CARROT);
         // Pull in the cross-loader seeds convention tag so well-behaved farming mods

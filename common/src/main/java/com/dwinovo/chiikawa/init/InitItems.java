@@ -89,6 +89,11 @@ public final class InitItems {
             .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.1F).build())
             .usingConvertsTo(BLUE_RIBBON.get())));
 
+    /** A frozen treat on a stick: a snack to whoever eats it, and see {@code PetSplit} for what else it does. */
+    public static final Supplier<Item> ICE_POP =
+        registerItem("ice_pop", properties -> new Item(properties
+            .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.1F).build())));
+
     /** Hold to blow: the pets nearby take the order it is set to; sneak-use to change the order. */
     public static final Supplier<Item> WHISTLE_CANDY =
         registerItem("whistle_candy", properties -> new WhistleCandyItem(properties.stacksTo(64)));
