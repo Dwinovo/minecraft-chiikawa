@@ -81,7 +81,8 @@ public final class TagData {
             .add(Items.BEETROOT)
             .add(Items.RABBIT_STEW)
             .add(Items.SWEET_BERRIES)
-            .add(InitItems.RIBBON_COOKIE.get());
+            .add(InitItems.RIBBON_COOKIE.get())
+            .add(InitItems.ICE_POP.get());
         tags.tag(InitTag.ENTITY_PLANT_CROPS)
             .add(Items.MELON_SEEDS)
             .add(Items.PUMPKIN_SEEDS)

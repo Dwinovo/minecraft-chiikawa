@@ -42,6 +42,7 @@ public final class ShopCatalogData {
             sells(Items.CAKE, 3),
             // Eaten, it leaves the blue ribbon that saves a pet's life once.
             sells(InitItems.RIBBON_COOKIE.get(), 4),
+            sells(InitItems.ICE_POP.get(), 2),
             // Things to cook with.
             sells(Items.SUGAR, 1),
             sells(Items.EGG, 1),
