@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.entity.brain.personality.IdleHabits;
 import com.dwinovo.chiikawa.entity.brain.personality.Personality;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.dwinovo.chiikawa.testing.FixedRandom;
 import com.dwinovo.chiikawa.testing.ItemComponents;
 import com.google.gson.JsonParser;
@@ -228,13 +229,13 @@ class ShopTest {
 
     @Test
     void abrokenFileIsSkippedRatherThanTakingTheRestWithIt() {
-        ShopCatalogLoader.Loaded loaded = ShopCatalogLoader.load(Map.of(
+        KindRead<ShopCatalog> loaded = ShopCatalogs.KIND.read(Map.of(
             id("good"), JsonParser.parseString("""
                 { "entries": [ { "item": "minecraft:cookie", "buy": 1 } ] }"""),
             id("broken"), JsonParser.parseString("""
                 { "entries": "not a list" }""")));
 
-        assertEquals(1, loaded.catalogs().size());
+        assertEquals(1, loaded.values().size());
         assertEquals(1, loaded.errors().size());
     }
 

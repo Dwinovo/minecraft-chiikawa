@@ -1,7 +1,6 @@
 package com.dwinovo.chiikawa.data;
 
 import com.dwinovo.chiikawa.entity.brain.constraint.AnchorSettings;
-import com.dwinovo.chiikawa.entity.brain.constraint.AnchorSettingsLoader;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
 
@@ -16,7 +15,7 @@ public final class AnchorSettingsData {
 
     /** @return the settings by file id: the one file there is */
     public static Map<Identifier, AnchorSettings> all() {
-        return Map.of(AnchorSettingsLoader.FILE, new AnchorSettings(
+        return Map.of(AnchorSettings.FILE, new AnchorSettings(
             new AnchorSettings.Follow(7.0, 2, 12.0, 16.0, 20.0),
             new AnchorSettings.Area(13.0, 20.0),
             new AnchorSettings.Area(24.0, 32.0)));

@@ -58,19 +58,24 @@ class AnchorSettingsTest {
     void theLoaderTakesTheOneFileAndNothingElse() {
         Identifier other = Identifier.fromNamespaceAndPath("chiikawa", "other");
 
-        assertTrue(AnchorSettingsLoader.load(Map.of(AnchorSettingsLoader.FILE, json(GOOD))).isPresent());
-        assertEquals(Optional.empty(), AnchorSettingsLoader.load(Map.of(other, json(GOOD))), "a file of another name");
-        assertEquals(Optional.empty(), AnchorSettingsLoader.load(Map.of()));
+        assertTrue(read(Map.of(AnchorSettings.FILE, json(GOOD))).isPresent());
+        assertEquals(Optional.empty(), read(Map.of(other, json(GOOD))), "a file of another name");
+        assertEquals(Optional.empty(), read(Map.of()));
     }
 
     @Test
     void aBrokenFileLeavesNoSettingsRatherThanGuessedOnes() {
-        assertEquals(Optional.empty(), AnchorSettingsLoader.load(Map.of(AnchorSettingsLoader.FILE,
+        assertEquals(Optional.empty(), read(Map.of(AnchorSettings.FILE,
             json("{ \"follow\": 7 }"))));
     }
 
     @Test
     void theGeneratedSettingsAreTheSizesTheTestsAssume() {
-        assertEquals(TestAnchors.SETTINGS, AnchorSettingsData.all().get(AnchorSettingsLoader.FILE));
+        assertEquals(TestAnchors.SETTINGS, AnchorSettingsData.all().get(AnchorSettings.FILE));
+    }
+
+    /** @return the value those files give, if they give one */
+    private static Optional<AnchorSettings> read(Map<Identifier, JsonElement> files) {
+        return AnchorSettings.KIND.read(files).values().values().stream().findFirst();
     }
 }

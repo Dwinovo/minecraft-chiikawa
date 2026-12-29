@@ -1,7 +1,6 @@
 package com.dwinovo.chiikawa.data;
 
 import com.dwinovo.chiikawa.entity.brain.sensor.SurroundingsSettings;
-import com.dwinovo.chiikawa.entity.brain.sensor.SurroundingsSettingsLoader;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
 
@@ -29,6 +28,6 @@ public final class SurroundingsSettingsData {
 
     /** @return the settings by file id: the one file there is */
     public static Map<Identifier, SurroundingsSettings> all() {
-        return Map.of(SurroundingsSettingsLoader.FILE, new SurroundingsSettings(RADIUS, AWAY, RETURNED, SETTLE, SPELL, FINISHED));
+        return Map.of(SurroundingsSettings.FILE, new SurroundingsSettings(RADIUS, AWAY, RETURNED, SETTLE, SPELL, FINISHED));
     }
 }

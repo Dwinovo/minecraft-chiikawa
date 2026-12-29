@@ -30,6 +30,11 @@ public record Work<P extends Plan, T>(WorkAction<P, T> action, ErrandCategory ca
         requires = List.copyOf(requires);
     }
 
+    /** @return the kind of block the work is done to, if it is done to a block the work sensor finds */
+    public Optional<WorkTarget.BlockTarget> blocks() {
+        return target.filter(WorkTarget.BlockTarget.class::isInstance).map(WorkTarget.BlockTarget.class::cast);
+    }
+
     /** @return whether the pet carries a slip that counts this work */
     public boolean countedBy(PetView view) {
         return counter.flatMap(count -> view.slip().map(PetTask::counter).filter(count::equals)).isPresent();

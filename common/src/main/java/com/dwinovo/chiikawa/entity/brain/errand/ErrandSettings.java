@@ -4,6 +4,7 @@ import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.brain.errand.overlay.Overlays;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSpec;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
+import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
@@ -18,9 +19,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 
 /**
- * How an errand goes, loaded from {@code data/<namespace>/pet_errand/<errand>.json} by
- * {@link ErrandSettingsLoader}: one file per errand, named by the errand's own id, so a pack can
- * retune an errand.
+ * How an errand goes, loaded from {@code data/<namespace>/pet_errand/<errand>.json}, see
+ * {@link ErrandFile}: one file per errand, named by the errand's own id, so a pack can retune an
+ * errand.
  *
  * <p>Server-side only: a player's game is told what a pet is doing, not how it decides.
  *
@@ -39,7 +40,6 @@ import net.minecraft.util.ExtraCodecs;
  */
 public record ErrandSettings<T>(int priority, float score, int maxTicks, Rests rests, List<Identifier> yieldsTo,
                                 List<Identifier> overlays, Optional<VoiceMoment> startVoice, T tuning) {
-    private static final String LOG_PREFIX = "[chiikawa-errand] ";
     /** An id that names an overlay: one that does not turns the errand off. */
     private static final Codec<Identifier> OVERLAY = Identifier.CODEC.validate(id ->
         Overlays.get(id).isPresent() ? DataResult.success(id) : DataResult.error(() -> id + " is no overlay"));
@@ -156,8 +156,11 @@ public record ErrandSettings<T>(int priority, float score, int maxTicks, Rests r
         return ((ErrandType<?, T>) type).problem(this);
     }
 
-    private static volatile Map<Identifier, ErrandSettings<?>> byErrand = Collections.emptyMap();
     private static final Set<Identifier> REPORTED = ConcurrentHashMap.newKeySet();
+
+    static {
+        Errands.KIND.slot().onReplace(files -> REPORTED.clear());
+    }
 
     /**
      * @param errand an errand's id
@@ -165,21 +168,15 @@ public record ErrandSettings<T>(int priority, float score, int maxTicks, Rests r
      *         settings are gone is switched off rather than guessed at, and says so once
      */
     public static Optional<ErrandSettings<?>> of(Identifier errand) {
-        ErrandSettings<?> settings = byErrand.get(errand);
-        if (settings == null && REPORTED.add(errand)) {
-            Constants.LOG.error(LOG_PREFIX + errand + " is switched off, it has no settings");
+        Optional<ErrandSettings<?>> settings = Errands.KIND.slot().get(errand).map(ErrandFile::settings);
+        if (settings.isEmpty() && REPORTED.add(errand)) {
+            Constants.LOG.error("{}{} is switched off, it has no settings", Errands.KIND.logPrefix(), errand);
         }
-        return Optional.ofNullable(settings);
+        return settings;
     }
 
-    /** @return every errand that is loaded, by id */
+    /** @return the settings of every errand that is loaded, by id */
     public static Map<Identifier, ErrandSettings<?>> all() {
-        return byErrand;
-    }
-
-    /** Replaces them all, as a data pack reload does. Public so an in-game case can try other settings. */
-    public static void replaceAll(Map<Identifier, ErrandSettings<?>> settings) {
-        byErrand = Map.copyOf(settings);
-        REPORTED.clear();
+        return Collections.unmodifiableMap(Maps.transformValues(Errands.KIND.slot().all(), ErrandFile::settings));
     }
 }
