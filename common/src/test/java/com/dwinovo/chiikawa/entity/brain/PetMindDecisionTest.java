@@ -210,7 +210,8 @@ class PetMindDecisionTest {
         for (int evaluation = 0; evaluation < 50; evaluation++) {
             // Alternate which one the noise favours on every evaluation.
             RandomSource random = evaluation % 2 == 0 ? FixedRandom.floats(1.0F, 0.0F) : FixedRandom.floats(0.0F, 1.0F);
-            Optional<Decision.Started> started = decide(equal, view, current == null ? NONE : priorityOf(current), random);
+            Optional<Decision.Started> started = decide(equal, view,
+                current == null ? NONE : TestErrands.priority(current, view), random);
             if (started.isPresent()) {
                 current = started.get().type().id();
                 switches++;
@@ -512,10 +513,6 @@ class PetMindDecisionTest {
 
     private static int priorityOf(DecisionTrace trace, ResourceLocation errand) {
         return trace.lines().stream().filter(line -> line.errand().equals(errand)).findFirst().orElseThrow().priority();
-    }
-
-    private static int priorityOf(ResourceLocation errand) {
-        return ErrandSettings.of(errand).orElseThrow().priority();
     }
 
     private static Optional<Outcome> ending(ResourceLocation id, Plan plan, PetView view) {
