@@ -6,8 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.entity.anim.PetActivity;
 import com.dwinovo.chiikawa.entity.brain.errand.decide.DecisionLog;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.InvitationDesk;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
+import com.dwinovo.chiikawa.episode.EpisodeSeat;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestLedger;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Executor;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
@@ -30,10 +29,9 @@ import org.junit.jupiter.api.Test;
 /** What the rest of the game is told of a pet's errand. */
 class ErrandViewTest {
     private static final ResourceLocation EXAM = ResourceLocation.fromNamespaceAndPath("chiikawa", "take_exam");
-    private static final ResourceLocation SCENE = ResourceLocation.fromNamespaceAndPath("chiikawa", "share_a_snack");
-    private static final UUID FRIEND = UUID.fromString("00000000-0000-0000-0000-0000000000f1");
+    private static final UUID UNDER_WAY = UUID.fromString("00000000-0000-0000-0000-0000000000e1");
 
-    private final InvitationDesk desk = new InvitationDesk();
+    private Optional<EpisodeSeat> seat = Optional.empty();
     private final Executor executor = new Executor(
         new FakeHandle(),
         new Projection() {
@@ -50,7 +48,7 @@ class ErrandViewTest {
             }
         },
         new RestLedger(errand -> new TestRests.Store(), errand -> Optional.empty()), new DecisionLog());
-    private final ErrandView view = ErrandView.of(executor, desk);
+    private final ErrandView view = ErrandView.of(executor, () -> seat);
 
     @Test
     void aPetOnNoErrandIsOnNone() {
@@ -74,13 +72,13 @@ class ErrandViewTest {
     }
 
     @Test
-    void itSaysWhoThePetHasAgreedToPlayWith() {
-        assertEquals(Optional.empty(), view.engagedWith(10));
+    void aPetWithAPlaceInAnEpisodeIsSocialBeforeItIsOnAnErrand() {
+        assertFalse(view.social());
 
-        desk.consider(new Message.Invitation(FRIEND, SCENE, 0, 30, 60), true, false, OptionalInt.empty(), 10);
+        seat = Optional.of(new EpisodeSeat(UNDER_WAY, "friend"));
 
-        assertEquals(Optional.of(FRIEND), view.engagedWith(10));
-        assertEquals(Optional.empty(), view.engagedWith(60), "until the friend stops waiting");
+        assertTrue(view.social());
+        assertEquals(Optional.of(new EpisodeSeat(UNDER_WAY, "friend")), view.seat());
     }
 
     /** A step that sits the pet down and stays so. */

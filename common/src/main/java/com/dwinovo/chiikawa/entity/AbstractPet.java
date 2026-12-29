@@ -21,6 +21,7 @@ import com.dwinovo.chiikawa.qualification.PetLicences;
 import com.dwinovo.chiikawa.entity.interact.PetInteractHandler;
 import com.dwinovo.chiikawa.entity.job.api.PetCapability;
 import com.dwinovo.chiikawa.gifting.GiftIntentions;
+import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.init.InitMemory;
 import com.dwinovo.chiikawa.init.InitRegistry;
 import com.dwinovo.chiikawa.init.InitSensor;
@@ -227,8 +228,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         InitMemory.NEAREST_SHOP.get(),
         InitMemory.SHOP_COOLDOWN.get(),
         InitMemory.LAST_FINISHED_SLIP.get(),
-        InitMemory.INTERACTION_PLAN.get(),
-        InitMemory.SOCIAL_COOLDOWNS.get(),
+        InitMemory.ENCOUNTER.get(),
         InitMemory.LAST_SAID.get(),
         InitMemory.WHISTLE_HEARD.get(),
         InitMemory.PHOTO_COOLDOWN.get(),
@@ -676,6 +676,10 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
      */
     @Override
     public Entity teleport(TeleportTransition transition) {
+        // Before it is copied over, so that what an episode owes it goes with it.
+        if (transition.newLevel().dimension() != level().dimension()) {
+            leaveEpisodes(false);
+        }
         Entity moved = super.teleport(transition);
         if (moved instanceof AbstractPet crossed && crossed.isTame()
                 && crossed.level() instanceof ServerLevel server) {
@@ -724,9 +728,23 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         return hurt;
     }
 
+    /**
+     * The pet is going from where it is: whatever episode it is in is off, and what one owes it is put back now.
+     *
+     * @param drop whether it is gone for good, so that things are left where it is
+     */
+    private void leaveEpisodes(boolean drop) {
+        if (level() instanceof ServerLevel server) {
+            Episodes.of(server).departed(this, server, drop);
+        }
+    }
+
     /** Whatever the pet was told and has not heard is not told to whatever takes its place. */
     @Override
     public void remove(Entity.RemovalReason reason) {
+        if (reason.shouldDestroy()) {
+            leaveEpisodes(true);
+        }
         mind.remove();
         super.remove(reason);
     }
@@ -853,6 +871,17 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
      */
     public void feedDish(int ticks) {
         long until = Math.max(this.entityData.get(EAGER_UNTIL), level().getGameTime() + ticks);
+        this.entityData.set(EAGER_UNTIL, until);
+        applyEagerness();
+    }
+
+    /** @return the game time the mood wears off at, 0 for a pet in none */
+    public long eagerUntil() {
+        return this.entityData.get(EAGER_UNTIL);
+    }
+
+    /** Puts the mood back to what it was, see {@link #eagerUntil}. */
+    public void setEagerUntil(long until) {
         this.entityData.set(EAGER_UNTIL, until);
         applyEagerness();
     }
@@ -1136,6 +1165,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
             output.putLong("EagerUntil", this.entityData.get(EAGER_UNTIL));
         }
         licences.save(output);
+        mind.save(output);
         giftIntentions.save(output);
         CompoundTag rules = this.entityData.get(RULES);
         if (!rules.isEmpty()) {
@@ -1158,6 +1188,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         applyEagerness();
         refreshJobFromMainhand();
         licences.load(input);
+        mind.load(input);
         giftIntentions.load(input);
         this.entityData.set(RULES, input.read("Rules", CompoundTag.CODEC).orElseGet(CompoundTag::new));
     }
@@ -1243,6 +1274,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     /** A pet that falls loses the slip it carried: the job failed and pays nothing. */
     @Override
     public void die(DamageSource source) {
+        leaveEpisodes(true);
         setTask(null);
         if (level() instanceof ServerLevel server && PetTargeting.ownerId(this) != null) {
             // Its doll is what is left to find now, and that is on the floor, not in a roster.
