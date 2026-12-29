@@ -27,6 +27,7 @@ import com.dwinovo.chiikawa.shop.ShopCatalogLoader;
 import com.dwinovo.chiikawa.social.PetInteractionLoader;
 import com.dwinovo.chiikawa.spawn.FabricPetSpawns;
 import com.dwinovo.chiikawa.spawn.PetSpawnLoader;
+import com.dwinovo.chiikawa.spawn.WildSettingsLoader;
 import com.dwinovo.chiikawa.task.BoardLevelsLoader;
 import com.dwinovo.chiikawa.whistle.WhistleSettingsLoader;
 import com.dwinovo.chiikawa.camera.CameraSettingsLoader;
@@ -99,6 +100,7 @@ public class ChiikawaFabricMod implements ModInitializer {
         FabricReloadListeners.register(PackType.SERVER_DATA, SurroundingsSettingsLoader.ID, new SurroundingsSettingsLoader());
         FabricReloadListeners.register(PackType.SERVER_DATA, AnchorSettingsLoader.ID, new AnchorSettingsLoader());
         FabricReloadListeners.register(PackType.SERVER_DATA, PetSpawnLoader.ID, new PetSpawnLoader());
+        FabricReloadListeners.register(PackType.SERVER_DATA, WildSettingsLoader.ID, new WildSettingsLoader());
         FabricReloadListeners.register(PackType.SERVER_DATA, PetVoiceLoader.ID, new PetVoiceLoader());
         FabricReloadListeners.register(PackType.SERVER_DATA, PetRemarkLoader.ID, new PetRemarkLoader());
         FabricReloadListeners.register(PackType.SERVER_DATA, PetInteractionLoader.ID, new PetInteractionLoader());
