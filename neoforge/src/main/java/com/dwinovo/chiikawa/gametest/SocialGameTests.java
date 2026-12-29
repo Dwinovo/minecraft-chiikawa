@@ -35,8 +35,6 @@ import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.init.InitMemory;
 import com.dwinovo.chiikawa.music.MusicBoxSelection;
-import com.dwinovo.chiikawa.music.MusicTrackStatus;
-import com.dwinovo.chiikawa.music.MusicTrackView;
 import com.dwinovo.chiikawa.music.ServerMusicLibrary;
 import com.dwinovo.chiikawa.music.ServerMusicSystem;
 import com.dwinovo.chiikawa.task.FinishedSlip;
@@ -76,6 +74,7 @@ import net.minecraft.world.phys.Vec3;
 @PrefixGameTestTemplate(false)
 public final class SocialGameTests {
     private static final String BATCH = "chiikawa_social";
+    private static final String SAVED_BATCH = "chiikawa_social_saved";
     /** Long enough for every pet to have settled into pottering about. */
     private static final int SETTLE_TICKS = 20;
     /** Walking a few blocks, and a scene of a few seconds. */
@@ -110,6 +109,11 @@ public final class SocialGameTests {
 
     @BeforeBatch(batch = BATCH)
     public static void settle(ServerLevel level) {
+        settleWorld(level, Difficulty.NORMAL, NOON);
+    }
+
+    @BeforeBatch(batch = SAVED_BATCH)
+    public static void settleForSaving(ServerLevel level) {
         settleWorld(level, Difficulty.NORMAL, NOON);
     }
 
@@ -612,7 +616,7 @@ public final class SocialGameTests {
      * the rest it leaves is still there after another save and load. A batch of its own, since it swaps the level's
      * episodes for the ones read back.
      */
-    @GameTest(template = "floor16", batch = "chiikawa_social_saved", timeoutTicks = SCENE_TICKS)
+    @GameTest(template = "floor16", batch = SAVED_BATCH, timeoutTicks = SCENE_TICKS)
     public static void a_scene_and_its_rest_survive_the_world_being_saved(GameTestHelper helper) {
         AbstractPet momonga = wild(helper, InitEntity.MOMONGA_PET.get(), new BlockPos(4, STAND, 8));
         AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
