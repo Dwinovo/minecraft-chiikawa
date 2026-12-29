@@ -5,7 +5,7 @@ import net.minecraft.util.StringRepresentable;
 
 /**
  * What can put a present in a pet's mind: something that happened to it, or something it did for its owner. The
- * pet's mind is told when one happens, see {@code Message.Occasion}; whether it thinks of a present because of it is
+ * pet's mind is told when one happens, see {@code GiftHappenings} and {@code Message.Occasion}; whether it thinks of a present because of it is
  * the chance the gifting settings give it.
  */
 public enum GiftOccasion implements StringRepresentable {
