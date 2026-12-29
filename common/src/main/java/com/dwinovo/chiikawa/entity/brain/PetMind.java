@@ -395,6 +395,14 @@ public final class PetMind {
         }
     }
 
+    /** Takes the place the pet has in an episode it was not asked into, while that is under way. */
+    private void place(Message.RoleGiven given) {
+        if (pet.level() instanceof ServerLevel level && Episodes.of(level).running(given.episode())
+                .filter(episode -> episode.casts(given.role(), pet.getUUID())).isPresent()) {
+            takeSeat(new EpisodeSeat(given.episode(), given.role()));
+        }
+    }
+
     /** Answers being asked to take a role in an episode, and then decides what to do about having said yes. */
     private void answer(Message.RoleCall call, long now) {
         if (!(pet.level() instanceof ServerLevel level)) {
@@ -449,10 +457,13 @@ public final class PetMind {
                 Presents.give(pet, owner, Presents.How.HAND);
             }
             kept = claimed;
-        } else {
-            Message.Undo undo = (Message.Undo) message;
+        } else if (message instanceof Message.Undo undo) {
             undo.entry().undo(pet, undo.drop());
             kept = undo;
+        } else {
+            Message.RoleGiven given = (Message.RoleGiven) message;
+            place(given);
+            kept = given;
         }
         return new Message.Settled(kept);
     }
@@ -478,6 +489,8 @@ public final class PetMind {
             decideNow = true;
         } else if (message instanceof Message.GiftClaimed) {
             // Its paws are empty now, and the errand that was bringing the present finds so when it decides again.
+            decideNow = true;
+        } else if (message instanceof Message.RoleGiven) {
             decideNow = true;
         }
         // Whether it has a present in mind now, after an occasion, is for its next decision to find out.

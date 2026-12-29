@@ -26,7 +26,7 @@ import com.dwinovo.chiikawa.episode.EpisodeDefinitions;
 import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetDirective;
-import com.dwinovo.chiikawa.entity.interact.PetInteractHandler;
+import com.dwinovo.chiikawa.entity.PetMeals;
 import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
@@ -1084,7 +1084,7 @@ final class ErrandScenarios {
             if (!rakko.getPerformance().isEmpty() || !chiikawa.getPerformance().isEmpty()) {
                 return Optional.of("a scene is still being played: " + rakko.getPerformance() + " and " + chiikawa.getPerformance());
             }
-            long eaten = Math.round((chiikawa.getHealth() - HEALTHY) / PetInteractHandler.FEED_HEAL);
+            long eaten = Math.round((chiikawa.getHealth() - HEALTHY) / PetMeals.HEAL);
             int kept = GameTestKit.count(rakko, Items.COOKIE);
             return kept + eaten == COOKIES ? Optional.empty()
                 : Optional.of(kept + " cookies are in Rakko's bag and " + eaten + " were eaten, of the " + COOKIES + " it had");

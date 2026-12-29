@@ -7,6 +7,7 @@ import com.dwinovo.chiikawa.item.HachiwareWeapon;
 import com.dwinovo.chiikawa.item.DescribedItem;
 import com.dwinovo.chiikawa.item.FilmItem;
 import com.dwinovo.chiikawa.item.HandbookItem;
+import com.dwinovo.chiikawa.item.LeftoverFoodItem;
 import com.dwinovo.chiikawa.item.MusicBoxItem;
 import com.dwinovo.chiikawa.item.PetBellItem;
 import com.dwinovo.chiikawa.item.PetDollItem;
@@ -20,6 +21,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
@@ -67,6 +70,25 @@ public final class InitItems {
 
     public static final Supplier<Item> PET_BELL =
         registerItem("pet_bell", () -> new PetBellItem(new Item.Properties()));
+
+    /**
+     * Saves a pet that has it in its backpack from death, once, see {@code PetGuards}. It is what a ribbon cookie leaves,
+     * and glints as vanilla's enchanted golden apple does.
+     */
+    public static final Supplier<Item> BLUE_RIBBON =
+        registerItem("blue_ribbon", () -> new DescribedItem(new Item.Properties().stacksTo(1)) {
+            @Override
+            public boolean isFoil(ItemStack stack) {
+                return true;
+            }
+        });
+    /** What a blue ribbon is once it has saved a pet: a thing to remember it by. */
+    public static final Supplier<Item> SPENT_BLUE_RIBBON =
+        registerItem("spent_blue_ribbon", () -> new DescribedItem(new Item.Properties()));
+    /** A cookie in a bag tied with a blue ribbon: eating it leaves the ribbon, as a stew leaves its bowl. */
+    public static final Supplier<Item> RIBBON_COOKIE =
+        registerItem("ribbon_cookie", () -> new LeftoverFoodItem(new Item.Properties().stacksTo(16)
+            .food(new FoodProperties.Builder().nutrition(2).saturationMod(0.1F).build()), BLUE_RIBBON.get()));
 
     /** Hold to blow: the pets nearby take the order it is set to; sneak-use to change the order. */
     public static final Supplier<Item> WHISTLE_CANDY =

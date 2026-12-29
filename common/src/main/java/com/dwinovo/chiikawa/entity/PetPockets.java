@@ -31,6 +31,31 @@ public final class PetPockets {
      */
     public ItemStack stow(ItemStack stack) {
         ItemStack left = stack.copy();
+        join(left);
+        fill(left);
+        return left;
+    }
+
+    /**
+     * As {@link #stow(ItemStack)}, but what finds no stack to join goes where something has just been taken from, if that
+     * is a pocket and empty now, before any other slot.
+     *
+     * @param stack what to put away; left as it is
+     * @param vacated the slot something was taken from
+     * @return what did not fit, empty if all of it did
+     */
+    public ItemStack stow(ItemStack stack, int vacated) {
+        ItemStack left = stack.copy();
+        join(left);
+        if (vacated >= start() && vacated < end()) {
+            fill(left, vacated);
+        }
+        fill(left);
+        return left;
+    }
+
+    /** Moves what it can of the stack into the stacks of the same item there are. */
+    private void join(ItemStack left) {
         int end = end();
         for (int slot = start(); slot < end && !left.isEmpty(); slot++) {
             ItemStack held = backpack.getItem(slot);
@@ -43,13 +68,20 @@ public final class PetPockets {
                 }
             }
         }
+    }
+
+    /** Moves what it can of the stack into empty slots. */
+    private void fill(ItemStack left) {
+        int end = end();
         for (int slot = start(); slot < end && !left.isEmpty(); slot++) {
-            if (backpack.getItem(slot).isEmpty()) {
-                int moved = Math.min(left.getCount(), capacityOf(left));
-                backpack.setItem(slot, left.split(moved));
-            }
+            fill(left, slot);
         }
-        return left;
+    }
+
+    private void fill(ItemStack left, int slot) {
+        if (!left.isEmpty() && backpack.getItem(slot).isEmpty()) {
+            backpack.setItem(slot, left.split(Math.min(left.getCount(), capacityOf(left))));
+        }
     }
 
     /**
