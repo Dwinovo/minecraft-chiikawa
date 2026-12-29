@@ -66,6 +66,7 @@ public final class InitTabs {
         InitItems.CAMERA,
         InitItems.FILM,
         InitItems.RIBBON_COOKIE,
+        InitItems.ICE_POP,
         InitItems.BLUE_RIBBON,
         InitItems.SPENT_BLUE_RIBBON
     );

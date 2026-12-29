@@ -49,8 +49,9 @@ public final class BedrockResourceLoader implements ResourceManagerReloadListene
         ModelLibrary.replaceAll(bakedModels);
         Constants.LOG.info("[chiikawa-anim] loaded {} baked models (stamp {})", bakedModels.size(), stamp);
 
-        Map<Identifier, BakedAnimation> bakedAnims = loadAnimations(manager, bakedModels);
-        AnimationLibrary.replaceAll(bakedAnims);
+        Map<Identifier, JsonObject> animationFiles = new HashMap<>();
+        Map<Identifier, BakedAnimation> bakedAnims = loadAnimations(manager, bakedModels, animationFiles);
+        AnimationLibrary.replaceAll(bakedAnims, animationFiles);
         Constants.LOG.info("[chiikawa-anim] loaded {} baked animations (stamp {})", bakedAnims.size(), stamp);
     }
 
@@ -73,7 +74,8 @@ public final class BedrockResourceLoader implements ResourceManagerReloadListene
     }
 
     private static Map<Identifier, BakedAnimation> loadAnimations(ResourceManager manager,
-                                                                  Map<Identifier, BakedModel> models) {
+                                                                  Map<Identifier, BakedModel> models,
+                                                                  Map<Identifier, JsonObject> files) {
         Map<Identifier, BakedAnimation> baked = new HashMap<>();
         Map<Identifier, Resource> resources = manager.listResources(ANIMATION_PATH_PREFIX,
                 BedrockResourceLoader::isOurs);
@@ -88,6 +90,7 @@ public final class BedrockResourceLoader implements ResourceManagerReloadListene
             }
             try (BufferedReader reader = e.getValue().openAsReader()) {
                 JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+                files.put(modelKey, root);
                 Map<String, BakedAnimation> anims = AnimationBaker.bake(root, model);
                 for (Map.Entry<String, BakedAnimation> a : anims.entrySet()) {
                     Identifier id = Identifier.fromNamespaceAndPath(modelKey.getNamespace(),
