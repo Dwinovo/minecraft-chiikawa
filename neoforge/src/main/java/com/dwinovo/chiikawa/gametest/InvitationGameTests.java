@@ -6,16 +6,20 @@ import static com.dwinovo.chiikawa.gametest.GameTestKit.settleWorld;
 import static com.dwinovo.chiikawa.gametest.GameTestKit.worker;
 
 import com.dwinovo.chiikawa.Constants;
-import com.dwinovo.chiikawa.data.PetInteractionData;
+import com.dwinovo.chiikawa.data.EpisodeData;
 import com.dwinovo.chiikawa.data.WorkData;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetDirective;
-import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
+import com.dwinovo.chiikawa.episode.EpisodeDefinition;
+import com.dwinovo.chiikawa.episode.EpisodeDefinitions;
+import com.dwinovo.chiikawa.episode.EpisodeSeat;
+import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.init.InitEntity;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
@@ -30,9 +34,9 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * What a pet answers when another asks it to play a scene, without the other pet there to ask: the invitations are
- * told to the pet as the asking pet would tell them, and what the pet makes of them is read from what it does and what
- * it says it has said yes to.
+ * What a pet answers when it is asked to take a role in an episode, without the other pet playing its own: the episode is
+ * set going as if the asking pet had taken up its role, and what the asked one makes of it is read from what it does and
+ * the episode it has a place in.
  */
 @GameTestHolder(Constants.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -41,7 +45,7 @@ public final class InvitationGameTests {
     private static final int STAND = 2;
     /** Long enough for the pet to read what it is told, answer and decide what to do about it. */
     private static final int ANSWER_TICKS = 5;
-    private static final int LONG_WAIT = 400;
+    private static final int LONG_WAIT = 100;
     private static final int WORK_TICKS = 3600;
 
     @BeforeBatch(batch = BATCH)
@@ -62,12 +66,18 @@ public final class InvitationGameTests {
         helper.setBlock(new BlockPos(7, STAND - 1, 4),
             Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE));
 
+        // Told to sit so it never sets off itself, to be the one asking.
+        AbstractPet momonga = GameTestKit.owned(helper, InitEntity.MOMONGA_PET.get(), new BlockPos(3, STAND, 8));
+        momonga.setPetDirective(PetDirective.STAY);
+        AtomicReference<UUID> asked = new AtomicReference<>();
+
         helper.startSequence()
             .thenWaitUntil(() -> helper.assertTrue(farmer.getMind().errands().isOn(WorkData.PLANT), "the farmer never set off to sow"))
-            .thenExecute(() -> ask(helper, farmer, UUID.randomUUID()))
+            .thenExecute(() -> asked.set(ask(helper, momonga, farmer)))
             .thenIdle(ANSWER_TICKS)
             .thenExecuteFor(ANSWER_TICKS, () -> {
-                helper.assertTrue(farmer.getMind().errands().engagedWith(now(helper)).isEmpty(), "the farmer said yes to a visit");
+                helper.assertTrue(farmer.getMind().errands().seat().isEmpty(), "the farmer said yes to a visit");
+                helper.assertTrue(Episodes.of(helper.getLevel()).running(asked.get()).isEmpty(), "the asking pet was not told no");
                 helper.assertFalse(farmer.getMind().errands().isOn(ErrandIds.COOPERATE), "the farmer stopped to play along");
                 helper.assertTrue(farmer.getMind().errands().isOn(WorkData.PLANT), "the farmer was called away from its sowing");
             })
@@ -78,34 +88,37 @@ public final class InvitationGameTests {
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = 4 * ANSWER_TICKS + LONG_WAIT)
     public static void a_pet_that_has_said_yes_is_not_asked_away_by_a_second(GameTestHelper helper) {
         AbstractPet chiikawa = GameTestKit.wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
-        // Told to sit so it never sets off itself, to be the one asking.
+        // Both told to sit so they never set off themselves, to be the ones asking.
         AbstractPet momonga = GameTestKit.owned(helper, InitEntity.MOMONGA_PET.get(), new BlockPos(4, STAND, 8));
         momonga.setPetDirective(PetDirective.STAY);
-        UUID first = momonga.getUUID();
-        UUID second = UUID.randomUUID();
+        AbstractPet another = GameTestKit.owned(helper, InitEntity.MOMONGA_PET.get(), new BlockPos(8, STAND, 11));
+        another.setPetDirective(PetDirective.STAY);
+        AtomicReference<UUID> first = new AtomicReference<>();
+        AtomicReference<UUID> second = new AtomicReference<>();
 
         helper.startSequence()
             .thenIdle(ANSWER_TICKS)
             .thenExecute(() -> {
-                ask(helper, chiikawa, first);
-                ask(helper, chiikawa, second);
+                first.set(ask(helper, momonga, chiikawa));
+                second.set(ask(helper, another, chiikawa));
             })
             .thenIdle(ANSWER_TICKS)
             .thenExecuteFor(ANSWER_TICKS, () -> {
-                helper.assertTrue(chiikawa.getMind().errands().engagedWith(now(helper)).filter(first::equals).isPresent(),
-                    "Chiikawa did not wait for the pet that asked first");
+                helper.assertTrue(chiikawa.getMind().errands().seat().map(EpisodeSeat::episode).filter(first.get()::equals)
+                    .isPresent(), "Chiikawa did not wait for the pet that asked first");
+                helper.assertTrue(Episodes.of(helper.getLevel()).running(second.get()).isEmpty(),
+                    "the second to ask was not told no");
                 helper.assertTrue(chiikawa.getMind().errands().isOn(ErrandIds.COOPERATE), "Chiikawa did not stop to play along");
             })
             .thenSucceed();
     }
 
-    /** Asks the pet to play, as a pet pottering about that has thought of it would, and waits for an answer for a while. */
-    private static void ask(GameTestHelper helper, AbstractPet pet, UUID asker) {
-        PetMind.post(pet, new Message.Invitation(asker, PetInteractionData.CLING, 0,
-            ErrandSettings.of(ErrandIds.SOCIALIZE).orElseThrow().priority(), now(helper) + LONG_WAIT));
-    }
-
-    private static long now(GameTestHelper helper) {
-        return helper.getLevel().getGameTime();
+    /** @return the episode of Momonga clinging on to the pet, set going so that it is asked to be clung to */
+    private static UUID ask(GameTestHelper helper, AbstractPet asker, AbstractPet pet) {
+        EpisodeDefinition cling = EpisodeDefinitions.all().get(EpisodeData.CLING);
+        Map<String, AbstractPet> cast = new LinkedHashMap<>();
+        cast.put("clinger", asker);
+        cast.put("clung_to", pet);
+        return Episodes.of(helper.getLevel()).begin(EpisodeData.CLING, cling, cast, "clinger").id();
     }
 }
