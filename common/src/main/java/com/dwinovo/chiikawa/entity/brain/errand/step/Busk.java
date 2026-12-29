@@ -1,7 +1,9 @@
 package com.dwinovo.chiikawa.entity.brain.errand.step;
 
+import com.dwinovo.chiikawa.beat.PartPlayer;
 import com.dwinovo.chiikawa.entity.anim.PetActivity;
 import com.dwinovo.chiikawa.entity.AbstractPet;
+import com.dwinovo.chiikawa.entity.brain.errand.ErrandTunings;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Step;
@@ -25,9 +27,10 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 /**
  * Starts a music stream for the song the pet is to play and plays it, standing where it is and looking at its owner,
- * reporting each second of it as work. Done when the song is over, which the stream manager tells the pet's mind
- * and the mind tells the step, and when the music box no longer selects what the stream was started for. Gives up
- * if the stream cannot be started. Always interruptible; however it ends, the stream is stopped.
+ * playing the beats its tuning gives the performance (see {@link PartPlayer}) and reporting each second of it as work.
+ * Done when the song is over, which the stream manager tells the pet's mind and the mind tells the step, and when the
+ * music box no longer selects what the stream was started for. Gives up if the stream cannot be started. Always
+ * interruptible; however it ends, the stream is stopped.
  *
  * <p>Which track plays is the song's to say, see {@link Playable}. The pet remembers the signature of the song it last
  * started, even if the stream cannot start so that a failing song is not tried again, and the track it started, which
@@ -37,22 +40,24 @@ public final class Busk implements Step {
     private static final int TICKS_PER_SECOND = 20;
 
     private final Playable song;
-    private final int noteInterval;
+    private final ErrandTunings.PlayMusic tuning;
     private final Optional<ResourceLocation> counter;
     /** The track the stream plays; empty while there is none, as long as the step has not started one. */
     private String trackId = "";
+    /** The performance under way, from when the stream has started. */
+    private PartPlayer part;
     /** Why the stream could not be started, if it could not. */
     private String failure = "";
     private int ticksPlayed;
 
     /**
      * @param song what to play
-     * @param noteInterval how often a note rises from the pet while it plays, in ticks
+     * @param tuning how often a note rises from the pet while it plays, and the beats it plays
      * @param counter the work counter each second of the song is reported to, if the work has one
      */
-    public Busk(Playable song, int noteInterval, Optional<ResourceLocation> counter) {
+    public Busk(Playable song, ErrandTunings.PlayMusic tuning, Optional<ResourceLocation> counter) {
         this.song = song;
-        this.noteInterval = noteInterval;
+        this.tuning = tuning;
         this.counter = counter;
     }
 
@@ -88,6 +93,7 @@ public final class Busk implements Step {
             failure = "no_stream";
         } else {
             trackId = next.get();
+            part = PartPlayer.begin(pet, tuning, handle.now());
         }
     }
 
@@ -101,6 +107,7 @@ public final class Busk implements Step {
             return StepStatus.DONE;
         }
         lookAtOwner(handle, pet);
+        part.tick(pet, handle.now());
         spawnNote((ServerLevel) pet.level(), pet, handle.now());
         if (++ticksPlayed % TICKS_PER_SECOND == 0) {
             counter.ifPresent(count -> handle.reportWork(count, 1));
@@ -119,6 +126,7 @@ public final class Busk implements Step {
         if (!trackId.isEmpty()) {
             AbstractPet pet = LiveHandle.of(handle).pet();
             streams(pet).stop(pet, MusicStopReason.INTERRUPTED);
+            part.end(pet);
         }
     }
 
@@ -156,7 +164,7 @@ public final class Busk implements Step {
     }
 
     private void spawnNote(ServerLevel level, AbstractPet pet, long gameTime) {
-        if ((gameTime + pet.getId()) % noteInterval != 0) {
+        if ((gameTime + pet.getId()) % tuning.noteParticleIntervalTicks() != 0) {
             return;
         }
         double x = pet.getX() + (pet.getRandom().nextDouble() - 0.5D) * 0.45D;

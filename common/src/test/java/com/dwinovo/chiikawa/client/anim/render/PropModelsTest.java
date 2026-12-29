@@ -15,8 +15,12 @@ import com.dwinovo.chiikawa.block.DeskSheet;
 import com.dwinovo.chiikawa.block.ExamDeskBlock;
 import com.dwinovo.chiikawa.client.render.LaborBoardRenderer;
 import com.dwinovo.chiikawa.data.LaborBoardLevelData;
+import com.dwinovo.chiikawa.data.PetSplitData;
+import com.dwinovo.chiikawa.fleeting.PetSplit;
 import com.dwinovo.chiikawa.item.BagItem;
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.Reader;
@@ -38,7 +42,9 @@ import org.junit.jupiter.api.Test;
  * the exam desk and its chair, each inside its own block at the heights the block has them.
  * A pack that gives boards more slips than that has them hang without a plate each. The
  * handbook is a prop too, only ever held, and so are the pets' weapons, each standing up
- * with its texture fit for the block atlas its bits are drawn from when it breaks.
+ * with its texture fit for the block atlas its bits are drawn from when it breaks. A fleeting
+ * friend's model has no animations of its own either: it moves by those of the character the
+ * splits say it takes after, so it has to have the bones those move.
  */
 class PropModelsTest {
     private static final Path ASSETS = Path.of("src/main/resources/assets/chiikawa");
@@ -55,6 +61,9 @@ class PropModelsTest {
     private static final List<String> WEAPONS = List.of("chiikawa_weapon", "hachiware_weapon", "usagi_weapon", "rakko_sword");
     /** Vanilla bakes the block atlas four mip levels deep, which it keeps only if every sprite's sides divide by this. */
     private static final int MIP_STEP = 16;
+    /** The models of the fleeting friends, which their splits name and the code draws. */
+    private static final List<PetSplit.Friend> FRIENDS = PetSplitData.all().values().stream()
+        .flatMap(split -> split.friends().stream()).toList();
     private static final float HALF_BLOCK = 8.0F;
     private static final float EPSILON = 1.0E-3F;
 
@@ -79,14 +88,33 @@ class PropModelsTest {
     @Test
     void everyPropIsOneTheCodeDrawsAndHasATexture() throws IOException {
         List<String> props = modelNames(false);
+        List<String> friends = FRIENDS.stream().map(friend -> friend.model().getPath()).toList();
         for (String prop : props) {
-            assertTrue(BAGS.contains(prop) || BLOCKS.contains(prop) || ITEMS.contains(prop) || WEAPONS.contains(prop),
+            assertTrue(BAGS.contains(prop) || BLOCKS.contains(prop) || ITEMS.contains(prop) || WEAPONS.contains(prop)
+                    || friends.contains(prop),
                 prop + " is a model nothing draws");
             assertTrue(Files.exists(ASSETS.resolve("textures/entities/" + prop + ".png")), prop + " has no texture");
         }
         assertTrue(props.containsAll(BAGS) && props.containsAll(BLOCKS) && props.containsAll(ITEMS)
-                && props.containsAll(WEAPONS),
+                && props.containsAll(WEAPONS) && props.containsAll(friends),
             "a prop the code draws has no model: " + props);
+    }
+
+    @Test
+    void everyFleetingFriendCanStandAndWalkAsTheCharacterItTakesAfterDoes() throws IOException {
+        for (PetSplit.Friend friend : FRIENDS) {
+            String model = friend.model().getPath();
+            BakedModel baked = bake(model);
+            try (Reader reader = Files.newBufferedReader(
+                    ASSETS.resolve("animations/" + friend.animations().getPath() + ".json"))) {
+                JsonObject animations = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("animations");
+                for (String loop : List.of("idle", "walk")) {
+                    for (String moved : animations.getAsJsonObject(loop).getAsJsonObject("bones").keySet()) {
+                        bone(baked, model, moved);
+                    }
+                }
+            }
+        }
     }
 
     @Test

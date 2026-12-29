@@ -24,6 +24,7 @@ public class ForgeModItemModelProvider extends ItemModelProvider {
         generatedItem(InitItems.PET_BELL.get());
         generatedItem(InitItems.FILM.get());
         generatedItem(InitItems.RIBBON_COOKIE.get());
+        generatedItem(InitItems.ICE_POP.get());
         generatedItem(InitItems.BLUE_RIBBON.get());
         // The same ribbon, without the glint: one sprite for both.
         getBuilder("spent_blue_ribbon")

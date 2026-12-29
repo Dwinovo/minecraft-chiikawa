@@ -9,6 +9,7 @@ import com.dwinovo.chiikawa.entity.impl.RakkoPet;
 import com.dwinovo.chiikawa.entity.impl.ShisaPet;
 import com.dwinovo.chiikawa.entity.impl.UsagiPet;
 import com.dwinovo.chiikawa.entity.AbstractPet;
+import com.dwinovo.chiikawa.fleeting.FleetingFriend;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.platform.services.IEntityHelper;
 import com.dwinovo.chiikawa.spawn.WildSpawning;
@@ -53,6 +54,7 @@ public class ForgeEntityHelper implements IEntityHelper {
         event.put(InitEntity.KURIMANJU_PET.get(), KurimanjuPet.createAttributes().build());
         event.put(InitEntity.RAKKO_PET.get(), RakkoPet.createAttributes().build());
         event.put(InitEntity.FURUHONYA_PET.get(), FuruhonyaPet.createAttributes().build());
+        event.put(InitEntity.FLEETING_FRIEND.get(), FleetingFriend.createAttributes().build());
     }
 
     private void onSpawnPlacementRegister(SpawnPlacementRegisterEvent event) {

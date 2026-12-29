@@ -69,7 +69,8 @@ public final class TagData {
             Items.APPLE, Items.BAKED_POTATO, Items.BREAD, Items.CARROT, Items.COOKED_BEEF, Items.COOKED_CHICKEN, Items.COOKED_COD,
             Items.COOKED_MUTTON, Items.COOKED_PORKCHOP, Items.COOKED_RABBIT, Items.COOKED_SALMON, Items.COOKIE, Items.GLOW_BERRIES,
             Items.GOLDEN_APPLE, Items.GOLDEN_CARROT, Items.HONEY_BOTTLE, Items.MELON_SLICE, Items.MUSHROOM_STEW, Items.PUMPKIN_PIE,
-            Items.POTATO, Items.BEETROOT, Items.RABBIT_STEW, Items.SWEET_BERRIES, InitItems.RIBBON_COOKIE.get());
+            Items.POTATO, Items.BEETROOT, Items.RABBIT_STEW, Items.SWEET_BERRIES, InitItems.RIBBON_COOKIE.get(),
+            InitItems.ICE_POP.get());
         // The vanilla seeds are in no tag that both loaders have: Forge's is forge:seeds and Fabric's
         // API has none, whereas later versions ship c:seeds. So it is made here, as they have it.
         TagKey<Item> seeds = TagKey.create(Registries.ITEM, new ResourceLocation("c", "seeds"));

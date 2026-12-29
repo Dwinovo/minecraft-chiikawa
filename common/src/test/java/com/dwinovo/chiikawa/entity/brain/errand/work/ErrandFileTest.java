@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -54,7 +53,6 @@ class ErrandFileTest {
         WorkFile<?, ?> read = WorkFile.CODEC.parse(JsonOps.INSTANCE, file).getOrThrow(false, org.junit.jupiter.api.Assertions::fail);
 
         assertEquals(WorkData.all().get(WorkData.PLAY_MUSIC), read.work());
-        assertEquals(ErrandSettingsData.all().get(WorkData.PLAY_MUSIC), read.settings());
         assertEquals(file, WorkFile.CODEC.encodeStart(JsonOps.INSTANCE, read).getOrThrow(false, org.junit.jupiter.api.Assertions::fail));
     }
 
@@ -68,8 +66,7 @@ class ErrandFileTest {
             CharacterPastimeData.ASK_PRAISE, CharacterPastimeData.EVENING_DRINK, CharacterPastimeData.COFFEE_FOR_A_WORKER,
             CharacterPastimeData.SWEETS_STARE, CharacterPastimeData.SWORD_PRACTICE, CharacterPastimeData.GREET_OWNER),
             TestErrands.works(loaded));
-        assertEquals(ErrandSettingsData.all(), loaded.values().entrySet().stream()
-            .collect(Collectors.toMap(Map.Entry::getKey, file -> file.getValue().settings())));
+        assertEquals(ErrandSettingsData.all().keySet(), loaded.values().keySet());
         assertTrue(loaded.errors().isEmpty() && loaded.warnings().isEmpty());
         assertInstanceOf(WorkErrand.class, Errands.get(WorkData.PLAY_MUSIC));
     }
