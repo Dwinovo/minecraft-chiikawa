@@ -350,7 +350,11 @@ public final class PetMind {
             case Message.DirectiveChanged changed -> decideNow = true;
             case Message.RulesChanged changed -> decideNow = true;
             case Message.CapabilityChanged changed -> decideNow = true;
-            case Message.Hurt hurt -> decideNow = true;
+            case Message.Hurt hurt -> {
+                // What it is doing may be over for being hurt, whoever did it, and what it does now may be something else.
+                executor.deliver(hurt, now);
+                decideNow = true;
+            }
             case Message.Moved moved -> {
                 // Where it was heading and what it was looking at are not where it is now, whatever it was doing.
                 handle.stopWalking();
