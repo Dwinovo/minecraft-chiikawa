@@ -8,7 +8,6 @@ import com.dwinovo.chiikawa.entity.brain.errand.ErrandTunings;
 import com.dwinovo.chiikawa.entity.brain.errand.overlay.Overlays;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSources;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSpec;
-import com.dwinovo.chiikawa.entity.brain.errand.step.Meeting;
 import com.dwinovo.chiikawa.entity.brain.personality.IdleHabits;
 import com.dwinovo.chiikawa.gifting.Presents;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
@@ -22,9 +21,10 @@ import net.minecraft.resources.ResourceLocation;
  * The generated errand settings, by the id of the errand: how much each matters, how a pet goes about
  * it and how long it leaves it alone afterwards.
  *
- * <p>Running from harm is priority 100. Fights in defence, the present in a pet's paws, the exam and the invitation of a
- * friend are priority 80; the slip, work, hunting and playing music 50; a photo 40; picking things up, taking a present out of
- * the bag and calling on a friend 30; pottering about, staying put, sleeping and the pastimes 10. Within a priority the score
+ * <p>Running from harm is priority 100. Fights in defence, the present in a pet's paws and the exam are priority 80; the
+ * slip, work, hunting and playing music 50; a photo 40; picking things up and taking a present out of the bag 30; pottering
+ * about, staying put, sleeping and the pastimes 10. A role in an episode has the priority the episode gives it, 80 for a
+ * pet that has been asked and 30 for one that sets it off, so its errands have 0 here. Within a priority the score
  * settles which comes first.
  *
  * <p>An errand with no limit of its own (following and fighting end when they stop being wanted) is given a
@@ -68,12 +68,10 @@ public final class ErrandSettingsData {
         ErrandTunings.Performances sleeps = new ErrandTunings.Performances(Map.of(
             ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "chiikawa"), List.of("sleep_hug", "sleep", "sit")),
             List.of("sleep", "sit"));
-        // The scene beginning is a report, and the pair rest the scene's cooldown from then on however it ends, so that
-        // finishing and being cut short need rest nothing of their own. An invitation that is declined or not answered, or
-        // a walk that never gets there, never began it: those rest the pair only a few seconds, so that they are not asked
-        // again in the very next breath.
-        Rests scene = new Rests(NONE, RestSpec.ticksPerSubject(100), NONE, NONE,
-            Map.of(Meeting.PLAYED, RestSpec.fromPerSubject(RestSources.SCENE_COOLDOWN)));
+        // Playing a role: how much it matters is the role's, and how long the same pets leave an episode alone is the
+        // episode's, so the errand itself only holds off a tick after giving up.
+        Rests role = giveUp(1);
+        ErrandTunings.Role walking = new ErrandTunings.Role(0.6F, 1, 5);
         Map<ResourceLocation, ErrandSettings<?>> settings = new HashMap<>(Map.ofEntries(
             // Following is worth more the further the owner is, up to max_score; the score here is the least.
             entry(ErrandIds.FOLLOW_OWNER, errand(50, 0.5F, A_DAY, giveUp(20), new ErrandTunings.FollowOwner(1.0F, 1.0F))),
@@ -120,8 +118,8 @@ public final class ErrandSettingsData {
                 new Rests(NONE, RestSpec.ticks(600), NONE, NONE, Map.of(Presents.GIVEN, RestSpec.from(RestSources.GIFTING_COOLDOWN))),
                 new ErrandTunings.GiftOwner(1.0F, 1, 2.0, 0.77F, 0.8F, 100))
                 .yieldingTo(WorkData.MELEE, WorkData.RANGED, ErrandIds.DEFEND_SELF)),
-            entry(ErrandIds.SOCIALIZE, errand(30, 0.35F, 1200, scene, new ErrandTunings.Socialize(0.6F, 1, 5))),
-            entry(ErrandIds.COOPERATE, errand(80, 0.5F, 1200, scene, ErrandTunings.Untuned.NONE)),
+            entry(ErrandIds.SOCIALIZE, errand(0, 0.35F, 1200, role, walking)),
+            entry(ErrandIds.COOPERATE, errand(0, 0.5F, 1200, role, walking)),
             entry(ErrandIds.TAKE_EXAM, errand(80, 0.72F, 2400,
                 Rests.of(NONE, RestSpec.ticks(200), NONE), new ErrandTunings.TakeExam(0.7F, 0.8, 20))),
             entry(ErrandIds.CHECK_RESULTS, errand(80, 0.72F, 1200,
