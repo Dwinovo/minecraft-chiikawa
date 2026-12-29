@@ -40,6 +40,14 @@ public interface ErrandType<P extends Plan, T> {
     Offers<P> offers(PetView view, T tuning);
 
     /**
+     * How much this matters to the pet now: the priority in the errand's settings, unless the errand takes it from what
+     * the pet is offered, as playing a role takes the role's.
+     */
+    default int priority(PetView view, ErrandSettings<T> settings) {
+        return settings.priority();
+    }
+
+    /**
      * How much the pet fancies this among the errands of its priority, from 0 to 1, before its
      * personality weighs it: the score in the errand's settings, unless the errand is worth more or
      * less as the pet's situation changes. Offers of one errand are not told apart by it; the weights do that.

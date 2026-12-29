@@ -8,7 +8,6 @@ import com.dwinovo.chiikawa.data.CharacterPastimeData;
 import com.dwinovo.chiikawa.data.PastimeData;
 import com.dwinovo.chiikawa.data.WorkData;
 import com.dwinovo.chiikawa.entity.brain.errand.overlay.Overlays;
-import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSources;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSpec;
 import com.dwinovo.chiikawa.entity.brain.personality.IdleHabits;
 import com.dwinovo.chiikawa.testing.TestErrands;
@@ -36,7 +35,7 @@ class ErrandSettingsDataTest {
         Map.entry(WorkData.HUNT_RANGED, 50),
         Map.entry(ErrandIds.TAKE_EXAM, 80),
         Map.entry(ErrandIds.CHECK_RESULTS, 80),
-        Map.entry(ErrandIds.COOPERATE, 80),
+        Map.entry(ErrandIds.COOPERATE, 0),
         Map.entry(ErrandIds.TAKE_TASK, 50),
         Map.entry(ErrandIds.SHOP, 50),
         Map.entry(WorkData.HARVEST, 50),
@@ -50,7 +49,7 @@ class ErrandSettingsDataTest {
         Map.entry(ErrandIds.TAKE_PHOTO, 40),
         Map.entry(ErrandIds.PICK_UP_ITEM, 30),
         Map.entry(ErrandIds.OFFER_GIFT, 30),
-        Map.entry(ErrandIds.SOCIALIZE, 30),
+        Map.entry(ErrandIds.SOCIALIZE, 0),
         Map.entry(ErrandIds.WANDER, 10),
         Map.entry(ErrandIds.STAY, 10),
         Map.entry(ErrandIds.SLEEP, 10),
@@ -232,15 +231,13 @@ class ErrandSettingsDataTest {
     }
 
     @Test
-    void aSceneRestsTheFullCooldownFromTheMomentItBeginsAndOnlyBrieflyIfItNeverDid() {
+    void theTwoErrandsThatPlayARoleRestNothingOfTheirOwnSinceTheirEpisodesDo() {
         for (Identifier errand : List.of(ErrandIds.SOCIALIZE, ErrandIds.COOPERATE)) {
             ErrandSettings.Rests rests = ErrandSettingsData.all().get(errand).rests();
 
-            // Past the start every way out has been rested by the report; before it, only the guard against asking again at once.
             assertEquals(RestSpec.NONE, rests.done(), errand.toString());
             assertEquals(RestSpec.NONE, rests.interrupted(), errand.toString());
-            assertEquals(RestSpec.ticksPerSubject(100), rests.gaveUp(), errand.toString());
-            assertEquals(Map.of("played", RestSpec.fromPerSubject(RestSources.SCENE_COOLDOWN)), rests.reports(), errand.toString());
+            assertEquals(Map.of(), rests.reports(), errand.toString());
         }
     }
 

@@ -7,7 +7,6 @@ import com.dwinovo.chiikawa.entity.brain.constraint.AnchorSettings;
 import com.dwinovo.chiikawa.entity.brain.constraint.PetAnchor;
 import com.dwinovo.chiikawa.entity.brain.constraint.PetOwnership;
 import com.dwinovo.chiikawa.entity.brain.errand.LackKey;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.InvitationDesk;
 import com.dwinovo.chiikawa.entity.brain.personality.Personality;
 import com.dwinovo.chiikawa.gifting.GiftOutlook;
 import com.dwinovo.chiikawa.music.Playable;
@@ -105,11 +104,11 @@ public interface PetView {
     /** @return the nearest shop, while it sells something the pet likes and can afford */
     Optional<GlobalPos> shopWorthVisiting();
 
-    /** @return the scene this pet has thought of playing with another pet, while that pet would play it now */
-    Optional<SocialIdea> socialIdea();
+    /** @return the lead role of the episode this pet has thought of setting off, while the others would still play it */
+    Optional<RoleOffer> encounter();
 
-    /** @return the invitation to a scene this pet has said yes to, until the asking pet stops waiting for it */
-    Optional<InvitationDesk.Engagement> engagement();
+    /** @return the role this pet has its place in, while the episode is under way */
+    Optional<RoleOffer> roleCall();
 
     /** @return whether the pet has something for its owner that it has not handed over */
     boolean carryingGift();

@@ -107,6 +107,12 @@ public record ErrandSettings<T>(int priority, float score, int maxTicks, Rests r
         return (Codec<ErrandSettings<?>>) (Codec<?>) mapCodec(type.tuningCodec()).codec();
     }
 
+    /** @return these settings at this priority, see {@link ErrandType#priority} */
+    public ErrandSettings<T> at(int priority) {
+        return priority == this.priority ? this
+            : new ErrandSettings<>(priority, score, maxTicks, rests, yieldsTo, overlays, startVoice, tuning);
+    }
+
     /** @return these settings with the errands that go first, as data names them */
     public ErrandSettings<T> yieldingTo(Identifier... errands) {
         return new ErrandSettings<>(priority, score, maxTicks, rests, List.of(errands), overlays, startVoice, tuning);

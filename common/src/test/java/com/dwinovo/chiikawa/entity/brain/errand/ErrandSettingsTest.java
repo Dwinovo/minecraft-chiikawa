@@ -131,9 +131,9 @@ class ErrandSettingsTest {
         assertEquals(RestSpec.ticks(40), rest("40"));
         assertEquals(RestSpec.ticksPerSubject(40), rest("{ \"ticks\": 40, \"per\": \"subject\" }"));
         assertEquals(RestSpec.ticks(40), rest("{ \"ticks\": 40 }"), "per defaults to the errand");
-        assertEquals(RestSpec.from(RestSources.SCENE_COOLDOWN), rest("{ \"from\": \"chiikawa:scene_cooldown\" }"));
-        assertEquals(RestSpec.fromPerSubject(RestSources.SCENE_COOLDOWN),
-            rest("{ \"from\": \"chiikawa:scene_cooldown\", \"per\": \"subject\" }"));
+        assertEquals(RestSpec.from(RestSources.CAMERA_RETRY), rest("{ \"from\": \"chiikawa:camera_retry\" }"));
+        assertEquals(RestSpec.fromPerSubject(RestSources.CAMERA_RETRY),
+            rest("{ \"from\": \"chiikawa:camera_retry\", \"per\": \"subject\" }"));
     }
 
     @Test
@@ -165,7 +165,7 @@ class ErrandSettingsTest {
         for (Identifier name : RestSources.names()) {
             assertEquals(RestSpec.from(name), rest("{ \"from\": \"" + name + "\" }"));
         }
-        assertEquals(7, RestSources.names().size());
+        assertEquals(6, RestSources.names().size());
     }
 
     @Test
