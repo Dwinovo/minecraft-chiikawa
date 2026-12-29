@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class SurroundingsSettingsTest {
     @Test
     void theSettingsTheModShipsReadBackAsTheyWereWrittenAndLookEightBlocksRound() {
-        SurroundingsSettings shipped = SurroundingsSettingsData.all().get(SurroundingsSettingsLoader.FILE);
+        SurroundingsSettings shipped = SurroundingsSettingsData.all().get(SurroundingsSettings.FILE);
         JsonElement json = SurroundingsSettings.CODEC.encodeStart(JsonOps.INSTANCE, shipped).getOrThrow(false, org.junit.jupiter.api.Assertions::fail);
 
         assertEquals(shipped, SurroundingsSettings.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(false, org.junit.jupiter.api.Assertions::fail));
@@ -28,16 +28,21 @@ class SurroundingsSettingsTest {
         JsonElement good = JsonParser.parseString("{ \"radius\": 6, \"away_ticks\": 100, \"returned_ticks\": 50, \"settle_ticks\": 20, \"spell_ticks\": 80, \"finished_ticks\": 30 }");
 
         assertEquals(Optional.of(new SurroundingsSettings(6, 100, 50, 20, 80, 30)),
-            SurroundingsSettingsLoader.load(Map.of(SurroundingsSettingsLoader.FILE, good)));
-        assertTrue(SurroundingsSettingsLoader.load(Map.of()).isEmpty());
-        assertTrue(SurroundingsSettingsLoader.load(Map.of(new ResourceLocation("chiikawa", "other"), good)).isEmpty());
+            read(Map.of(SurroundingsSettings.FILE, good)));
+        assertTrue(read(Map.of()).isEmpty());
+        assertTrue(read(Map.of(new ResourceLocation("chiikawa", "other"), good)).isEmpty());
     }
 
     @Test
     void aFileThatIsWrongIsNotGuessedAt() {
         for (String broken : new String[] {"{ \"radius\": 0, \"away_ticks\": 100, \"returned_ticks\": 50, \"settle_ticks\": 20, \"spell_ticks\": 80, \"finished_ticks\": 30 }",
             "{ \"radius\": 6, \"away_ticks\": 100, \"returned_ticks\": 50 }", "{ \"radius\": \"near\", \"away_ticks\": 1, \"returned_ticks\": 1 }"}) {
-            assertTrue(SurroundingsSettingsLoader.load(Map.of(SurroundingsSettingsLoader.FILE, JsonParser.parseString(broken))).isEmpty(), broken);
+            assertTrue(read(Map.of(SurroundingsSettings.FILE, JsonParser.parseString(broken))).isEmpty(), broken);
         }
+    }
+
+    /** @return the value those files give, if they give one */
+    private static Optional<SurroundingsSettings> read(Map<ResourceLocation, JsonElement> files) {
+        return SurroundingsSettings.KIND.read(files).values().values().stream().findFirst();
     }
 }

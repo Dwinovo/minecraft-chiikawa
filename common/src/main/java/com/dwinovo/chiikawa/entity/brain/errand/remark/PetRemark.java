@@ -12,8 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
 /**
- * A thing a pet says in passing about how it is faring, loaded from {@code data/<namespace>/pet_remark/<id>.json} by
- * {@link PetRemarkLoader}: when it does, and how each character goes about it. A pet makes a remark beside whatever it is
+ * A thing a pet says in passing about how it is faring, loaded from {@code data/<namespace>/pet_remark/<id>.json}:
+ * when it does, and how each character goes about it. A pet makes a remark beside whatever it is
  * doing and never stops for it, and the words are the character's own, see {@link VoiceMoment}.
  *
  * <p>A character with no part and no {@code *} to fall back on makes no remark.

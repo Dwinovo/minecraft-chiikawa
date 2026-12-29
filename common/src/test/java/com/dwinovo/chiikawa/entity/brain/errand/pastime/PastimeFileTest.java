@@ -5,18 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.dwinovo.chiikawa.data.ErrandFiles;
 import com.dwinovo.chiikawa.data.CharacterPastimeData;
 import com.dwinovo.chiikawa.data.PastimeData;
 import com.dwinovo.chiikawa.data.WorkData;
 import com.dwinovo.chiikawa.entity.PetCharacters;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandCategory;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettingsLoader;
+import com.dwinovo.chiikawa.entity.brain.errand.ErrandFile;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandType;
 import com.dwinovo.chiikawa.entity.brain.errand.Errands;
 import com.dwinovo.chiikawa.entity.brain.errand.view.Weather;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkFile;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.dwinovo.chiikawa.testing.TestAnchors;
 import com.dwinovo.chiikawa.testing.TestErrands;
 import com.dwinovo.chiikawa.testing.TestView;
@@ -51,17 +51,17 @@ class PastimeFileTest {
 
     /** The file of a pastime as the data generator writes it, to be changed by a case into one that is wrong. */
     private static JsonObject file(ResourceLocation pastime) {
-        return ErrandFiles.all().get(pastime).deepCopy().getAsJsonObject();
+        return TestErrands.shippedFiles().get(pastime).deepCopy().getAsJsonObject();
     }
 
-    private static ErrandSettingsLoader.Loaded load(ResourceLocation id, JsonElement file) {
-        return ErrandSettingsLoader.load(Map.of(id, file));
+    private static KindRead<ErrandFile> load(ResourceLocation id, JsonElement file) {
+        return Errands.KIND.read(Map.of(id, file));
     }
 
     private static void assertSwitchedOff(ResourceLocation id, JsonElement file, String because) {
-        ErrandSettingsLoader.Loaded loaded = load(id, file);
+        KindRead<ErrandFile> loaded = load(id, file);
 
-        assertTrue(loaded.works().isEmpty(), id + " was made into an errand");
+        assertTrue(loaded.values().isEmpty(), id + " was made into an errand");
         assertEquals(1, loaded.errors().size(), loaded.errors()::toString);
         assertTrue(loaded.errors().get(0).contains(because), loaded.errors().get(0));
     }
@@ -76,11 +76,11 @@ class PastimeFileTest {
             Errands.pastimes().stream().map(ErrandType::id).toList(), "in the order of their ids");
         for (ResourceLocation id : PastimeData.ids()) {
             var work = PastimeData.works().get(id);
-            WorkFile<?, ?> read = WorkFile.CODEC.parse(JsonOps.INSTANCE, ErrandFiles.all().get(id)).getOrThrow(false, org.junit.jupiter.api.Assertions::fail);
+            WorkFile<?, ?> read = WorkFile.CODEC.parse(JsonOps.INSTANCE, TestErrands.shippedFiles().get(id)).getOrThrow(false, org.junit.jupiter.api.Assertions::fail);
 
             assertEquals(ErrandCategory.PASTIME, work.category(), id.toString());
             // A number provider is not compared by what it holds, so what was read is compared by what it is written as.
-            assertEquals(ErrandFiles.all().get(id), WorkFile.CODEC.encodeStart(JsonOps.INSTANCE, read).getOrThrow(false, org.junit.jupiter.api.Assertions::fail), id.toString());
+            assertEquals(TestErrands.shippedFiles().get(id), WorkFile.CODEC.encodeStart(JsonOps.INSTANCE, read).getOrThrow(false, org.junit.jupiter.api.Assertions::fail), id.toString());
             assertEquals(Errands.get(id).category(), ErrandCategory.PASTIME);
             assertInstanceOf(WorkErrand.class, Errands.get(id));
         }
@@ -175,7 +175,7 @@ class PastimeFileTest {
         notAPastime.addProperty("category", "work");
         assertSwitchedOff(PastimeData.RAIN_PLAY, notAPastime, "only a pastime has a cast");
 
-        JsonObject music = ErrandFiles.all().get(WorkData.PLAY_MUSIC).deepCopy().getAsJsonObject();
+        JsonObject music = TestErrands.shippedFiles().get(WorkData.PLAY_MUSIC).deepCopy().getAsJsonObject();
         music.add("cast", file(PastimeData.RAIN_PLAY).get("cast"));
         assertSwitchedOff(WorkData.PLAY_MUSIC, music, "busk takes no cast");
     }
@@ -185,8 +185,8 @@ class PastimeFileTest {
         JsonObject file = file(PastimeData.RAIN_PLAY);
         file.add("when", new JsonArray());
 
-        ErrandSettingsLoader.Loaded loaded = load(PastimeData.RAIN_PLAY, file);
-        WorkErrand<?, ?> errand = loaded.works().get(PastimeData.RAIN_PLAY);
+        KindRead<ErrandFile> loaded = load(PastimeData.RAIN_PLAY, file);
+        ErrandType<?, ?> errand = loaded.values().get(PastimeData.RAIN_PLAY).errand(PastimeData.RAIN_PLAY);
 
         assertTrue(loaded.errors().isEmpty(), loaded.errors()::toString);
         assertEquals(ErrandCategory.PASTIME, errand.category());

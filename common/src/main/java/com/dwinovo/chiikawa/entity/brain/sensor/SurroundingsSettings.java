@@ -1,13 +1,18 @@
 package com.dwinovo.chiikawa.entity.brain.sensor;
 
+import com.dwinovo.chiikawa.Constants;
+import com.dwinovo.chiikawa.data.SurroundingsSettingsData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
 /**
  * How far a pet looks round itself and how it tells that its owner is back, loaded from
- * {@code data/<namespace>/pet_surroundings/surroundings.json} by {@link SurroundingsSettingsLoader}: one file for the whole
+ * {@code data/<namespace>/pet_surroundings/surroundings.json}: one file for the whole
  * mod, so a pack can replace it outright. Read by {@link PetSurroundingsSensor}.
  *
  * <p>Server-side only. With no file loaded a pet looks at nothing and its pastimes have nothing to go by.
@@ -31,15 +36,17 @@ public record SurroundingsSettings(int radius, int awayTicks, int returnedTicks,
         ExtraCodecs.POSITIVE_INT.fieldOf("finished_ticks").forGetter(SurroundingsSettings::finishedTicks)
     ).apply(instance, SurroundingsSettings::new));
 
-    private static volatile Optional<SurroundingsSettings> current = Optional.empty();
+    /** The one file the settings are in. */
+    public static final ResourceLocation FILE = new ResourceLocation(Constants.MOD_ID, "surroundings");
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<SurroundingsSettings> KIND = DataKind
+        .serverData("surroundings", "pet_surroundings", FileFormat.of(SurroundingsSettings.CODEC))
+        .oneFile(FILE, "pets see nothing round them")
+        .defaults(SurroundingsSettingsData::all)
+        .build();
 
     /** @return how a pet looks round itself, or nothing when no data pack says */
     public static Optional<SurroundingsSettings> current() {
-        return current;
-    }
-
-    /** Replaces them, as a data pack reload does. Public so an in-game case can try other settings. */
-    public static void replace(Optional<SurroundingsSettings> settings) {
-        current = settings;
+        return KIND.slot().one();
     }
 }

@@ -10,8 +10,10 @@ import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.anim.PetActivity;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetDirective;
+import com.dwinovo.chiikawa.entity.brain.errand.ErrandFile;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
+import com.dwinovo.chiikawa.entity.brain.errand.Errands;
 import com.dwinovo.chiikawa.entity.brain.errand.Outcome;
 import com.dwinovo.chiikawa.entity.brain.errand.decide.DecisionLog;
 import com.dwinovo.chiikawa.init.InitEntity;
@@ -52,7 +54,7 @@ public final class SelectorGameTests {
     private static final int HABITS_TICKS = 400;
 
     /** What the data said before this batch shortened a limit. */
-    private static Map<ResourceLocation, ErrandSettings<?>> shipped = Map.of();
+    private static Map<ResourceLocation, ErrandFile> shipped = Map.of();
 
     @BeforeBatch(batch = BATCH)
     public static void settle(ServerLevel level) {
@@ -62,15 +64,16 @@ public final class SelectorGameTests {
     @BeforeBatch(batch = TIMEOUT_BATCH)
     public static void shortenTheStay(ServerLevel level) {
         settleWorld(level, Difficulty.NORMAL, NOON);
-        shipped = ErrandSettings.all();
-        Map<ResourceLocation, ErrandSettings<?>> shortened = new HashMap<>(shipped);
-        shortened.put(ErrandIds.STAY, withLimit(shipped.get(ErrandIds.STAY), SHORT_STAY));
-        ErrandSettings.replaceAll(shortened);
+        shipped = Errands.KIND.slot().all();
+        Map<ResourceLocation, ErrandFile> shortened = new HashMap<>(shipped);
+        ErrandFile stay = shipped.get(ErrandIds.STAY);
+        shortened.put(ErrandIds.STAY, new ErrandFile(stay.work(), withLimit(stay.settings(), SHORT_STAY)));
+        Errands.KIND.slot().replace(shortened);
     }
 
     @AfterBatch(batch = TIMEOUT_BATCH)
     public static void putTheStayBack(ServerLevel level) {
-        ErrandSettings.replaceAll(shipped);
+        Errands.KIND.slot().replace(shipped);
     }
 
     private static <T> ErrandSettings<T> withLimit(ErrandSettings<T> settings, int maxTicks) {
@@ -104,7 +107,7 @@ public final class SelectorGameTests {
     public static void a_sitting_pet_past_its_time_limit_shows_nothing(GameTestHelper helper) {
         List<AbstractPet> pets = sittingPets(helper);
         List<Vec3> seats = new ArrayList<>();
-        long rest = shipped.get(ErrandIds.STAY).rests().gaveUp().amount().left().orElseThrow();
+        long rest = shipped.get(ErrandIds.STAY).settings().rests().gaveUp().amount().left().orElseThrow();
 
         helper.runAtTickTime(SETTLED - 2, () -> pets.forEach(pet -> helper.assertTrue(pet.getIntent().filter(ErrandIds.STAY::equals).isPresent(),
             "a pet told to sit is not on the stay errand")));

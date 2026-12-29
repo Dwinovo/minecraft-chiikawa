@@ -45,14 +45,14 @@ class TakePhotoRestsTest {
         // Loads the errands, which is what registers the numbers its rests point at.
         Errands.get(PHOTO);
         inForce = CameraSettings.all();
-        CameraSettings.replaceAll(Map.of(TestPhotos.CAMERA_ITEM, CAMERA));
+        CameraSettings.KIND.slot().replace(Map.of(TestPhotos.CAMERA_ITEM, CAMERA));
         ledger = new RestLedger(errand -> store, ErrandSettings::of);
         photo = new Running(Errands.get(PHOTO), new TakePhotoErrand.Shot(TestPhotos.view()), ErrandSettings.of(PHOTO).orElseThrow(), 0, 0L, Set.of());
     }
 
     @AfterEach
     void tearDown() {
-        CameraSettings.replaceAll(inForce);
+        CameraSettings.KIND.slot().replace(inForce);
     }
 
     private void report(String report, long now) {
@@ -130,7 +130,7 @@ class TakePhotoRestsTest {
     void theNumbersAreTheCamerasOfTheItemThePhotoWasTakenWith() {
         ResourceLocation other = new ResourceLocation("chiikawa", "better_camera");
         CameraSettings better = new CameraSettings(CAMERA.film(), 64.0, 24000, 60, 320, 240, 70, CAMERA.subjects(), 40, 8, 0.5F);
-        CameraSettings.replaceAll(Map.of(TestPhotos.CAMERA_ITEM, CAMERA, other, better));
+        CameraSettings.KIND.slot().replace(Map.of(TestPhotos.CAMERA_ITEM, CAMERA, other, better));
 
         ledger.afterReport(PHOTO, PhotoResults.STORED, RestContext.of(other), NOW);
         assertEquals(24000, ledger.remaining(PHOTO, NOW));
