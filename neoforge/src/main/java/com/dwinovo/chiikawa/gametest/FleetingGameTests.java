@@ -46,12 +46,17 @@ public final class FleetingGameTests {
     private static final String BATCH = "chiikawa_fleeting";
     private static final String WATCH_BATCH = "chiikawa_fleeting_watch";
     private static final String DAWN_BATCH = "chiikawa_fleeting_dawn";
+    private static final String SLEEP_BATCH = "chiikawa_fleeting_sleep";
     private static final int STAND = 2;
     private static final BlockPos HERE = new BlockPos(5, STAND, 5);
     /** A moment for what was done to have happened. */
     private static final int SOON = 10;
     /** Longer than a creature takes to die and be gone. */
     private static final int DIED = 40;
+    /** Longer than friends just out are beyond the reach of feelings. */
+    private static final int SETTLED = 50;
+    /** More ice pops than it takes for a split's chance to come up, or to miss: at a fifth, never in this many. */
+    private static final int ROLLS = 100;
     /** A few seconds short of sunrise. */
     private static final long BEFORE_SUNRISE = 23800L;
 
@@ -82,20 +87,44 @@ public final class FleetingGameTests {
         settleWorld(level, Difficulty.NORMAL, BEFORE_SUNRISE);
     }
 
-    /** Fed an ice pop by its owner, Hachiware splits into four friends; a second one while they are about brings none. */
+    @BeforeBatch(batch = SLEEP_BATCH)
+    public static void settleToSleep(ServerLevel level) {
+        settleWorld(level, Difficulty.NORMAL, NOON);
+    }
+
+    /** Fed ice pops by its owner, Hachiware splits into four friends; more while they are about bring none. */
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = 100)
     public static void hachiware_splits_into_four_friends_once(GameTestHelper helper) {
         Player owner = player(helper);
         AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
-        feedIcePop(helper, hachiware, owner);
+        split(helper, hachiware, owner);
         assertFriends(helper, hachiware, ALL);
         Set<UUID> first = ids(helper, hachiware);
 
         helper.runAfterDelay(SOON, () -> {
-            feedIcePop(helper, hachiware, owner);
-            helper.assertTrue(ids(helper, hachiware).equals(first), "a second ice pop made new friends");
+            for (int i = 0; i < ROLLS; i++) {
+                feedIcePop(helper, hachiware, owner);
+            }
+            helper.assertTrue(ids(helper, hachiware).equals(first), "more ice pops made new friends");
             helper.succeed();
         });
+    }
+
+    /** Most ice pops are only a snack: one that does not come up brings nobody at all. */
+    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = 100)
+    public static void an_ice_pop_splits_only_some_of_the_time(GameTestHelper helper) {
+        ServerPlayer owner = player(helper);
+        AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
+        int splits = 0;
+        for (int i = 0; i < ROLLS; i++) {
+            feedIcePop(helper, hachiware, owner);
+            List<? extends FleetingFriend> out = friends(helper, hachiware);
+            helper.assertTrue(out.isEmpty() || out.size() == ALL.size(), out.size() + " friends came out at once");
+            splits += out.isEmpty() ? 0 : 1;
+            out.forEach(FleetingFriend::discard);
+        }
+        helper.assertTrue(splits > 0 && splits < ROLLS, splits + " of " + ROLLS + " ice pops split it");
+        helper.succeed();
     }
 
     /** To any other pet, and to a player, it is just an ice pop. */
@@ -103,7 +132,9 @@ public final class FleetingGameTests {
     public static void nobody_else_splits(GameTestHelper helper) {
         Player owner = player(helper);
         AbstractPet usagi = still(helper, InitEntity.USAGI_PET.get(), owner);
-        feedIcePop(helper, usagi, owner);
+        for (int i = 0; i < ROLLS; i++) {
+            feedIcePop(helper, usagi, owner);
+        }
         new ItemStack(InitItems.ICE_POP.get()).finishUsingItem(helper.getLevel(), owner);
 
         helper.runAfterDelay(SOON, () -> {
@@ -113,16 +144,21 @@ public final class FleetingGameTests {
         });
     }
 
-    /** Each feeling Hachiware shows, by what it goes through, takes back its own friend and leaves its dye. */
+    /**
+     * Each feeling Hachiware shows, by what it goes through, takes back its own friend and leaves its dye, though not one
+     * that has only just come out.
+     */
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = 200)
     public static void a_feeling_takes_back_its_own_friend(GameTestHelper helper) {
         Player owner = player(helper);
         AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
-        feedIcePop(helper, hachiware, owner);
+        split(helper, hachiware, owner);
         Pig pig = helper.spawn(EntityType.PIG, new BlockPos(9, STAND, 9));
+        hachiware.doHurtTarget(pig);
+        assertFriends(helper, hachiware, ALL);
 
         helper.startSequence()
-            .thenExecuteAfter(SOON, () -> {
+            .thenExecuteAfter(SETTLED, () -> {
                 hachiware.hurt(helper.getLevel().damageSources().generic(), 1.0F);
                 assertFriends(helper, hachiware, Set.of(JOY, ANGER, FUN));
             })
@@ -141,7 +177,7 @@ public final class FleetingGameTests {
             .thenSucceed();
     }
 
-    /** Hachiware goes to watch its owner work, a pastime, and the friend that is its fun goes back. */
+    /** Hachiware comes over to watch its owner work, and claps: that is fun, and the friend that is its fun goes back. */
     @GameTest(template = "floor16", batch = WATCH_BATCH, timeoutTicks = 600)
     public static void a_pastime_takes_back_the_fun_one(GameTestHelper helper) {
         ServerPlayer owner = player(helper);
@@ -151,9 +187,14 @@ public final class FleetingGameTests {
         hachiware.tame(owner);
         hachiware.setPetDirective(PetDirective.FREE);
         GameTestKit.putOff(hachiware, ErrandIds.SHOP);
-        feedIcePop(helper, hachiware, owner);
+        split(helper, hachiware, owner);
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
-        helper.onEachTick(() -> owner.swing(InteractionHand.MAIN_HAND));
+        // Work begins only once the friends have been out a while, so that the first clap can take one back.
+        helper.onEachTick(() -> {
+            if (helper.getTick() > SETTLED) {
+                owner.swing(InteractionHand.MAIN_HAND);
+            }
+        });
 
         helper.succeedWhen(() -> {
             assertFriends(helper, hachiware, Set.of(JOY, ANGER, SORROW));
@@ -166,7 +207,7 @@ public final class FleetingGameTests {
     public static void a_friend_killed_leaves_its_dye(GameTestHelper helper) {
         Player owner = player(helper);
         AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
-        feedIcePop(helper, hachiware, owner);
+        split(helper, hachiware, owner);
 
         helper.startSequence()
             .thenExecuteAfter(SOON, () -> friends(helper, hachiware).stream().filter(friend -> name(friend).equals(ANGER))
@@ -183,7 +224,7 @@ public final class FleetingGameTests {
     public static void the_friends_go_when_hachiware_dies(GameTestHelper helper) {
         Player owner = player(helper);
         AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
-        feedIcePop(helper, hachiware, owner);
+        split(helper, hachiware, owner);
 
         helper.startSequence()
             .thenExecuteAfter(SOON, () -> hachiware.hurt(helper.getLevel().damageSources().generic(), 100.0F))
@@ -199,7 +240,7 @@ public final class FleetingGameTests {
     public static void the_friends_go_when_hachiware_is_called_away(GameTestHelper helper) {
         ServerPlayer owner = player(helper);
         AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
-        feedIcePop(helper, hachiware, owner);
+        split(helper, hachiware, owner);
         BlockPos yonder = helper.absolutePos(new BlockPos(30, STAND, 30));
         owner.teleportTo(yonder.getX() + 0.5, yonder.getY(), yonder.getZ() + 0.5);
 
@@ -217,7 +258,7 @@ public final class FleetingGameTests {
     public static void the_friends_go_at_sunrise(GameTestHelper helper) {
         Player owner = player(helper);
         AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
-        feedIcePop(helper, hachiware, owner);
+        split(helper, hachiware, owner);
 
         helper.startSequence()
             .thenExecuteAfter(SOON, () -> assertFriends(helper, hachiware, ALL))
@@ -226,12 +267,32 @@ public final class FleetingGameTests {
             .thenSucceed();
     }
 
+    /** Slept through, the night takes them: the day time goes on to the morning, as it does when everyone has slept. */
+    @GameTest(template = "floor16", batch = SLEEP_BATCH, timeoutTicks = 100)
+    public static void the_friends_do_not_last_past_a_night_slept_through(GameTestHelper helper) {
+        ServerPlayer owner = player(helper);
+        AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
+        split(helper, hachiware, owner);
+        ServerLevel level = helper.getLevel();
+
+        helper.startSequence()
+            .thenExecuteAfter(SOON, () -> {
+                assertFriends(helper, hachiware, ALL);
+                level.setDayTime((level.getDayTime() / 24000L + 1L) * 24000L);
+            })
+            .thenExecuteAfter(SOON, () -> {
+                assertFriends(helper, hachiware, Set.of());
+                assertDyes(helper, ALL);
+            })
+            .thenSucceed();
+    }
+
     /** Saved and loaded, the friends are as they were: still Hachiware's, following it, and taken back by its feelings. */
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = 600)
     public static void loaded_friends_still_follow_their_hachiware(GameTestHelper helper) {
         Player owner = player(helper);
         AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
-        feedIcePop(helper, hachiware, owner);
+        split(helper, hachiware, owner);
         BlockPos there = helper.absolutePos(new BlockPos(13, STAND, 13));
 
         helper.startSequence()
@@ -250,7 +311,7 @@ public final class FleetingGameTests {
             .thenExecuteAfter(SOON, () -> assertFriends(helper, hachiware, ALL))
             .thenWaitUntil(() -> friends(helper, hachiware).forEach(friend -> helper.assertTrue(
                 friend.distanceTo(hachiware) < 4.5, "a loaded friend did not come after its Hachiware")))
-            .thenExecute(() -> {
+            .thenExecuteAfter(SETTLED, () -> {
                 hachiware.hurt(helper.getLevel().damageSources().generic(), 1.0F);
                 assertFriends(helper, hachiware, Set.of(JOY, ANGER, FUN));
             })
@@ -271,6 +332,14 @@ public final class FleetingGameTests {
 
     private static void feedIcePop(GameTestHelper helper, AbstractPet pet, Player owner) {
         feed(helper, pet, owner, InitItems.ICE_POP.get());
+    }
+
+    /** Feeds it ice pops until one splits it. */
+    private static void split(GameTestHelper helper, AbstractPet pet, Player owner) {
+        for (int i = 0; i < ROLLS && friends(helper, pet).isEmpty(); i++) {
+            feedIcePop(helper, pet, owner);
+        }
+        helper.assertTrue(!friends(helper, pet).isEmpty(), "no ice pop split the pet");
     }
 
     private static void feed(GameTestHelper helper, AbstractPet pet, Player owner, Item food) {
