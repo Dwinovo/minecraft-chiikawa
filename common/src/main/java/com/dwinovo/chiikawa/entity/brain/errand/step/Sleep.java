@@ -2,6 +2,7 @@ package com.dwinovo.chiikawa.entity.brain.errand.step;
 
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandTunings;
+import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Step;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepStatus;
@@ -21,7 +22,8 @@ import net.minecraft.world.phys.Vec3;
  * stands, on the floor beside the bed if another pet has taken it. It only lies there, as a cat lies on a bed: it never
  * goes to sleep in it, so the bed is not taken from a player who comes to it, and it does not stop one getting in. Done
  * when it wakes, with the morning or with the owner whose sleep it shares. Always interruptible, and whatever matters
- * more wakes it.
+ * more wakes it. So does being hurt, by whatever it was, as it wakes any sleeper of the game's; its night's sleep is then
+ * given up, and it lies down again only when it has rested from that.
  */
 public final class Sleep implements Step {
     /** How high the top of a bed is above the floor it stands on: nine pixels of sixteen. */
@@ -81,6 +83,11 @@ public final class Sleep implements Step {
             case WITH_OWNER -> LiveHandle.of(handle).owner().filter(Player::isSleeping).isPresent();
         };
         return asleep ? StepStatus.RUNNING : StepStatus.DONE;
+    }
+
+    @Override
+    public StepStatus onMessage(Handle handle, Message message) {
+        return message instanceof Message.Hurt ? StepStatus.gaveUp("hurt") : StepStatus.RUNNING;
     }
 
     @Override
