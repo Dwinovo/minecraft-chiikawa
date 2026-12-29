@@ -14,8 +14,8 @@ import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * The errand a {@link Work} makes: its requirements first, then its action, which does the rest. Made by the loader
- * from the errand file of the work, so it exists only while that file does.
+ * The errand a {@link Work} makes: its requirements first, then its action, which does the rest. Made from the
+ * errand file of the work, so it exists only while that file does.
  *
  * @param <P> the shape of its plans
  * @param <T> the shape of its tuning
@@ -45,7 +45,7 @@ public final class WorkErrand<P extends Plan, T> implements ErrandType<P, T> {
 
     /** @return the kind of block the work is done to, if it is done to a block the work sensor finds */
     public Optional<WorkTarget.BlockTarget> blocks() {
-        return work.target().filter(WorkTarget.BlockTarget.class::isInstance).map(WorkTarget.BlockTarget.class::cast);
+        return work.blocks();
     }
 
     /** @return whether the work counts this counter */

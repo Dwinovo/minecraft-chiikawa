@@ -8,6 +8,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.LackKey;
 import com.dwinovo.chiikawa.entity.brain.errand.decide.WhyNot;
 import com.dwinovo.chiikawa.entity.brain.errand.view.DayPhase;
 import com.dwinovo.chiikawa.entity.brain.errand.view.Weather;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -20,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 /** A remark's file: what it says, and that a broken one leaves that remark unmade and the rest as they were. */
-class PetRemarkLoaderTest {
+class PetRemarksTest {
     private static final ResourceLocation MISSING = ResourceLocation.fromNamespaceAndPath("chiikawa", "missing");
     private static final ResourceLocation BROKEN = ResourceLocation.fromNamespaceAndPath("chiikawa", "broken");
 
@@ -69,10 +70,10 @@ class PetRemarkLoaderTest {
 
     @Test
     void aBrokenFileLeavesThatRemarkUnmadeAndTheRestAsTheyWere() {
-        PetRemarkLoader.Loaded loaded = PetRemarkLoader.load(Map.of(MISSING, JsonParser.parseString(FILE),
+        KindRead<PetRemark> loaded = PetRemarks.KIND.read(Map.of(MISSING, JsonParser.parseString(FILE),
             BROKEN, JsonParser.parseString("{ \"when\": [ { \"type\": \"sulking\" } ] }")));
 
-        assertEquals(Set.of(MISSING), loaded.remarks().keySet());
+        assertEquals(Set.of(MISSING), loaded.values().keySet());
         assertEquals(1, loaded.errors().size());
         assertTrue(loaded.errors().get(0).contains(BROKEN.toString()), loaded.errors()::toString);
     }

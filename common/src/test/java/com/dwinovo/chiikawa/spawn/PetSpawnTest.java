@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.data.PetSpawnData;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.util.Map;
@@ -60,7 +61,7 @@ class PetSpawnTest {
 
     @Test
     void everyListNamingABiomeAddsItsSpawners() {
-        PetSpawns.replaceAll(Map.of(
+        PetSpawns.KIND.slot().replace(Map.of(
             id("a"), parse("""
                 { "biomes": [ "minecraft:plains" ],
                   "spawners": [ { "type": "minecraft:pig", "weight": 5, "minCount": 1, "maxCount": 1 } ] }"""),
@@ -71,12 +72,12 @@ class PetSpawnTest {
         assertEquals(2, PetSpawns.in(PLAINS, tag -> false).size());
         assertEquals(1, PetSpawns.in(FOREST, tag -> false).size());
         assertEquals(0, PetSpawns.in(biome("desert"), tag -> false).size());
-        PetSpawns.replaceAll(Map.of());
+        PetSpawns.KIND.slot().replace(Map.of());
     }
 
     @Test
     void aBrokenFileIsSkippedAndTheRestStillSpawn() {
-        PetSpawnLoader.Loaded loaded = PetSpawnLoader.load(Map.of(
+        KindRead<PetSpawn> loaded = PetSpawns.KIND.read(Map.of(
             id("good"), JsonParser.parseString("""
                 { "biomes": [ "minecraft:plains" ],
                   "spawners": [ { "type": "minecraft:pig", "weight": 5, "minCount": 1, "maxCount": 1 } ] }"""),
@@ -84,7 +85,7 @@ class PetSpawnTest {
                 { "biomes": [ "minecraft:plains" ],
                   "spawners": [ { "type": "minecraft:pig", "weight": 5, "minCount": 3, "maxCount": 1 } ] }""")));
 
-        assertEquals(1, loaded.spawns().size());
+        assertEquals(1, loaded.values().size());
         assertEquals(1, loaded.errors().size());
     }
 

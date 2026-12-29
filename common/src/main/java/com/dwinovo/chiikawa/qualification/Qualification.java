@@ -12,7 +12,7 @@ import net.minecraft.world.item.Item;
 
 /**
  * A licence pets sit exams for, loaded from {@code data/<namespace>/pet_qualification/<id>.json}
- * by {@link QualificationLoader}: how many grades it has, what an owner pays to open its exam,
+ * by {@link Qualifications#KIND}: how many grades it has, what an owner pays to open its exam,
  * what counts as practice for it, and the odds.
  *
  * <p>Grades are counted up from nothing, as levels of anything are: a pet holds 0 until it
