@@ -33,7 +33,8 @@ class WorkErrandTest {
         new ResourceLocation("overworld"));
     private static final GlobalPos HOME = GlobalPos.of(OVERWORLD, new BlockPos(0, 64, 0));
     private static final PetAnchor FREE = TestAnchors.free(HOME);
-    private static final ErrandTunings.PlayMusic TUNING = new ErrandTunings.PlayMusic(50);
+    private static final ErrandTunings.PlayMusic TUNING = new ErrandTunings.PlayMusic(50, Optional.empty(),
+        Optional.empty(), Optional.empty());
 
     @BeforeAll
     static void shippedSettings() {

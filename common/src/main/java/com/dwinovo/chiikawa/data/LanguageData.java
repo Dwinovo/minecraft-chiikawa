@@ -36,6 +36,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "更多玩法见官网 →");
             addJobTranslations(adder, "职业：%s", "无", "农夫", "剑士", "弓箭手", "音乐家", "未知");
             addEntityTranslations(adder, "乌萨奇", "小八", "吉伊", "狮萨", "飞鼠", "栗子馒头", "獭师父", "古本屋");
+            addFleetingTranslations(adder, "冰棍", "短暂的朋友");
             addItemTagTranslations(adder, "农夫工具", "剑士工具", "弓箭手工具", "音乐家工具", "驯服食物", "种子", "运送物品", "可拾取物品", "请客用的零食", "箭");
             addItemTranslations(
                 adder,
@@ -286,6 +287,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "詳しくは公式サイトへ →");
             addJobTranslations(adder, "職業: %s", "なし", "農家", "剣士", "弓使い", "音楽家", "不明");
             addEntityTranslations(adder, "うさぎ", "ハチワレ", "ちいかわ", "シーサー", "モモンガ", "くりまんじゅう", "ラッコ", "古本屋");
+            addFleetingTranslations(adder, "アイスバー", "つかのまの友だち");
             addItemTagTranslations(adder, "農家の道具", "剣士の道具", "弓使いの道具", "音楽家の道具", "なつかせる食べ物", "種", "運ぶアイテム", "拾えるアイテム", "おごる食べ物", "矢");
             addItemTranslations(
                 adder,
@@ -537,6 +539,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "Mais no site →");
             addJobTranslations(adder, "Trabalho: %s", "Nenhum", "Cultivo", "Esgrima", "Arqueria", "Música", "Incerto");
             addEntityTranslations(adder, "Usagi", "Hachiware", "Chiikawa", "Shisa", "Momonga", "Kurimanju", "Rakko", "Furuhonya");
+            addFleetingTranslations(adder, "Picolé", "Amizade Passageira");
             addItemTagTranslations(adder, "Ferramentas de Agricultura", "Ferramentas de Esgrima", "Ferramentas de Arqueria", "Ferramentas de Música", "Comidas para Domar", "Sementes", "Itens para Entregar", "Itens Coletáveis", "Petiscos para Pets", "Flechas");
             addItemTranslations(
                 adder,
@@ -794,6 +797,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "더 자세한 내용은 웹사이트에서 →");
             addJobTranslations(adder, "직업: %s", "없음", "농부", "검사", "궁수", "음악가", "알 수 없음");
             addEntityTranslations(adder, "우사기", "하치와레", "치이카와", "시사", "모몽가", "쿠리만쥬", "랏코", "후루혼야");
+            addFleetingTranslations(adder, "아이스바", "잠깐의 친구");
             addItemTagTranslations(adder, "농부 도구", "검사 도구", "궁수 도구", "음악가 도구", "길들이기 음식", "씨앗", "배달 아이템", "주울 수 있는 아이템", "펫 간식", "화살");
             addItemTranslations(
                 adder,
@@ -1046,6 +1050,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "More on the website →");
             addJobTranslations(adder, "Job: %s", "None", "Farmer", "Fencer", "Archer", "Musician", "Unknown");
             addEntityTranslations(adder, "Usagi", "Hachiware", "Chiikawa", "Shisa", "Momonga", "Kurimanju", "Rakko", "Furuhonya");
+            addFleetingTranslations(adder, "Ice Pop", "Fleeting Friend");
             addItemTagTranslations(adder, "Farmer Tools", "Fencer Tools", "Archer Tools", "Musician Tools", "Tame Foods", "Seeds", "Deliver Items", "Pickable Items", "Pet Treats", "Arrows");
             addItemTranslations(
                 adder,
@@ -1623,6 +1628,12 @@ public final class LanguageData {
         adder.add("tooltip.chiikawa.blue_ribbon", blueRibbonTip);
         adder.add("item.chiikawa.spent_blue_ribbon", spentBlueRibbon);
         adder.add("tooltip.chiikawa.spent_blue_ribbon", spentBlueRibbonTip);
+    }
+
+    /** The ice pop and what comes out of it. */
+    private static void addFleetingTranslations(Adder adder, String icePop, String fleetingFriend) {
+        adder.add("item.chiikawa.ice_pop", icePop);
+        adder.add("entity.chiikawa.fleeting_friend", fleetingFriend);
     }
 
     /** Names of what a pet may be doing, shown in its backpack; one per errand. */

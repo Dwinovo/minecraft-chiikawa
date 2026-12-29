@@ -38,6 +38,7 @@ public final class ModItemModelProvider extends ItemModelProvider {
         basicItem(InitItems.WHISTLE_CANDY.get());
         basicItem(InitItems.FILM.get());
         basicItem(InitItems.RIBBON_COOKIE.get());
+        basicItem(InitItems.ICE_POP.get());
         basicItem(InitItems.BLUE_RIBBON.get());
         // The same ribbon, without the glint: one sprite for both.
         withExistingParent("spent_blue_ribbon", "item/generated")
