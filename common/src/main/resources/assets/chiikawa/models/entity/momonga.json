@@ -16,13 +16,13 @@
 					"pivot": [0, 0.25, 0]
 				},
 				{
-					"name": "MallBody",
+					"name": "MAllBody",
 					"parent": "Root",
 					"pivot": [0, 0.25, 0]
 				},
 				{
 					"name": "AllBody",
-					"parent": "MallBody",
+					"parent": "MAllBody",
 					"pivot": [0, 0.25, 0]
 				},
 				{
