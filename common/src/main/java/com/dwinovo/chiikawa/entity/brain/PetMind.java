@@ -24,7 +24,6 @@ import com.dwinovo.chiikawa.entity.brain.errand.impl.CheckResultsErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.TakeExamErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Cue;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Inbox;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.InvitationDesk;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.remark.Remarks;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestContext;
@@ -39,13 +38,14 @@ import com.dwinovo.chiikawa.entity.brain.errand.view.LivePetView;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkActions;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkErrand;
 import com.dwinovo.chiikawa.entity.job.JobWork;
+import com.dwinovo.chiikawa.episode.Casting;
+import com.dwinovo.chiikawa.episode.Episode;
+import com.dwinovo.chiikawa.episode.EpisodeSeat;
+import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.gifting.GiftingSettings;
 import com.dwinovo.chiikawa.gifting.Presents;
 import com.dwinovo.chiikawa.qualification.ExamStage;
 import com.dwinovo.chiikawa.qualification.PetExams;
-import com.dwinovo.chiikawa.social.PetInteraction;
-import com.dwinovo.chiikawa.social.PetInteractions;
-import com.dwinovo.chiikawa.social.SocialCooldowns;
 import com.dwinovo.chiikawa.task.SlipWages;
 import com.dwinovo.chiikawa.voice.PetSpeech;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
@@ -55,6 +55,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -91,9 +93,10 @@ import org.jetbrains.annotations.Nullable;
  * taken by the mind as an owner's order; the whistle a wild pet hears is the mind's to note, as the one thing that writes
  * it. Being taken somewhere without walking there ends what the pet was doing and clears where it was heading.
  *
- * <p>Another pet's invitation to play a scene is answered by the mind and not by an errand, since only the mind knows what the
- * pet is doing, and its priority, at the moment it is asked: see {@link InvitationDesk}. Having said yes, the pet decides again
- * at once and plays along as the errand {@code cooperate}, and when that ends, however it does, it is no longer waited for.
+ * <p>Being asked to take a role in an episode is answered by the mind and not by an errand, since only the mind knows what the
+ * pet is doing, and its priority, at the moment it is asked: see {@link Casting#saysYes}. The mind holds the pet's place in the
+ * episode until that is over, saved with the pet; having said yes, the pet decides again at once and plays the role as the
+ * errand {@code cooperate}.
  */
 public final class PetMind {
     public static final int DECISION_INTERVAL = 10;
@@ -112,7 +115,9 @@ public final class PetMind {
 
     private final AbstractPet pet;
     private final Inbox inbox = new Inbox();
-    private final InvitationDesk desk = new InvitationDesk();
+    /** The pet's place in an episode, taken or said yes to; saved with the pet. */
+    @Nullable
+    private EpisodeSeat seat;
     private final DecisionLog log = new DecisionLog();
     private final RestLedger rests;
     private final Handle handle;
@@ -125,8 +130,6 @@ public final class PetMind {
     private Optional<WhyNot> whyNot = Optional.empty();
     /** Set when the pet has been told something that may change its mind, until it next decides. */
     private boolean decideNow;
-    /** Whether the pet has been on cooperate since it last said yes to an invitation: it is let go of when that ends. */
-    private boolean hosting;
 
     /** @param pet the pet, which shows what the mind derives: see {@code AbstractPet#intent} */
     public PetMind(AbstractPet pet) {
@@ -138,7 +141,7 @@ public final class PetMind {
             () -> PetConstraints.pastimesOf(pet));
         this.handle = new LiveHandle(pet);
         this.executor = new Executor(handle, pet, rests, log);
-        this.errands = ErrandView.of(executor, desk);
+        this.errands = ErrandView.of(executor, this::seat);
     }
 
     /**
@@ -226,16 +229,51 @@ public final class PetMind {
         return log;
     }
 
-    /** Forgets what the pet was told and has said yes to, as when it is removed from the world. */
+    /** Takes the pet's place in an episode. */
+    public void takeSeat(EpisodeSeat taken) {
+        seat = taken;
+    }
+
+    /** @return the pet's place in an episode, while that is under way */
+    private Optional<EpisodeSeat> seat() {
+        return Optional.ofNullable(seat).filter(held -> pet.level() instanceof ServerLevel level
+            && Episodes.of(level).running(held.episode())
+                .filter(episode -> episode.casts(held.role(), pet.getUUID())).isPresent());
+    }
+
+    /** Writes what of the mind is saved with the pet. */
+    public void save(CompoundTag tag) {
+        if (seat != null) {
+            tag.put("Episode", seat.save());
+        }
+    }
+
+    /** Reads what {@link #save} wrote. */
+    public void load(CompoundTag tag) {
+        seat = tag.contains("Episode", Tag.TAG_COMPOUND) ? EpisodeSeat.load(tag.getCompound("Episode")) : null;
+    }
+
+    /**
+     * A place in an episode that is over is let go of; one that a loaded pet holds in an episode under way is taken again,
+     * which the episode waits for.
+     */
+    private void keepSeat(ServerLevel level) {
+        if (seat != null) {
+            seat().ifPresentOrElse(held -> Episodes.of(level).running(held.episode()).ifPresent(e -> e.rejoined(held.role())),
+                () -> seat = null);
+        }
+    }
+
+    /** Forgets what the pet was told and its place in an episode, as when it is removed from the world. */
     public void remove() {
         inbox.clear();
-        desk.clear();
-        hosting = false;
+        seat = null;
         whyNot = Optional.empty();
     }
 
     public void tick(ServerLevel level) {
         long now = level.getGameTime();
+        keepSeat(level);
         for (Message message : inbox.drain(now)) {
             handle(message, now);
         }
@@ -249,11 +287,6 @@ public final class PetMind {
         executor.tick(now);
         if ((now + pet.getId()) % Remarks.INTERVAL == 0 && !asleep()) {
             Remarks.tick(pet, executor.aside(), whyNot);
-        }
-        if (hosting && !errands.isOn(ErrandIds.COOPERATE)) {
-            // Whatever ended it, the pet is no longer waited for, nor waiting.
-            hosting = false;
-            desk.clear();
         }
         if (executor.running().isEmpty() && endedDoneIn(now)) {
             // An errand that did what it set out to hands over to the next in the tick it ends, so that a pet that goes
@@ -325,14 +358,8 @@ public final class PetMind {
             obey(whistled.order());
         } else if (message instanceof Message.WhistleHeard heard) {
             listen(heard, now);
-        } else if (message instanceof Message.Invitation invitation) {
-            answer(invitation, now);
-        } else if (message instanceof Message.Withdrawn withdrawn) {
-            desk.withdrawn(withdrawn.from());
-            executor.deliver(withdrawn, now);
-        } else if (message instanceof Message.SceneStart start) {
-            desk.arrived();
-            executor.deliver(start, now);
+        } else if (message instanceof Message.RoleCall call) {
+            answer(call, now);
         } else if (message instanceof Message.Settled settled) {
             settled(settled, now);
         } else if (message instanceof Message.Durable durable) {
@@ -368,21 +395,25 @@ public final class PetMind {
         }
     }
 
-    /**
-     * Answers another pet that asks it to play a scene: says yes if the scene is one the pet's owner lets it play, it is not
-     * resting from it with that pet, and the errand that asks matters more than the one it is on, and then
-     * decides what to do about having said it.
-     */
-    private void answer(Message.Invitation invitation, long now) {
-        PetInteraction scene = PetInteractions.all().get(invitation.scene());
-        boolean accepted = scene != null && invitation.partnerRank() < scene.partners().size()
-            && desk.consider(invitation, PetConstraints.allows(pet, PetOwnership.of(pet), ErrandCategory.SOCIAL),
-                rests.resting(ErrandIds.COOPERATE, SocialCooldowns.subject(invitation.scene(), invitation.initiator()), now),
-                errands.priority(), now);
-        if (pet.level() instanceof ServerLevel level && level.getEntity(invitation.initiator()) instanceof AbstractPet asker) {
-            handle.post(asker, new Message.InvitationReply(pet.getUUID(), accepted));
+    /** Answers being asked to take a role in an episode, and then decides what to do about having said yes. */
+    private void answer(Message.RoleCall call, long now) {
+        if (!(pet.level() instanceof ServerLevel level)) {
+            return;
         }
-        decideNow |= accepted;
+        Episodes episodes = Episodes.of(level);
+        Episode episode = episodes.running(call.episode()).filter(found -> found.casts(call.role(), pet.getUUID()))
+            .orElse(null);
+        if (episode == null) {
+            return;
+        }
+        boolean accepted = Casting.saysYes(PetConstraints.allows(pet, PetOwnership.of(pet), ErrandCategory.SOCIAL),
+            episodes.cooling(episode.definitionId(), pet.getUUID(), call.from(), now), seat().isPresent(),
+            call.askPriority(), errands.priority());
+        if (accepted) {
+            takeSeat(new EpisodeSeat(episode.id(), call.role()));
+            decideNow = true;
+        }
+        episode.answer(level, call.role(), accepted);
     }
 
     /**
@@ -412,13 +443,16 @@ public final class PetMind {
         } else if (message instanceof Message.Occasion occasion) {
             thinkOfPresent(occasion, now);
             kept = occasion;
-        } else {
-            Message.GiftClaimed claimed = (Message.GiftClaimed) message;
+        } else if (message instanceof Message.GiftClaimed claimed) {
             Player owner = pet.level().getPlayerByUUID(claimed.player());
             if (owner != null && pet.isOwnedBy(owner)) {
                 Presents.give(pet, owner, Presents.How.HAND);
             }
             kept = claimed;
+        } else {
+            Message.Undo undo = (Message.Undo) message;
+            undo.entry().undo(pet, undo.drop());
+            kept = undo;
         }
         return new Message.Settled(kept);
     }
@@ -528,7 +562,6 @@ public final class PetMind {
     }
 
     private void start(Decision.Started started, @Nullable ErrandType<?, ?> previous, long now) {
-        hosting |= started.type().id().equals(ErrandIds.COOPERATE);
         executor.start(started.type(), started.offer().plan(), started.settings(), started.routine(), now);
         // Setting off to fight, rather than turning from one way of fighting to another, is when a pet
         // shouts its battle cry.
