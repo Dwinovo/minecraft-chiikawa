@@ -35,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 public final class FleetingFriend extends PathfinderMob {
     /** The entity event the game has a creature that dies go up in smoke with. */
     private static final byte POOF = 60;
+    private static final long DAY_TICKS = 24000L;
     private static final EntityDataAccessor<String> MODEL =
         SynchedEntityData.defineId(FleetingFriend.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> ANIMATIONS =
@@ -46,6 +47,10 @@ public final class FleetingFriend extends PathfinderMob {
     @Nullable
     private UUID pet;
     private int lifeTicks;
+    /** The day time of the sunrise after it came out, which it does not outstay, slept up to or waited for. */
+    private long sunrise;
+    /** How long yet before a feeling can take it back. */
+    private int settleTicks;
     /** Whether its pet has been about since the friend was loaded. */
     private boolean petSeen;
 
@@ -64,11 +69,13 @@ public final class FleetingFriend extends PathfinderMob {
         return level.getEntities(InitEntity.FLEETING_FRIEND.get(), friend -> friend.isAlive() && pet.equals(friend.pet));
     }
 
-    /** Makes this the friend of that pet: which one of which split, and how long it has. */
-    void comeOutOf(AbstractPet from, ResourceLocation splitId, PetSplit.Friend friend, int life) {
+    /** Makes this the friend of that pet: which one of which split. */
+    void comeOutOf(AbstractPet from, ResourceLocation splitId, PetSplit of, PetSplit.Friend friend) {
         split = splitId;
         pet = from.getUUID();
-        lifeTicks = life;
+        lifeTicks = friend.maxLifeTicks();
+        sunrise = (Math.floorDiv(level().getDayTime(), DAY_TICKS) + 1) * DAY_TICKS;
+        settleTicks = of.settleTicks();
         petSeen = true;
         show(friend.model(), Optional.of(friend));
     }
@@ -108,13 +115,18 @@ public final class FleetingFriend extends PathfinderMob {
         return split().flatMap(found -> model().flatMap(found::friend));
     }
 
+    /** @return whether it has been out long enough for a feeling to take it back */
+    boolean settled() {
+        return settleTicks <= 0;
+    }
+
     /** Back into its pet: it goes up in smoke and leaves what it leaves. Server side. */
     public void dissolve() {
         if (!isAlive()) {
             return;
         }
         level().broadcastEntityEvent(this, POOF);
-        playSound(SoundEvents.CHICKEN_EGG, getSoundVolume(), getVoicePitch());
+        playSound(SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, getSoundVolume(), getVoicePitch());
         if (shouldDropLoot() && level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
             dropFromLootTable(damageSources().generic(), false);
         }
@@ -127,11 +139,14 @@ public final class FleetingFriend extends PathfinderMob {
         if (level().isClientSide() || !isAlive()) {
             return;
         }
+        if (settleTicks > 0) {
+            settleTicks--;
+        }
         Optional<PetSplit> found = split();
         if (friend().isEmpty()) {
             // No data says what it is any more, or none ever did: there is nothing for it to leave.
             discard();
-        } else if (--lifeTicks <= 0 || petGone(found.orElseThrow())) {
+        } else if (--lifeTicks <= 0 || level().getDayTime() >= sunrise || petGone(found.orElseThrow())) {
             dissolve();
         }
     }
@@ -174,6 +189,8 @@ public final class FleetingFriend extends PathfinderMob {
             tag.putUUID("Pet", pet);
             tag.putString("Model", entityData.get(MODEL));
             tag.putInt("LifeTicks", lifeTicks);
+            tag.putLong("Sunrise", sunrise);
+            tag.putInt("SettleTicks", settleTicks);
         }
     }
 
@@ -184,6 +201,8 @@ public final class FleetingFriend extends PathfinderMob {
             split = ResourceLocation.tryParse(tag.getString("Split"));
             pet = tag.getUUID("Pet");
             lifeTicks = tag.getInt("LifeTicks");
+            sunrise = tag.getLong("Sunrise");
+            settleTicks = tag.getInt("SettleTicks");
             ResourceLocation model = ResourceLocation.parse(tag.getString("Model"));
             show(model, split().flatMap(found -> found.friend(model)));
         }

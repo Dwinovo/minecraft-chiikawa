@@ -26,10 +26,12 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * @param followDistance how far from the pet, in blocks, a friend is before it walks after it
  * @param leashRange how far from the pet, in blocks, a friend is before the pet is gone to it
  * @param graceTicks how long a friend just loaded waits for its pet to be loaded too
+ * @param chance the chance, each time it eats it, that it splits
+ * @param settleTicks how long a friend has been out before a feeling can take it back
  * @param friends who comes out, in the order they do
  */
 public record PetSplit(ResourceLocation character, ResourceLocation food, double followDistance, double leashRange,
-                       int graceTicks, List<Friend> friends) {
+                       int graceTicks, float chance, int settleTicks, List<Friend> friends) {
     /**
      * One of those that come out.
      *
@@ -61,6 +63,8 @@ public record PetSplit(ResourceLocation character, ResourceLocation food, double
         Codec.doubleRange(0.0, 64.0).fieldOf("follow_distance").forGetter(PetSplit::followDistance),
         Codec.doubleRange(1.0, 128.0).fieldOf("leash_range").forGetter(PetSplit::leashRange),
         ExtraCodecs.NON_NEGATIVE_INT.fieldOf("grace_ticks").forGetter(PetSplit::graceTicks),
+        Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(PetSplit::chance),
+        ExtraCodecs.NON_NEGATIVE_INT.fieldOf("settle_ticks").forGetter(PetSplit::settleTicks),
         Friend.CODEC.listOf(1, 16).fieldOf("friends").forGetter(PetSplit::friends)
     ).apply(instance, PetSplit::new));
 

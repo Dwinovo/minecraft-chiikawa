@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * The generated splits (0.1.6 design, section 5): a Hachiware that eats a ice pop has four friends come out of it,
+ * The generated splits (0.1.6 design, section 5): a Hachiware that eats an ice pop may have four friends come out of it,
  * each the colour of a feeling, and each leaves a dye of its colour when it goes. Named by ids alone, so that it can be
  * asked before the game is up.
  */
@@ -28,6 +28,11 @@ public final class PetSplitData {
     private static final double LEASH_RANGE = 24.0;
     /** A few seconds for the pet's chunk to be read after the friend's. */
     private static final int GRACE = 100;
+
+    /** Now and then: most ice pops are only a snack. */
+    private static final float CHANCE = 0.2F;
+    /** Long enough for what came with the food, a taming's joy, to be over before a friend can be taken back. */
+    private static final int SETTLE = 40;
 
     /** The friends of the Hachiware split: the colour of each is the dye it leaves. */
     private static final List<Colour> FEELINGS = List.of(
@@ -45,7 +50,7 @@ public final class PetSplitData {
     /** @return splits by id */
     public static Map<ResourceLocation, PetSplit> all() {
         return Map.of(HACHIWARE, new PetSplit(PetCharacters.HACHIWARE, id("ice_pop"), FOLLOW_DISTANCE, LEASH_RANGE,
-            GRACE, FEELINGS.stream().map(colour -> new PetSplit.Friend(id(colour.name()), PetCharacters.HACHIWARE,
+            GRACE, CHANCE, SETTLE, FEELINGS.stream().map(colour -> new PetSplit.Friend(id(colour.name()), PetCharacters.HACHIWARE,
                 colour.mood(), lootTable(colour), MAX_LIFE)).toList()));
     }
 

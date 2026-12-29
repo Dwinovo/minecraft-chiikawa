@@ -11,11 +11,10 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Has a pet that eats what a {@link PetSplit} names split into that split's friends, unless some of its friends are still
- * about. Listens for what happens, so that eating knows nothing of it.
+ * Has a pet that eats what a {@link PetSplit} names split, by that split's chance, into its friends, unless some of its
+ * friends are still about. Listens for what happens, so that eating knows nothing of it.
  */
 public final class Splitting {
-    private static final long DAY_TICKS = 24000L;
     /** How far behind the pet the friends come out, and how far apart round it, in degrees. */
     private static final double BEHIND = 1.0;
     private static final float APART = 40.0F;
@@ -31,12 +30,12 @@ public final class Splitting {
         PetSplit.of(BuiltInRegistries.ENTITY_TYPE.getKey(ate.pet().getType()),
                 BuiltInRegistries.ITEM.getKey(ate.food().getItem()))
             .filter(split -> FleetingFriend.of(level, ate.pet().getUUID()).isEmpty())
-            .ifPresent(split -> comeOut(level, ate, split.getKey(), split.getValue().friends()));
+            .filter(split -> level.getRandom().nextFloat() < split.getValue().chance())
+            .ifPresent(split -> comeOut(level, ate, split.getKey(), split.getValue()));
     }
 
-    private static void comeOut(ServerLevel level, Happening.Ate ate, ResourceLocation splitId,
-            List<PetSplit.Friend> friends) {
-        int toSunrise = (int) (DAY_TICKS - Math.floorMod(level.getDayTime(), DAY_TICKS));
+    private static void comeOut(ServerLevel level, Happening.Ate ate, ResourceLocation splitId, PetSplit split) {
+        List<PetSplit.Friend> friends = split.friends();
         for (int i = 0; i < friends.size(); i++) {
             FleetingFriend friend = InitEntity.FLEETING_FRIEND.get().create(level);
             if (friend == null) {
@@ -51,7 +50,7 @@ public final class Splitting {
             }
             friend.finalizeSpawn(level, level.getCurrentDifficultyAt(friend.blockPosition()), MobSpawnType.MOB_SUMMONED,
                 null);
-            friend.comeOutOf(ate.pet(), splitId, friends.get(i), Math.min(toSunrise, friends.get(i).maxLifeTicks()));
+            friend.comeOutOf(ate.pet(), splitId, split, friends.get(i));
             level.addFreshEntity(friend);
             level.sendParticles(ParticleTypes.POOF, friend.getX(), friend.getY(0.5), friend.getZ(), 8, 0.2, 0.3, 0.2, 0.02);
         }
