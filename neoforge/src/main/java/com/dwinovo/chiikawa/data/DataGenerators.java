@@ -1,5 +1,6 @@
 package com.dwinovo.chiikawa.data;
 
+import com.dwinovo.chiikawa.pack.DataKinds;
 import java.util.concurrent.CompletableFuture;
 
 import com.dwinovo.chiikawa.Chiikawa;
@@ -30,7 +31,7 @@ public final class DataGenerators {
                 new ModItemModelProvider(output, existingFileHelper));
         event.getGenerator().addProvider(client, new ModBlockModelProvider(output));
         event.getGenerator().addProvider(client, new PropItemModelProvider(output));
-        event.getGenerator().addProvider(client, new ManualProvider(output));
+        event.getGenerator().addProvider(client, DataKinds.CLIENT.provider(output));
         for (String locale : LanguageData.LOCALES) {
             event.getGenerator().addProvider(client, new ModLanguageProvider(output, locale));
         }
@@ -44,24 +45,8 @@ public final class DataGenerators {
         event.getGenerator().addProvider(server,
                 new ModItemTagsProvider(output, lookupProvider, existingFileHelper));
         event.getGenerator().addProvider(server, new ModRecipeProvider(output, lookupProvider));
-        event.getGenerator().addProvider(server, new PetPersonalityProvider(output));
-        event.getGenerator().addProvider(server, new PetVoiceProvider(output));
-        event.getGenerator().addProvider(server, new PetRemarkProvider(output));
-        event.getGenerator().addProvider(server, new PetTaskTypeProvider(output));
+        event.getGenerator().addProvider(server, DataKinds.SERVER.provider(output));
         event.getGenerator().addProvider(server, new GameTestStructureProvider(output));
-        event.getGenerator().addProvider(server, new ShopCatalogProvider(output));
-        event.getGenerator().addProvider(server, new LaborBoardLevelProvider(output));
-        event.getGenerator().addProvider(server, new WhistleSettingsProvider(output));
-        event.getGenerator().addProvider(server, new CameraSettingsProvider(output));
-        event.getGenerator().addProvider(server, new GiftingSettingsProvider(output));
-        event.getGenerator().addProvider(server, new SurroundingsSettingsProvider(output));
-        event.getGenerator().addProvider(server, new AnchorSettingsProvider(output));
-        event.getGenerator().addProvider(server, new PetSpawnProvider(output));
-        event.getGenerator().addProvider(server, new WildSettingsProvider(output));
-        event.getGenerator().addProvider(server, new PetInteractionProvider(output));
-        event.getGenerator().addProvider(server, new ErrandSettingsProvider(output));
-        event.getGenerator().addProvider(server, new JobWorkProvider(output));
-        event.getGenerator().addProvider(server, new QualificationProvider(output));
         event.getGenerator().addProvider(server, new ModAdvancementProvider(output, lookupProvider));
         event.getGenerator().addProvider(server, new ModLootTableProvider(output, lookupProvider));
         // Entity tags.

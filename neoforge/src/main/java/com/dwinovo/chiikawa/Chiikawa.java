@@ -1,5 +1,6 @@
 package com.dwinovo.chiikawa;
 
+import com.dwinovo.chiikawa.pack.DataKinds;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import com.dwinovo.chiikawa.command.ChiikawaDebugCommand;
@@ -19,26 +20,8 @@ import com.dwinovo.chiikawa.init.InitTabs;
 import com.dwinovo.chiikawa.init.InitDataComponents;
 import com.dwinovo.chiikawa.entity.PetFollowKeeper;
 import com.dwinovo.chiikawa.entity.PetRecall;
-import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalityLoader;
-import com.dwinovo.chiikawa.qualification.QualificationLoader;
-import com.dwinovo.chiikawa.shop.ShopCatalogLoader;
-import com.dwinovo.chiikawa.social.PetInteractionLoader;
-import com.dwinovo.chiikawa.spawn.PetSpawnLoader;
-import com.dwinovo.chiikawa.spawn.WildSettingsLoader;
 import com.dwinovo.chiikawa.spawn.PetSpawnsBiomeModifier;
-import com.dwinovo.chiikawa.task.BoardLevelsLoader;
-import com.dwinovo.chiikawa.whistle.WhistleSettingsLoader;
-import com.dwinovo.chiikawa.camera.CameraSettingsLoader;
-import com.dwinovo.chiikawa.entity.brain.constraint.AnchorSettingsLoader;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettingsLoader;
-import com.dwinovo.chiikawa.entity.brain.errand.remark.PetRemarkLoader;
-import com.dwinovo.chiikawa.entity.job.JobWorkLoader;
-import com.dwinovo.chiikawa.entity.brain.sensor.SurroundingsSettingsLoader;
-import com.dwinovo.chiikawa.gifting.GiftingSettingsLoader;
 import com.dwinovo.chiikawa.photo.PhotoSystem;
-import com.dwinovo.chiikawa.task.PetTaskTypeLoader;
-import com.dwinovo.chiikawa.task.PetTaskTypes;
-import com.dwinovo.chiikawa.voice.PetVoiceLoader;
 import com.dwinovo.chiikawa.entity.brain.task.farmer.crop.FarmRegistry;
 import com.dwinovo.chiikawa.item.PetDollItem;
 import com.dwinovo.chiikawa.item.PetReviveRitualManager;
@@ -101,23 +84,7 @@ public class Chiikawa {
         });
         NeoForge.EVENT_BUS.addListener(Chiikawa::registerCommands);
         NeoForge.EVENT_BUS.addListener((AddReloadListenerEvent event) -> {
-            event.addListener(new PetPersonalityLoader());
-            event.addListener(new PetTaskTypeLoader());
-            event.addListener(new ShopCatalogLoader());
-            event.addListener(new BoardLevelsLoader());
-            event.addListener(new WhistleSettingsLoader());
-            event.addListener(new CameraSettingsLoader());
-            event.addListener(new GiftingSettingsLoader());
-            event.addListener(new SurroundingsSettingsLoader());
-            event.addListener(new AnchorSettingsLoader());
-            event.addListener(new PetSpawnLoader());
-            event.addListener(new WildSettingsLoader());
-            event.addListener(new PetVoiceLoader());
-            event.addListener(new PetRemarkLoader());
-            event.addListener(new PetInteractionLoader());
-            event.addListener(new ErrandSettingsLoader());
-            event.addListener(new JobWorkLoader());
-            event.addListener(new QualificationLoader(task -> PetTaskTypes.all().containsKey(task)));
+            event.addListener(DataKinds.SERVER.listener());
         });
 
         InitCapabilities.register(modEventBus);
