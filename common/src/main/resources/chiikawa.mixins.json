@@ -6,6 +6,7 @@
   "mixins": [
     "CreeperMixin",
     "LivingEntityDieMixin",
+    "LivingEntityTotemMixin",
     "PersistentEntitySectionManagerMixin"
   ],
   "client": [
