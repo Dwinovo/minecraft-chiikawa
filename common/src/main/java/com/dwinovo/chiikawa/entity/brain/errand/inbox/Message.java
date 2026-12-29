@@ -31,7 +31,8 @@ public sealed interface Message {
      * moment it is told, on the server thread, and then queues what is left of it as {@link Settled}. Each kind is
      * applied in one place, the mind's {@code keep}, which is the only writer of what it makes durable.
      */
-    sealed interface Durable extends Message permits PhotoResult, ExamCalledOff, ResultsDue, SlipCompleted, Occasion, GiftClaimed, Undo {
+    sealed interface Durable extends Message permits PhotoResult, ExamCalledOff, ResultsDue, SlipCompleted, Occasion, GiftClaimed, Undo,
+            RoleGiven {
     }
 
     /**
@@ -155,6 +156,16 @@ public sealed interface Message {
      * @param player the owner who took it
      */
     record GiftClaimed(UUID player) implements Durable {
+    }
+
+    /**
+     * The pet has a role in an episode that has begun without its being asked, because what set the episode off happened
+     * to it: it takes its place.
+     *
+     * @param episode the episode under way
+     * @param role the role it plays
+     */
+    record RoleGiven(UUID episode, String role) implements Durable {
     }
 
     /**

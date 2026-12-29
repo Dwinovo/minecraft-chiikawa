@@ -69,9 +69,10 @@ public sealed interface LedgerEntry {
 
         @Override
         public void undo(AbstractPet pet, boolean drop) {
-            ItemStack left = drop ? stack.copy() : pet.pockets().stow(stack);
-            if (!left.isEmpty() && pet.level() instanceof ServerLevel level) {
-                pet.spawnAtLocation(level, left);
+            if (!drop) {
+                pet.stowOrDrop(stack);
+            } else if (pet.level() instanceof ServerLevel level) {
+                pet.spawnAtLocation(level, stack.copy());
             }
         }
 

@@ -1,12 +1,14 @@
 package com.dwinovo.chiikawa.happening;
 
+import com.dwinovo.chiikawa.episode.EpisodeHappenings;
 import com.dwinovo.chiikawa.gifting.GiftHappenings;
 import java.util.List;
 
 /** The one outlet of what happens in the world, and the one place its listeners are named, for every loader. */
 public final class Happenings {
     private static final HappeningOutlet OUTLET = new HappeningOutlet(List.of(
-        GiftHappenings::heard));
+        GiftHappenings::heard,
+        EpisodeHappenings::heard));
 
     private Happenings() {
     }
