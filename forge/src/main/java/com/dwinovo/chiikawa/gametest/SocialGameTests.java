@@ -13,16 +13,23 @@ import static com.dwinovo.chiikawa.gametest.GameTestKit.wild;
 
 import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.anim.PetActivity;
-import com.dwinovo.chiikawa.data.PetInteractionData;
+import com.dwinovo.chiikawa.data.EpisodeData;
 import com.dwinovo.chiikawa.data.PetTaskTypeData;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetDirective;
 import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
 import com.dwinovo.chiikawa.entity.brain.errand.Outcome;
 import com.dwinovo.chiikawa.entity.brain.errand.decide.DecisionLog;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
+import com.dwinovo.chiikawa.episode.Casting;
+import com.dwinovo.chiikawa.episode.Encounter;
+import com.dwinovo.chiikawa.episode.Episode;
+import com.dwinovo.chiikawa.episode.EpisodeDefinition;
+import com.dwinovo.chiikawa.episode.EpisodeDefinitions;
+import com.dwinovo.chiikawa.episode.Episodes;
+import com.dwinovo.chiikawa.episode.LedgerEntry;
+import com.dwinovo.chiikawa.episode.RoleAction;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.init.InitMemory;
@@ -31,18 +38,16 @@ import com.dwinovo.chiikawa.music.MusicTrackStatus;
 import com.dwinovo.chiikawa.music.MusicTrackView;
 import com.dwinovo.chiikawa.music.ServerMusicLibrary;
 import com.dwinovo.chiikawa.music.ServerMusicSystem;
-import com.dwinovo.chiikawa.social.InteractionPlan;
-import com.dwinovo.chiikawa.social.PetInteraction;
-import com.dwinovo.chiikawa.social.PetInteractions;
-import com.dwinovo.chiikawa.social.SocialCooldowns;
-import com.dwinovo.chiikawa.social.SocialRules;
 import com.dwinovo.chiikawa.task.FinishedSlip;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -78,8 +83,8 @@ public final class SocialGameTests {
     private static final int SCENE_TICKS = 400;
     /** How long a pet that should keep out of it is watched keeping out of it. */
     private static final int LEAVE_IT_TICKS = 100;
-    /** A reservation made by hand, for a visitor that is never coming. */
-    private static final int SHORT_WAIT = 60;
+    /** How long the walk of a shipped scene may take, after which one for a visitor that is never coming is off. */
+    private static final int WALK_TICKS = 300;
     /** A partner holding still shifts a little as it turns; this is more than that. */
     private static final double HELD_STILL = 1.5;
     /**
@@ -95,6 +100,9 @@ public final class SocialGameTests {
 
     /** The few seconds a pet that was turned down is held back from asking again. */
     private static final int TURNED_DOWN_REST_TICKS = 100;
+
+    /** A scene cut off long before its walk would run out of time. */
+    private static final int SHORT_SCENE = 60;
 
     /** How far a rest may have run down between being made and being looked at. */
     private static final int RUN_DOWN_TICKS = 20;
@@ -122,14 +130,13 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenWaitUntil(() -> {
                 helper.assertTrue(reservedBy(chiikawa, momonga), "Chiikawa was never asked");
                 helper.assertTrue(runs(chiikawa, ErrandIds.COOPERATE), "Chiikawa did not stop to play along");
                 waitingAt.set(chiikawa.position());
             })
-            .thenExecute(() -> helper.assertTrue(SocialRules.accepts(PetInteractionData.CLING, scene(PetInteractionData.CLING),
-                    another, chiikawa, helper.getLevel().getGameTime()).isEmpty(),
+            .thenExecute(() -> helper.assertFalse(couldBeAsked(helper, EpisodeData.CLING, another, chiikawa),
                 "another pet could have Chiikawa while it waited for Momonga"))
             .thenWaitUntil(() -> {
                 helper.assertTrue("cling".equals(momonga.getPerformance()), "Momonga never clung on");
@@ -148,7 +155,7 @@ public final class SocialGameTests {
      * A pet waits for a visitor only so long: one that never comes, and the partner goes
      * back to what it was doing.
      */
-    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = SETTLE_TICKS + SHORT_WAIT + 100)
+    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = SETTLE_TICKS + WALK_TICKS + 100)
     public static void a_partner_nobody_comes_for_goes_back_to_what_it_was_doing(GameTestHelper helper) {
         AbstractPet momonga = owned(helper, InitEntity.MOMONGA_PET.get(), new BlockPos(4, STAND, 8));
         momonga.setPetDirective(PetDirective.STAY);
@@ -156,18 +163,13 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> {
-                PetInteraction cling = scene(PetInteractionData.CLING);
-                PetMind.post(chiikawa, new Message.Invitation(momonga.getUUID(), PetInteractionData.CLING,
-                    cling.partnerRank(chiikawa.getType().builtInRegistryHolder()).getAsInt(),
-                    ErrandSettings.of(ErrandIds.SOCIALIZE).orElseThrow().priority(),
-                    helper.getLevel().getGameTime() + SHORT_WAIT));
-            })
+            // An episode that Momonga, told to sit, never goes over for.
+            .thenExecute(() -> begin(helper, EpisodeData.CLING, scene(EpisodeData.CLING), momonga, chiikawa))
             .thenWaitUntil(() -> helper.assertTrue(runs(chiikawa, ErrandIds.COOPERATE),
                 "Chiikawa did not wait for the pet it was told was coming"))
             .thenWaitUntil(() -> {
                 helper.assertFalse(engaged(chiikawa),
-                    "the reservation never ran out");
+                    "the wait never ran out");
                 helper.assertFalse(runs(chiikawa, ErrandIds.COOPERATE), "Chiikawa is still waiting for nobody");
             })
             .thenSucceed();
@@ -197,17 +199,17 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenWaitUntil(() -> helper.assertTrue(reservedBy(chiikawa, momonga), "Chiikawa was never asked"))
             .thenWaitUntil(() -> {
                 helper.assertFalse(engaged(chiikawa),
                     "Momonga never let go of Chiikawa");
-                helper.assertFalse(momonga.getBrain().hasMemoryValue(InitMemory.INTERACTION_PLAN.get()),
+                helper.assertFalse(momonga.getBrain().hasMemoryValue(InitMemory.ENCOUNTER.get()),
                     "Momonga is still set on a pet it cannot reach");
             })
             .thenExecute(() -> {
                 helper.assertTrue(momonga.getPerformance().isEmpty(), "Momonga played the scene through the glass");
-                helper.assertTrue(coolingDown(momonga, PetInteractionData.CLING, chiikawa, helper),
+                helper.assertTrue(coolingDown(momonga, EpisodeData.CLING, chiikawa, helper),
                     "Momonga would go straight back to try again");
             })
             .thenSucceed();
@@ -222,7 +224,7 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenExecuteFor(LEAVE_IT_TICKS, () -> {
                 helper.assertTrue(runs(momonga, ErrandIds.STAY), "a sitting pet got up");
                 helper.assertFalse(engaged(chiikawa),
@@ -240,10 +242,9 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> helper.assertTrue(SocialRules.accepts(PetInteractionData.CLING,
-                    scene(PetInteractionData.CLING), momonga, chiikawa, helper.getLevel().getGameTime()).isEmpty(),
+            .thenExecute(() -> helper.assertFalse(couldBeAsked(helper, EpisodeData.CLING, momonga, chiikawa),
                 "a sitting pet was up for a scene"))
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenExecuteFor(LEAVE_IT_TICKS, () -> {
                 helper.assertTrue(runs(chiikawa, ErrandIds.STAY), "a sitting pet was made to get up");
                 helper.assertFalse(engaged(chiikawa),
@@ -265,26 +266,24 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenWaitUntil(() -> helper.assertTrue("clung_to".equals(chiikawa.getPerformance()), "the scene never began"))
             .thenWaitUntil(() -> helper.assertTrue(sceneOver(momonga, chiikawa), "the scene never ended"))
             .thenExecute(() -> newcomer.set(wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(4, STAND, 11))))
             .thenExecute(() -> {
-                helper.assertTrue(coolingDown(momonga, PetInteractionData.CLING, chiikawa, helper),
+                helper.assertTrue(coolingDown(momonga, EpisodeData.CLING, chiikawa, helper),
                     "Momonga does not remember having clung to Chiikawa");
-                helper.assertTrue(coolingDown(chiikawa, PetInteractionData.CLING, momonga, helper),
+                helper.assertTrue(coolingDown(chiikawa, EpisodeData.CLING, momonga, helper),
                     "Chiikawa does not remember having been clung to by Momonga");
             })
             .thenWaitUntil(() -> {
                 helper.assertTrue(runs(newcomer.get(), ErrandIds.WANDER), "the newcomer never settled");
-                long now = helper.getLevel().getGameTime();
-                PetInteraction cling = scene(PetInteractionData.CLING);
-                helper.assertTrue(SocialRules.accepts(PetInteractionData.CLING, cling, momonga, chiikawa, now).isEmpty(),
+                helper.assertFalse(couldBeAsked(helper, EpisodeData.CLING, momonga, chiikawa),
                     "Momonga would cling to Chiikawa again at once");
-                helper.assertTrue(SocialRules.accepts(PetInteractionData.CLING, cling, momonga, newcomer.get(), now)
-                    .isPresent(), "Momonga would not cling to somebody new either");
+                helper.assertTrue(couldBeAsked(helper, EpisodeData.CLING, momonga, newcomer.get()),
+                    "Momonga would not cling to somebody new either");
             })
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenExecuteFor(LEAVE_IT_TICKS, () -> helper.assertFalse(reservedBy(chiikawa, momonga),
                 "Momonga went back to Chiikawa for the same scene"))
             .thenSucceed();
@@ -301,22 +300,22 @@ public final class SocialGameTests {
         BlockPos partnerAt = new BlockPos(8, STAND, 8);
         AbstractPet momonga = wild(helper, InitEntity.MOMONGA_PET.get(), start);
         AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), partnerAt);
-        PetInteraction cling = scene(PetInteractionData.CLING);
+        EpisodeDefinition cling = scene(EpisodeData.CLING);
         // Chiikawa is resting from Momonga's scene, so it says no to being asked, as a pet that has got busy since Momonga
         // thought of it would. From the start: Momonga's sensor may think of the scene itself while the pets settle, and
         // Chiikawa would play along with a Momonga that had not been turned down, and the case would wait for a refusal
         // that was never going to come.
-        chiikawa.getBrain().setMemory(InitMemory.SOCIAL_COOLDOWNS.get(), SocialCooldowns.NONE.with(
-            SocialCooldowns.subject(PetInteractionData.CLING, momonga.getUUID()), cling.cooldownTicks(),
-            helper.getLevel().getGameTime()));
+        long now = helper.getLevel().getGameTime();
+        Episodes.of(helper.getLevel()).rest(EpisodeData.CLING, chiikawa.getUUID(), momonga.getUUID(),
+            now + cling.cooldownTicks(), now);
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
             // Momonga, who knows nothing of that, sets off to ask, if it has not already.
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenWaitUntil(() -> helper.assertTrue(timesTurnedDown(momonga) == 1, "Momonga was never turned down"))
             .thenExecute(() -> {
-                long left = restLeft(momonga, PetInteractionData.CLING, chiikawa, helper);
+                long left = restLeft(momonga, EpisodeData.CLING, chiikawa, helper);
                 helper.assertTrue(left > 0 && left <= TURNED_DOWN_REST_TICKS,
                     "Momonga is held back from Chiikawa for " + left + " ticks, not the few seconds of a refusal");
                 helper.assertTrue(cling.cooldownTicks() > TURNED_DOWN_REST_TICKS * 10,
@@ -330,13 +329,12 @@ public final class SocialGameTests {
                 momonga.teleportTo(back.x, back.y, back.z);
                 Vec3 there = helper.absoluteVec(Vec3.atBottomCenterOf(partnerAt));
                 chiikawa.teleportTo(there.x, there.y, there.z);
-                thinkOf(momonga, PetInteractionData.CLING, chiikawa);
+                thinkOf(momonga, EpisodeData.CLING, chiikawa);
             })
             .thenWaitUntil(() -> helper.assertTrue(timesTurnedDown(momonga) == 2,
-                "Momonga did not ask Chiikawa again, " + restLeft(momonga, PetInteractionData.CLING, chiikawa, helper)
+                "Momonga did not ask Chiikawa again, " + restLeft(momonga, EpisodeData.CLING, chiikawa, helper)
                     + " ticks of rest left, " + momonga.distanceTo(chiikawa) + " blocks from it, which is "
-                    + (SocialRules.accepts(PetInteractionData.CLING, cling, momonga, chiikawa, helper.getLevel().getGameTime())
-                        .isPresent() ? "" : "not ") + "a partner for it, doing " + doing(momonga) + " and " + doing(chiikawa)))
+                    + (couldBeAsked(helper, EpisodeData.CLING, momonga, chiikawa) ? "" : "not ") + "a partner for it, doing " + doing(momonga) + " and " + doing(chiikawa)))
             .thenSucceed();
     }
 
@@ -348,22 +346,22 @@ public final class SocialGameTests {
     public static void a_scene_cut_short_after_it_began_rests_the_pair_for_its_whole_cooldown(GameTestHelper helper) {
         AbstractPet momonga = wild(helper, InitEntity.MOMONGA_PET.get(), new BlockPos(4, STAND, 8));
         AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
-        long cooldown = scene(PetInteractionData.CLING).cooldownTicks();
+        long cooldown = scene(EpisodeData.CLING).cooldownTicks();
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenWaitUntil(() -> helper.assertTrue("cling".equals(momonga.getPerformance())
                     && "clung_to".equals(chiikawa.getPerformance()), "the scene never began"))
             .thenExecute(() -> PetMind.post(momonga, new Message.Moved("test")))
             .thenWaitUntil(() -> helper.assertTrue(sceneOver(momonga, chiikawa), "the scene was never ended"))
             .thenExecute(() -> {
-                helper.assertTrue(restLeft(momonga, PetInteractionData.CLING, chiikawa, helper) > cooldown - RUN_DOWN_TICKS,
+                helper.assertTrue(restLeft(momonga, EpisodeData.CLING, chiikawa, helper) > cooldown - RUN_DOWN_TICKS,
                     "Momonga, who was taken away, rests from Chiikawa for only "
-                        + restLeft(momonga, PetInteractionData.CLING, chiikawa, helper) + " of the " + cooldown + " ticks");
-                helper.assertTrue(restLeft(chiikawa, PetInteractionData.CLING, momonga, helper) > cooldown - RUN_DOWN_TICKS,
+                        + restLeft(momonga, EpisodeData.CLING, chiikawa, helper) + " of the " + cooldown + " ticks");
+                helper.assertTrue(restLeft(chiikawa, EpisodeData.CLING, momonga, helper) > cooldown - RUN_DOWN_TICKS,
                     "Chiikawa, who was left, rests from Momonga for only "
-                        + restLeft(chiikawa, PetInteractionData.CLING, momonga, helper) + " of the " + cooldown + " ticks");
+                        + restLeft(chiikawa, EpisodeData.CLING, momonga, helper) + " of the " + cooldown + " ticks");
             })
             .thenSucceed();
     }
@@ -382,12 +380,10 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> thinkOf(rakko, PetInteractionData.TREAT, chiikawa))
+            .thenExecute(() -> thinkOf(rakko, EpisodeData.TREAT, chiikawa))
             .thenWaitUntil(() -> helper.assertTrue("eat".equals(chiikawa.getPerformance()), "Chiikawa was never treated"))
-            .thenExecute(() -> {
-                helper.assertTrue(count(rakko, Items.COOKIE) == 1, "Rakko did not hand exactly one over");
-                helper.assertTrue(chiikawa.getHealth() > hungry, "Chiikawa did not eat what it was given");
-            })
+            .thenWaitUntil(() -> helper.assertTrue(chiikawa.getHealth() > hungry, "Chiikawa did not eat what it was given"))
+            .thenExecute(() -> helper.assertTrue(count(rakko, Items.COOKIE) == 1, "Rakko did not hand exactly one over"))
             .thenSucceed();
     }
 
@@ -404,15 +400,15 @@ public final class SocialGameTests {
             .thenIdle(SETTLE_TICKS)
             .thenExecute(() -> {
                 long now = helper.getLevel().getGameTime();
-                helper.assertTrue(SocialRules.accepts(PetInteractionData.COFFEE, scene(PetInteractionData.COFFEE),
-                    kurimanju, chiikawa, now).isEmpty(), "coffee for somebody who has not been working");
+                helper.assertFalse(couldBeAsked(helper, EpisodeData.COFFEE, kurimanju, chiikawa),
+                    "coffee for somebody who has not been working");
                 chiikawa.getBrain().setMemory(InitMemory.LAST_FINISHED_SLIP.get(),
                     new FinishedSlip(PetTaskTypeData.WEEDING, now));
-                thinkOf(kurimanju, PetInteractionData.COFFEE, chiikawa);
+                thinkOf(kurimanju, EpisodeData.COFFEE, chiikawa);
             })
             .thenWaitUntil(() -> helper.assertTrue("drink".equals(chiikawa.getPerformance()),
                 "the coffee never came: " + state(kurimanju, chiikawa)))
-            .thenExecute(() -> helper.assertTrue(chiikawa.isEager(), "the coffee did not perk Chiikawa up"))
+            .thenWaitUntil(() -> helper.assertTrue(chiikawa.isEager(), "the coffee did not perk Chiikawa up"))
             .thenSucceed();
     }
 
@@ -429,7 +425,7 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> thinkOf(momonga, PetInteractionData.CLING, chiikawa))
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
             .thenWaitUntil(() -> helper.assertTrue("clung_to".equals(chiikawa.getPerformance()),
                 "the scene never began: " + state(momonga, chiikawa)))
             .thenWaitUntil(() -> helper.assertTrue(sceneOver(momonga, chiikawa), "the scene never ended"))
@@ -468,7 +464,7 @@ public final class SocialGameTests {
             })
             .thenWaitUntil(() -> helper.assertTrue(hachiware.get().getActivity() == PetActivity.PLAY_GUITAR,
                 "Hachiware never started playing"))
-            .thenExecute(() -> thinkOf(chiikawa.get(), PetInteractionData.LISTEN_TO_MUSIC, hachiware.get()))
+            .thenExecute(() -> thinkOf(chiikawa.get(), EpisodeData.LISTEN_TO_MUSIC, hachiware.get()))
             .thenWaitUntil(() -> {
                 helper.assertTrue("sit".equals(chiikawa.get().getPerformance()), "Chiikawa never sat down to listen");
                 satDown.set(helper.getLevel().getGameTime());
@@ -479,7 +475,7 @@ public final class SocialGameTests {
                     .isPresent(),
                 "Chiikawa never clapped along"))
             .thenWaitUntil(() -> helper.assertTrue(chiikawa.get().getPerformance().isEmpty()
-                    && !chiikawa.get().getBrain().hasMemoryValue(InitMemory.INTERACTION_PLAN.get()),
+                    && !chiikawa.get().getBrain().hasMemoryValue(InitMemory.ENCOUNTER.get()),
                 "Chiikawa never got up again"))
             .thenExecute(() -> helper.assertTrue(hachiware.get().getActivity() == PetActivity.PLAY_GUITAR,
                 "the audience leaving stopped the music"))
@@ -524,14 +520,128 @@ public final class SocialGameTests {
     /** Rakko and Kurimanju listen without a fuss: their part has no clapping in it. */
     @GameTest(template = "floor8", batch = BATCH, timeoutTicks = 20)
     public static void rakko_and_kurimanju_listen_without_clapping(GameTestHelper helper) {
-        PetInteraction listen = scene(PetInteractionData.LISTEN_TO_MUSIC);
+        RoleAction listen = scene(EpisodeData.LISTEN_TO_MUSIC).stages().get(1).actionOf("listener");
         for (EntityType<?> composed : List.of(InitEntity.RAKKO_PET.get(), InitEntity.KURIMANJU_PET.get())) {
-            PetInteraction.Side part = listen.initiatorSide(composed.builtInRegistryHolder()).orElseThrow();
+            RoleAction.Acting part = listen.actingOf(composed.builtInRegistryHolder()).orElseThrow();
             helper.assertTrue(part.nowAndThen().isEmpty(), composed.toShortString() + " claps along");
         }
-        helper.assertTrue(listen.initiatorSide(InitEntity.CHIIKAWA_PET.get().builtInRegistryHolder()).orElseThrow()
+        helper.assertTrue(listen.actingOf(InitEntity.CHIIKAWA_PET.get().builtInRegistryHolder()).orElseThrow()
             .nowAndThen().isPresent(), "nobody claps at all");
         helper.succeed();
+    }
+
+    /** A treat is only lent until it is eaten: a scene cut short before then leaves it with the one who brought it. */
+    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = SCENE_TICKS)
+    public static void a_treat_not_yet_eaten_goes_back_when_the_scene_is_cut_short(GameTestHelper helper) {
+        AbstractPet rakko = wild(helper, InitEntity.RAKKO_PET.get(), new BlockPos(4, STAND, 8));
+        rakko.getBackpack().setItem(AbstractPet.BAG_SLOT + 1, new ItemStack(Items.COOKIE, 2));
+        AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
+        chiikawa.setHealth(chiikawa.getMaxHealth() / 2);
+        float hungry = chiikawa.getHealth();
+
+        helper.startSequence()
+            .thenIdle(SETTLE_TICKS)
+            .thenExecute(() -> thinkOf(rakko, EpisodeData.TREAT, chiikawa))
+            .thenWaitUntil(() -> helper.assertTrue("eat".equals(chiikawa.getPerformance())
+                && count(rakko, Items.COOKIE) == 1, "nothing was ever handed over"))
+            .thenExecute(() -> PetMind.post(chiikawa, new Message.Moved("test")))
+            .thenWaitUntil(() -> helper.assertTrue(count(rakko, Items.COOKIE) == 2, "the treat did not go back to Rakko"))
+            .thenExecute(() -> helper.assertTrue(chiikawa.getHealth() == hungry, "Chiikawa ate it all the same"))
+            .thenSucceed();
+    }
+
+    /** A pet that is gone takes the scene with it, and what was lent for it goes back. */
+    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = SCENE_TICKS)
+    public static void a_scene_whose_pet_is_removed_is_off_and_puts_back_what_it_lent(GameTestHelper helper) {
+        AbstractPet rakko = wild(helper, InitEntity.RAKKO_PET.get(), new BlockPos(4, STAND, 8));
+        rakko.getBackpack().setItem(AbstractPet.BAG_SLOT + 1, new ItemStack(Items.COOKIE, 2));
+        AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
+        AtomicReference<UUID> played = new AtomicReference<>();
+
+        helper.startSequence()
+            .thenIdle(SETTLE_TICKS)
+            .thenExecute(() -> thinkOf(rakko, EpisodeData.TREAT, chiikawa))
+            .thenWaitUntil(() -> helper.assertTrue("eat".equals(chiikawa.getPerformance())
+                && count(rakko, Items.COOKIE) == 1, "nothing was ever handed over"))
+            .thenExecute(() -> {
+                played.set(episodeOf(rakko));
+                chiikawa.discard();
+            })
+            .thenWaitUntil(() -> {
+                helper.assertTrue(Episodes.of(helper.getLevel()).running(played.get()).isEmpty(), "the scene went on");
+                helper.assertTrue(count(rakko, Items.COOKIE) == 2, "the treat did not go back to Rakko");
+                helper.assertTrue(rakko.getPerformance().isEmpty() && !engaged(rakko), "Rakko plays on by itself");
+            })
+            .thenSucceed();
+    }
+
+    /** However it stalls, a scene is called off once it has lasted as long as it may. */
+    @GameTest(template = "floor16", batch = BATCH, timeoutTicks = SCENE_TICKS)
+    public static void a_scene_that_lasts_too_long_is_called_off(GameTestHelper helper) {
+        AbstractPet momonga = owned(helper, InitEntity.MOMONGA_PET.get(), new BlockPos(4, STAND, 8));
+        momonga.setPetDirective(PetDirective.STAY);
+        AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
+        EpisodeDefinition cling = scene(EpisodeData.CLING);
+        EpisodeDefinition brief = new EpisodeDefinition(cling.trigger(), cling.roles(), cling.stages(), SHORT_SCENE,
+            cling.cooldownTicks(), cling.retryTicks());
+        AtomicReference<UUID> played = new AtomicReference<>();
+        AtomicLong began = new AtomicLong();
+
+        helper.startSequence()
+            .thenIdle(SETTLE_TICKS)
+            .thenExecute(() -> {
+                Episode episode = begin(helper, EpisodeData.CLING, brief, momonga, chiikawa);
+                episode.record(new LedgerEntry.Handed(momonga.getUUID(), chiikawa.getUUID(), new ItemStack(Items.COOKIE)));
+                played.set(episode.id());
+                began.set(helper.getLevel().getGameTime());
+            })
+            .thenWaitUntil(() -> helper.assertTrue(engaged(chiikawa), "Chiikawa was never asked"))
+            .thenWaitUntil(() -> {
+                helper.assertTrue(Episodes.of(helper.getLevel()).running(played.get()).isEmpty(), "it is still on");
+                helper.assertFalse(engaged(chiikawa), "Chiikawa is still waiting");
+                helper.assertTrue(count(momonga, Items.COOKIE) == 1, "what was lent did not go back");
+            })
+            .thenExecute(() -> helper.assertTrue(helper.getLevel().getGameTime() - began.get() < WALK_TICKS,
+                "it was the walk that ran out of time, not the scene"))
+            .thenSucceed();
+    }
+
+    /**
+     * The world saved and loaded in the middle of a scene: the pets take their places again and play it to the end, and
+     * the rest it leaves is still there after another save and load. A batch of its own, since it swaps the level's
+     * episodes for the ones read back.
+     */
+    @GameTest(template = "floor16", batch = "chiikawa_social_saved", timeoutTicks = SCENE_TICKS)
+    public static void a_scene_and_its_rest_survive_the_world_being_saved(GameTestHelper helper) {
+        AbstractPet momonga = wild(helper, InitEntity.MOMONGA_PET.get(), new BlockPos(4, STAND, 8));
+        AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
+        AtomicReference<UUID> played = new AtomicReference<>();
+
+        helper.startSequence()
+            .thenIdle(SETTLE_TICKS)
+            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
+            .thenWaitUntil(() -> helper.assertTrue("clung_to".equals(chiikawa.getPerformance()), "the scene never began"))
+            .thenExecute(() -> {
+                played.set(episodeOf(momonga));
+                reload(helper.getLevel());
+            })
+            .thenIdle(5)
+            .thenExecute(() -> helper.assertTrue(Episodes.of(helper.getLevel()).running(played.get()).isPresent(),
+                "the scene did not survive"))
+            .thenWaitUntil(() -> helper.assertTrue(sceneOver(momonga, chiikawa) && !engaged(chiikawa),
+                "the scene never ended"))
+            .thenExecute(() -> {
+                reload(helper.getLevel());
+                helper.assertTrue(restLeft(momonga, EpisodeData.CLING, chiikawa, helper)
+                    > scene(EpisodeData.CLING).cooldownTicks() - SCENE_TICKS, "the rest was lost");
+            })
+            .thenSucceed();
+    }
+
+    /** Puts the level's episodes through a save and a load. */
+    private static void reload(ServerLevel level) {
+        CompoundTag saved = Episodes.of(level).save(new CompoundTag());
+        level.getDataStorage().set("chiikawa_episodes", Episodes.load(saved));
     }
 
     /**
@@ -542,33 +652,65 @@ public final class SocialGameTests {
         if (pet.getMind().errands().isOn(ErrandIds.SOCIALIZE)) {
             return;
         }
-        PetInteraction interaction = scene(id);
-        pet.getBrain().setMemory(InitMemory.INTERACTION_PLAN.get(), new InteractionPlan(id, interaction,
-            interaction.initiatorSide(pet.getType().builtInRegistryHolder()).orElseThrow(), partner,
-            interaction.partners().get(interaction.partnerRank(partner.getType().builtInRegistryHolder()).getAsInt())));
+        EpisodeDefinition definition = scene(id);
+        pet.getBrain().setMemory(InitMemory.ENCOUNTER.get(), new Encounter(id, definition, castOf(definition, pet, partner)));
     }
 
-    private static PetInteraction scene(ResourceLocation id) {
-        PetInteraction interaction = PetInteractions.all().get(id);
-        if (interaction == null) {
+    /** Sets the episode going as if the first pet had taken up the lead, which only asks the other. */
+    private static Episode begin(GameTestHelper helper, ResourceLocation id, EpisodeDefinition definition, AbstractPet lead,
+            AbstractPet partner) {
+        return Episodes.of(helper.getLevel()).begin(id, definition, castOf(definition, lead, partner),
+            definition.trigger().lead());
+    }
+
+    /** @return the two pets in the roles of a scene of two */
+    private static Map<String, AbstractPet> castOf(EpisodeDefinition definition, AbstractPet lead, AbstractPet partner) {
+        Map<String, AbstractPet> cast = new LinkedHashMap<>();
+        cast.put(definition.trigger().lead(), lead);
+        cast.put(otherRole(definition), partner);
+        return cast;
+    }
+
+    private static String otherRole(EpisodeDefinition definition) {
+        return definition.roles().keySet().stream().filter(role -> !role.equals(definition.trigger().lead()))
+            .findFirst().orElseThrow();
+    }
+
+    private static EpisodeDefinition scene(ResourceLocation id) {
+        EpisodeDefinition definition = EpisodeDefinitions.all().get(id);
+        if (definition == null) {
             throw new AssertionError("the data pack has no " + id);
         }
-        return interaction;
+        return definition;
+    }
+
+    /** @return whether the pet would be taken for the other role of the scene, were the lead to think of it now */
+    private static boolean couldBeAsked(GameTestHelper helper, ResourceLocation id, AbstractPet lead, AbstractPet candidate) {
+        EpisodeDefinition definition = scene(id);
+        return Casting.rank(id, definition, otherRole(definition), lead, candidate, helper.getLevel().getGameTime())
+            .isPresent();
     }
 
     /** Both have stopped playing, and the one that came over has let the idea go. */
     private static boolean sceneOver(AbstractPet pet, AbstractPet partner) {
         return pet.getPerformance().isEmpty() && partner.getPerformance().isEmpty()
-            && !pet.getBrain().hasMemoryValue(InitMemory.INTERACTION_PLAN.get());
+            && !pet.getBrain().hasMemoryValue(InitMemory.ENCOUNTER.get());
     }
 
     private static boolean reservedBy(AbstractPet partner, AbstractPet pet) {
-        return partner.getMind().errands().engagedWith(partner.level().getGameTime()).filter(pet.getUUID()::equals).isPresent();
+        return partner.getMind().errands().seat()
+            .flatMap(seat -> Episodes.of((ServerLevel) partner.level()).running(seat.episode()))
+            .filter(episode -> episode.casts(episode.definition().trigger().lead(), pet.getUUID()))
+            .isPresent();
     }
 
     /** Said yes to somebody and not yet let go of. */
     private static boolean engaged(AbstractPet pet) {
-        return pet.getMind().errands().engagedWith(pet.level().getGameTime()).isPresent();
+        return pet.getMind().errands().seat().isPresent();
+    }
+
+    private static UUID episodeOf(AbstractPet pet) {
+        return pet.getMind().errands().seat().orElseThrow().episode();
     }
 
     private static boolean runs(AbstractPet pet, ResourceLocation intent) {
@@ -577,9 +719,7 @@ public final class SocialGameTests {
 
     /** @return how long the pet has left of resting from this scene with that pet, 0 for none */
     private static long restLeft(AbstractPet pet, ResourceLocation id, AbstractPet other, GameTestHelper helper) {
-        return pet.getBrain().getMemory(InitMemory.SOCIAL_COOLDOWNS.get())
-            .orElse(SocialCooldowns.NONE)
-            .remaining(SocialCooldowns.subject(id, other.getUUID()), helper.getLevel().getGameTime());
+        return Episodes.of(helper.getLevel()).restLeft(id, pet.getUUID(), other.getUUID(), helper.getLevel().getGameTime());
     }
 
     /** @return what the pet is on, for a case to say what it found */
@@ -590,7 +730,7 @@ public final class SocialGameTests {
     /** @return where a scene that never began got to, for a case to say what it found */
     private static String state(AbstractPet pet, AbstractPet partner) {
         return doing(pet) + " (" + pet.getPerformance() + ", "
-            + pet.getBrain().getMemory(InitMemory.INTERACTION_PLAN.get()).map(plan -> "with a plan").orElse("no plan")
+            + pet.getBrain().getMemory(InitMemory.ENCOUNTER.get()).map(plan -> "with an idea").orElse("no idea")
             + ") and " + doing(partner) + " (" + partner.getPerformance() + "), "
             + String.format("%.1f", pet.distanceTo(partner)) + " blocks apart at day time " + pet.level().getDayTime()
             + ", after " + pet.getMind().log().entries() + " and " + partner.getMind().log().entries();
@@ -604,8 +744,6 @@ public final class SocialGameTests {
     }
 
     private static boolean coolingDown(AbstractPet pet, ResourceLocation id, AbstractPet other, GameTestHelper helper) {
-        return pet.getBrain().getMemory(InitMemory.SOCIAL_COOLDOWNS.get())
-            .orElse(SocialCooldowns.NONE)
-            .coolingDown(id, other.getUUID(), helper.getLevel().getGameTime());
+        return restLeft(pet, id, other, helper) > 0;
     }
 }

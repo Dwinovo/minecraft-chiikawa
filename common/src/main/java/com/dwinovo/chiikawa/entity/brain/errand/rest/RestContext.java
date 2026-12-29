@@ -6,9 +6,9 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * What a rest is about, for a source that depends on it and for a rest that is on one thing and not on the errand:
- * the camera item a photo is taken with, or the scene two pets play and the pet it is played with.
+ * the camera item a photo is taken with, or the crop a farmer could not reach.
  *
- * @param key the id of that item or scene, when the rest is about one
+ * @param key the id of that item, when the rest is about one
  * @param subject what the rest is on when its spec says it is on one thing, see {@link Plan#subject}
  * @param pastimes how much more or less often than the data says the world has the pets pass the time, which a rest between
  *                 two pastimes is divided by; the ledger sets what the world says as it works a rest out, see
@@ -18,7 +18,7 @@ public record RestContext(Optional<ResourceLocation> key, Optional<String> subje
     /** A rest about nothing in particular. */
     public static final RestContext NONE = new RestContext(Optional.empty(), Optional.empty(), 1.0F);
 
-    /** @return the context of a rest about this item or scene */
+    /** @return the context of a rest about this item */
     public static RestContext of(ResourceLocation key) {
         return new RestContext(Optional.of(key), Optional.empty(), 1.0F);
     }

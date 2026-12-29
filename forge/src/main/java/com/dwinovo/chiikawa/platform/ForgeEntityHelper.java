@@ -74,7 +74,7 @@ public class ForgeEntityHelper implements IEntityHelper {
     @Override
     public Entity changeDimension(Entity entity, ServerLevel destination, Vec3 position, float yRot, float xRot) {
         // Not through changeDimension(ServerLevel), where a pet notes where it crossed to.
-        return AbstractPet.noteCrossing(entity.changeDimension(destination, new ITeleporter() {
+        return AbstractPet.crossing(entity, () -> entity.changeDimension(destination, new ITeleporter() {
             @Override
             public PortalInfo getPortalInfo(Entity moving, ServerLevel level, Function<ServerLevel, PortalInfo> defaultPortalInfo) {
                 return new PortalInfo(position, Vec3.ZERO, yRot, xRot);
