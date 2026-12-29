@@ -22,6 +22,8 @@ import com.dwinovo.chiikawa.qualification.PetLicences;
 import com.dwinovo.chiikawa.entity.interact.PetInteractHandler;
 import com.dwinovo.chiikawa.entity.job.api.PetCapability;
 import com.dwinovo.chiikawa.gifting.GiftIntentions;
+import com.dwinovo.chiikawa.happening.Happening;
+import com.dwinovo.chiikawa.happening.Happenings;
 import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.init.InitMemory;
 import com.dwinovo.chiikawa.init.InitRegistry;
@@ -769,6 +771,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         arrow.shoot(dx, dy + Math.sqrt(dx * dx + dz * dz) * 0.2F, dz, 1.6F, inaccuracy);
         arrow.setOwner(this);
         serverLevel.addFreshEntity(arrow);
+        triggerReaction(PetReaction.ANGRY);
         boolean infinite = ammo.is(Items.ARROW)
             && EnchantmentHelper.getItemEnchantmentLevel(
                 serverLevel.registryAccess()
@@ -1020,7 +1023,8 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
 
     /**
      * Bumps the synced reaction trigger so clients can play short emotional
-     * feedback on its own layer.
+     * feedback on its own layer, and reports that the pet showed it: the one
+     * place a pet's feelings come out.
      *
      * @param reaction semantic reaction event
      */
@@ -1028,6 +1032,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         if (level().isClientSide()) return;
         if (reaction == null || reaction == PetReaction.NONE) return;
         bumpTrigger(REACTION_TRIGGER, reaction.networkId());
+        Happenings.report(new Happening.Showed(this, reaction));
     }
 
     private void bumpTrigger(EntityDataAccessor<Integer> accessor, int id) {
@@ -1121,6 +1126,16 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
      */
     private void playOnce(String controller, List<String> candidates) {
         getPetAnimator().playOnce(controller, candidates, AnimationClock.fromTicks(tickCount, 0f));
+    }
+
+    /** A blow that lands is struck in anger, as a shot loosed is, see {@link #performRangedAttack}. */
+    @Override
+    public boolean doHurtTarget(ServerLevel level, Entity target) {
+        boolean hurt = super.doHurtTarget(level, target);
+        if (hurt) {
+            triggerReaction(PetReaction.ANGRY);
+        }
+        return hurt;
     }
 
     @Override

@@ -33,6 +33,7 @@ public final class ModItemModelProvider extends ModelProvider {
         itemModels.generateFlatItem(InitItems.WHISTLE_CANDY.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(InitItems.FILM.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(InitItems.RIBBON_COOKIE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(InitItems.ICE_POP.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(InitItems.BLUE_RIBBON.get(), ModelTemplates.FLAT_ITEM);
         // The same ribbon, without the glint: one sprite for both.
         itemModels.generateFlatItem(InitItems.SPENT_BLUE_RIBBON.get(), InitItems.BLUE_RIBBON.get(), ModelTemplates.FLAT_ITEM);

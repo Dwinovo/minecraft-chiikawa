@@ -183,9 +183,7 @@ public final class PropRenderer {
         for (int i = 0; i < hidden.length; i++) {
             hidden[i] = !shown.test(model.bones[i].name);
         }
-        Identifier texture = Identifier.fromNamespaceAndPath(id.getNamespace(),
-            "textures/entities/" + id.getPath() + ".png");
-        collector.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(texture),
+        collector.submitCustomGeometry(pose, RenderTypes.entityCutoutNoCull(BedrockBody.textureOf(id)),
             (drawPose, consumer) -> MESH.render(model, drawPose, consumer, light, overlay, rest, hidden));
     }
 
