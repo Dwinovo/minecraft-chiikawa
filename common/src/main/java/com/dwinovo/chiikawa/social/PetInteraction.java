@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 /**
  * A little scene two pets play together, the way the characters get on in the series,
  * loaded from {@code data/<namespace>/pet_interaction/<id>.json} by
- * {@link PetInteractionLoader}. One pet walks up to another, the two face each other and
+ * {@link PetInteractions#KIND}. One pet walks up to another, the two face each other and
  * each plays its part — a pose held throughout, and beats as they meet, now and then while
  * they are at it and as it is over (see {@link Beat}) — then they go their own ways.
  *

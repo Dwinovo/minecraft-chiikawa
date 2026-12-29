@@ -6,14 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.dwinovo.chiikawa.data.ErrandSettingsData;
 import com.dwinovo.chiikawa.data.WorkData;
 import com.dwinovo.chiikawa.entity.brain.combat.Ground;
 import com.dwinovo.chiikawa.entity.brain.errand.Check;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandCategory;
+import com.dwinovo.chiikawa.entity.brain.errand.ErrandFile;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandType;
+import com.dwinovo.chiikawa.entity.brain.errand.Errands;
 import com.dwinovo.chiikawa.entity.brain.errand.Outcome;
 import com.dwinovo.chiikawa.entity.brain.errand.Plan;
 import com.dwinovo.chiikawa.entity.brain.errand.decide.Continuation;
@@ -303,18 +304,18 @@ class PetMindDecisionTest {
 
     @Test
     void anErrandWithoutSettingsIsSwitchedOff() {
-        Map<ResourceLocation, ErrandSettings<?>> shipped = ErrandSettingsData.all();
-        Map<ResourceLocation, ErrandSettings<?>> withoutHarvest = new HashMap<>(shipped);
-        withoutHarvest.remove(WorkData.HARVEST);
+        Map<ResourceLocation, ErrandFile> shipped = Errands.KIND.slot().all();
+        Map<ResourceLocation, ErrandFile> withoutExam = new HashMap<>(shipped);
+        withoutExam.remove(ErrandIds.TAKE_EXAM);
         try {
-            ErrandSettings.replaceAll(withoutHarvest);
-            TestView view = view().targets(farm(true, false, false));
+            Errands.KIND.slot().replace(withoutExam);
+            TestView view = view().examDesk(GlobalPos.of(OVERWORLD, PET.pos().east(2)));
+            List<ResourceLocation> offered = List.of(ErrandIds.WANDER, ErrandIds.TAKE_EXAM);
 
-            assertEquals(ErrandIds.WANDER, decide(List.of(ErrandIds.WANDER, WorkData.HARVEST), view, NONE, FixedRandom.floats())
-                .orElseThrow().type().id());
-            assertEquals(DecisionTrace.SWITCHED_OFF, verdicts(look(List.of(ErrandIds.WANDER, WorkData.HARVEST), view)).get(WorkData.HARVEST));
+            assertEquals(ErrandIds.WANDER, decide(offered, view, NONE, FixedRandom.floats()).orElseThrow().type().id());
+            assertEquals(DecisionTrace.SWITCHED_OFF, verdicts(look(offered, view)).get(ErrandIds.TAKE_EXAM));
         } finally {
-            ErrandSettings.replaceAll(shipped);
+            Errands.KIND.slot().replace(shipped);
         }
     }
 

@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * One chapter of the handbook: a title, one little scene and a short text. Loaded from
- * {@code assets/<namespace>/manual/<id>.json} by {@link ManualLoader}, so a resource pack can
+ * {@code assets/<namespace>/manual/<id>.json} see {@link ManualPages#KIND}, so a resource pack can
  * add chapters or redo the mod's own; the mod's are generated.
  *
  * <p>A scene is not a picture but the pets themselves, acting it out: it names who is in it,

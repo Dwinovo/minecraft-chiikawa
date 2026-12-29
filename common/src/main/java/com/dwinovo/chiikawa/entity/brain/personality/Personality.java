@@ -25,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
  * How one kind of pet leans: how much it wants to do each errand, how that shifts over
  * the day, how random its choices are, and what it holds when it spawns in the wild.
  * Loaded per entity type from {@code data/<namespace>/pet_personality/<entity>.json}
- * by {@link PetPersonalityLoader}.
+ * by {@link PetPersonalities#KIND}.
  *
  * <p>Multipliers only weigh errands the owner's directive already permits; a
  * personality can never make a pet do what it was told not to.
@@ -96,9 +96,9 @@ public record Personality(
         public static final Leaning DEFAULT = new Leaning(1.0F, 0.0F, PetReaction.CONFUSED);
 
         public static final Codec<Leaning> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.floatRange(0.0F, 10.0F).optionalFieldOf("aptitude", DEFAULT.aptitude()).forGetter(Leaning::aptitude),
-            Codec.floatRange(0.0F, 1.0F).optionalFieldOf("book_bonus", DEFAULT.bookBonus()).forGetter(Leaning::bookBonus),
-            PetReaction.CODEC.optionalFieldOf("fail_reaction", DEFAULT.failReaction()).forGetter(Leaning::failReaction)
+            ExtraCodecs.strictOptionalField(Codec.floatRange(0.0F, 10.0F), "aptitude", DEFAULT.aptitude()).forGetter(Leaning::aptitude),
+            ExtraCodecs.strictOptionalField(Codec.floatRange(0.0F, 1.0F), "book_bonus", DEFAULT.bookBonus()).forGetter(Leaning::bookBonus),
+            ExtraCodecs.strictOptionalField(PetReaction.CODEC, "fail_reaction", DEFAULT.failReaction()).forGetter(Leaning::failReaction)
         ).apply(instance, Leaning::new));
     }
 

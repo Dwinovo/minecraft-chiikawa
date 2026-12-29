@@ -1,17 +1,26 @@
 package com.dwinovo.chiikawa.task;
 
+import com.dwinovo.chiikawa.Constants;
+import com.dwinovo.chiikawa.data.LaborBoardLevelData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 
 /**
  * How far an owner can pay a labor board up, and what each level gives: the slips it puts
  * up a day, and what it costs to reach. Loaded from
- * {@code data/chiikawa/labor_board/levels.json} by {@link BoardLevelsLoader}, so a pack
- * can have more levels, dearer ones or busier ones; the mod's own are generated.
+ * {@code data/chiikawa/labor_board/levels.json}, see {@link #KIND}: one file for every
+ * board, which a data pack replaces whole, so a pack can have more levels, dearer ones or
+ * busier ones; the mod's own are generated. Missing or broken, boards go by {@link #NONE}
+ * and put nothing up, with a message saying why — as a shop whose price list is gone deals
+ * in nothing.
  *
  * <p>Server-side only. A player's game is told what it needs — the level, today's slips,
  * the next level's price — with the board's screen.
@@ -33,7 +42,15 @@ public record BoardLevels(List<Level> levels) {
         ExtraCodecs.nonEmptyList(Level.CODEC.listOf()).fieldOf("levels").forGetter(BoardLevels::levels)
     ).apply(instance, BoardLevels::new)), BoardLevels::priced);
 
-    private static volatile BoardLevels current = NONE;
+    /** The file the levels are in. */
+    public static final ResourceLocation FILE = new ResourceLocation(Constants.MOD_ID, "levels");
+
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<BoardLevels> KIND = DataKind
+        .serverData("board", "labor_board", FileFormat.of(CODEC))
+        .oneFile(FILE, "labor boards put nothing up", NONE)
+        .defaults(() -> Map.of(FILE, LaborBoardLevelData.LEVELS))
+        .build();
 
     public BoardLevels {
         levels = List.copyOf(levels);
@@ -41,11 +58,7 @@ public record BoardLevels(List<Level> levels) {
 
     /** @return the levels the loaded data packs give every board */
     public static BoardLevels current() {
-        return current;
-    }
-
-    static void replace(BoardLevels levels) {
-        current = levels;
+        return KIND.slot().one().orElseThrow();
     }
 
     /** @return as far as an owner can take a board */

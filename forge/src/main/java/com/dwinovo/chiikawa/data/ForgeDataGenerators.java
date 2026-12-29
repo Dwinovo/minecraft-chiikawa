@@ -1,6 +1,7 @@
 package com.dwinovo.chiikawa.data;
 
 import com.dwinovo.chiikawa.Constants;
+import com.dwinovo.chiikawa.pack.DataKinds;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -30,7 +31,7 @@ public class ForgeDataGenerators {
         generator.addProvider(event.includeClient(), new ForgeModItemModelProvider(output, existingFileHelper));
         generator.addProvider(event.includeClient(), new ModBlockModelProvider(output));
         generator.addProvider(event.includeClient(), new PropItemModelProvider(output));
-        generator.addProvider(event.includeClient(), new ManualProvider(output));
+        generator.addProvider(event.includeClient(), DataKinds.CLIENT.provider(output));
         
         // Tag providers
         ForgeModBlockTagsProvider blockTagsProvider = new ForgeModBlockTagsProvider(output, lookupProvider, existingFileHelper);
@@ -41,24 +42,8 @@ public class ForgeDataGenerators {
         
         // Recipe provider
         generator.addProvider(event.includeServer(), new ModRecipeProvider(output));
-        generator.addProvider(event.includeServer(), new PetPersonalityProvider(output));
-        generator.addProvider(event.includeServer(), new PetVoiceProvider(output));
-        generator.addProvider(event.includeServer(), new PetRemarkProvider(output));
-        generator.addProvider(event.includeServer(), new PetTaskTypeProvider(output));
+        generator.addProvider(event.includeServer(), DataKinds.SERVER.provider(output));
         generator.addProvider(event.includeServer(), new GameTestStructureProvider(output));
-        generator.addProvider(event.includeServer(), new ShopCatalogProvider(output));
-        generator.addProvider(event.includeServer(), new LaborBoardLevelProvider(output));
-        generator.addProvider(event.includeServer(), new PetSpawnProvider(output));
-        generator.addProvider(event.includeServer(), new WildSettingsProvider(output));
-        generator.addProvider(event.includeServer(), new PetInteractionProvider(output));
-        generator.addProvider(event.includeServer(), new ErrandSettingsProvider(output));
-        generator.addProvider(event.includeServer(), new JobWorkProvider(output));
-        generator.addProvider(event.includeServer(), new QualificationProvider(output));
-        generator.addProvider(event.includeServer(), new WhistleSettingsProvider(output));
-        generator.addProvider(event.includeServer(), new CameraSettingsProvider(output));
-        generator.addProvider(event.includeServer(), new GiftingSettingsProvider(output));
-        generator.addProvider(event.includeServer(), new SurroundingsSettingsProvider(output));
-        generator.addProvider(event.includeServer(), new AnchorSettingsProvider(output));
         generator.addProvider(event.includeServer(), new ModAdvancementProvider(output, lookupProvider));
         generator.addProvider(event.includeServer(), new ModLootTableProvider(output));
         

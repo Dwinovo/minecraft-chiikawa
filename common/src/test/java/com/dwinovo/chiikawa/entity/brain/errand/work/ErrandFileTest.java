@@ -6,18 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.dwinovo.chiikawa.data.ErrandFiles;
 import com.dwinovo.chiikawa.data.ErrandSettingsData;
 import com.dwinovo.chiikawa.data.CharacterPastimeData;
 import com.dwinovo.chiikawa.data.PastimeData;
 import com.dwinovo.chiikawa.data.WorkData;
 import com.dwinovo.chiikawa.entity.brain.combat.Ground;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandCategory;
+import com.dwinovo.chiikawa.entity.brain.errand.ErrandFile;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettingsLoader;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettingsLoader.Loaded;
 import com.dwinovo.chiikawa.entity.brain.errand.Errands;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.dwinovo.chiikawa.testing.TestErrands;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -29,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -60,15 +60,16 @@ class ErrandFileTest {
 
     @Test
     void aFileWithAnActionMakesTheWorkErrandAndAFileWithoutOneIsACodeErrandsSettings() {
-        Loaded loaded = ErrandSettingsLoader.load(ErrandFiles.all());
+        KindRead<ErrandFile> loaded = Errands.KIND.read(TestErrands.shippedFiles());
 
         assertEquals(Set.of(WorkData.HARVEST, WorkData.PLANT, WorkData.DELIVER, WorkData.WEED, WorkData.PICK_MUSHROOM, WorkData.MELEE,
             WorkData.RANGED, WorkData.HUNT_MELEE, WorkData.HUNT_RANGED, WorkData.PLAY_MUSIC, PastimeData.RAIN_SHELTER,
             PastimeData.RAIN_PLAY, PastimeData.WATCH_OWNER_WORK, CharacterPastimeData.COWER, CharacterPastimeData.FRENZY,
             CharacterPastimeData.ASK_PRAISE, CharacterPastimeData.EVENING_DRINK, CharacterPastimeData.COFFEE_FOR_A_WORKER,
             CharacterPastimeData.SWEETS_STARE, CharacterPastimeData.SWORD_PRACTICE, CharacterPastimeData.GREET_OWNER),
-            loaded.works().keySet());
-        assertEquals(ErrandSettingsData.all(), loaded.settings());
+            TestErrands.works(loaded));
+        assertEquals(ErrandSettingsData.all(), loaded.values().entrySet().stream()
+            .collect(Collectors.toMap(Map.Entry::getKey, file -> file.getValue().settings())));
         assertTrue(loaded.errors().isEmpty() && loaded.warnings().isEmpty());
         assertInstanceOf(WorkErrand.class, Errands.get(WorkData.PLAY_MUSIC));
     }
@@ -76,7 +77,7 @@ class ErrandFileTest {
     @Test
     void anErrandIsGoneWithItsFileAndSoAreItsSettings() {
         try {
-            Errands.install(Map.of(), Map.of());
+            Errands.KIND.slot().replace(Map.of());
 
             assertNull(Errands.get(WorkData.PLAY_MUSIC));
             assertEquals(Optional.empty(), ErrandSettings.of(WorkData.PLAY_MUSIC));
@@ -105,7 +106,7 @@ class ErrandFileTest {
     @Test
     void aFightInDefenceFileNamesTheGroundsOfDefenceAndNoCounterAndReadsBackAsItWasWritten() {
         for (ResourceLocation errand : new ResourceLocation[] {WorkData.MELEE, WorkData.RANGED}) {
-            JsonObject file = ErrandFiles.all().get(errand).deepCopy().getAsJsonObject();
+            JsonObject file = TestErrands.shippedFiles().get(errand).deepCopy().getAsJsonObject();
 
             assertEquals(foe("no_attack_target", "self", "owner", "nearby"), file.get("target"), errand::toString);
             assertEquals("combat", file.get("category").getAsString(), errand::toString);
@@ -126,7 +127,7 @@ class ErrandFileTest {
     @Test
     void aHuntFileNamesTheHuntAndTheSlayAndNothingElseNamesTheSlay() {
         for (ResourceLocation errand : new ResourceLocation[] {WorkData.HUNT_MELEE, WorkData.HUNT_RANGED}) {
-            JsonObject file = ErrandFiles.all().get(errand).deepCopy().getAsJsonObject();
+            JsonObject file = TestErrands.shippedFiles().get(errand).deepCopy().getAsJsonObject();
 
             assertEquals(foe("no_attack_target", "hunt"), file.get("target"), errand::toString);
             assertEquals("combat", file.get("category").getAsString(), errand::toString);
@@ -154,7 +155,7 @@ class ErrandFileTest {
             WorkData.PICK_MUSHROOM, blocks("#chiikawa:entity_mushrooms", "no_mushroom"));
 
         targets.forEach((errand, target) -> {
-            JsonObject file = ErrandFiles.all().get(errand).deepCopy().getAsJsonObject();
+            JsonObject file = TestErrands.shippedFiles().get(errand).deepCopy().getAsJsonObject();
 
             assertEquals(target, file.get("target"), errand::toString);
             WorkFile<?, ?> read = WorkFile.CODEC.parse(JsonOps.INSTANCE, file).getOrThrow(false, org.junit.jupiter.api.Assertions::fail);
@@ -168,7 +169,7 @@ class ErrandFileTest {
     void theFarmFilesKeepWhatTheFarmErrandsAlwaysHad() {
         Map<ResourceLocation, JsonObject> files = new HashMap<>();
         for (ResourceLocation errand : WorkData.all().keySet()) {
-            files.put(errand, ErrandFiles.all().get(errand).deepCopy().getAsJsonObject());
+            files.put(errand, TestErrands.shippedFiles().get(errand).deepCopy().getAsJsonObject());
         }
 
         assertEquals("chiikawa:harvest_block", files.get(WorkData.HARVEST).get("action").getAsString());
@@ -213,20 +214,20 @@ class ErrandFileTest {
             WorkData.PLAY_MUSIC, Set.of());
 
         taken.forEach((errand, kinds) -> targets.forEach((kind, target) -> {
-            JsonObject file = ErrandFiles.all().get(errand).deepCopy().getAsJsonObject();
+            JsonObject file = TestErrands.shippedFiles().get(errand).deepCopy().getAsJsonObject();
             file.add("target", target);
 
-            Map<ResourceLocation, JsonElement> files = new HashMap<>(ErrandFiles.all());
+            Map<ResourceLocation, JsonElement> files = new HashMap<>(TestErrands.shippedFiles());
             files.put(errand, file);
-            Loaded loaded = ErrandSettingsLoader.load(files);
+            KindRead<ErrandFile> loaded = Errands.KIND.read(files);
             String what = errand + " given a " + kind;
             if (kinds.contains(kind)) {
-                assertTrue(loaded.works().containsKey(errand), what);
+                assertTrue(TestErrands.works(loaded).contains(errand), what);
                 assertTrue(loaded.errors().isEmpty(), what);
             } else {
-                assertFalse(loaded.works().containsKey(errand), what);
+                assertFalse(loaded.values().containsKey(errand), what);
                 // What yields to it is switched off with it, so it is the refusal of its own file that is looked for.
-                List<String> refusals = loaded.errors().stream().filter(error -> error.contains(errand + " is switched off")).toList();
+                List<String> refusals = loaded.errors().stream().filter(error -> error.contains(errand + " is skipped")).toList();
                 assertEquals(1, refusals.size(), what);
                 assertTrue(refusals.get(0).contains("not a " + kind) || refusals.get(0).contains("takes no target"), refusals.get(0));
             }
@@ -241,7 +242,7 @@ class ErrandFileTest {
             WorkData.DELIVER, "deposit needs a container target");
 
         refusal.forEach((errand, because) -> {
-            JsonObject file = ErrandFiles.all().get(errand).deepCopy().getAsJsonObject();
+            JsonObject file = TestErrands.shippedFiles().get(errand).deepCopy().getAsJsonObject();
             file.remove("target");
 
             assertSwitchedOff(errand, file, because);
@@ -250,15 +251,15 @@ class ErrandFileTest {
 
     @Test
     void aBlockTargetNeedsItsReasonAndItsTagsWrittenAsTags() {
-        JsonObject file = ErrandFiles.all().get(WorkData.WEED).deepCopy().getAsJsonObject();
+        JsonObject file = TestErrands.shippedFiles().get(WorkData.WEED).deepCopy().getAsJsonObject();
         file.get("target").getAsJsonObject().remove("missing");
         assertSwitchedOff(WorkData.WEED, file, "missing");
 
-        file = ErrandFiles.all().get(WorkData.WEED).deepCopy().getAsJsonObject();
+        file = TestErrands.shippedFiles().get(WorkData.WEED).deepCopy().getAsJsonObject();
         file.get("target").getAsJsonObject().addProperty("blocks", "chiikawa:entity_weeds");
         assertSwitchedOff(WorkData.WEED, file, "tag id");
 
-        file = ErrandFiles.all().get(WorkData.DELIVER).deepCopy().getAsJsonObject();
+        file = TestErrands.shippedFiles().get(WorkData.DELIVER).deepCopy().getAsJsonObject();
         file.get("target").getAsJsonObject().remove("items");
         assertSwitchedOff(WorkData.DELIVER, file, "items");
     }
@@ -267,7 +268,7 @@ class ErrandFileTest {
     void aFightWithoutATargetSwitchesTheFileOff() {
         for (ResourceLocation errand : new ResourceLocation[] {WorkData.MELEE, WorkData.RANGED, WorkData.HUNT_MELEE,
                 WorkData.HUNT_RANGED}) {
-            JsonObject file = ErrandFiles.all().get(errand).deepCopy().getAsJsonObject();
+            JsonObject file = TestErrands.shippedFiles().get(errand).deepCopy().getAsJsonObject();
             file.remove("target");
 
             assertSwitchedOff(errand, file, errand.equals(WorkData.MELEE) || errand.equals(WorkData.HUNT_MELEE)
@@ -277,22 +278,22 @@ class ErrandFileTest {
 
     @Test
     void aFoeTargetWithNoGroundsSwitchesTheFileOff() {
-        JsonObject file = ErrandFiles.all().get(WorkData.HUNT_MELEE).deepCopy().getAsJsonObject();
+        JsonObject file = TestErrands.shippedFiles().get(WorkData.HUNT_MELEE).deepCopy().getAsJsonObject();
         file.get("target").getAsJsonObject().add("grounds", new JsonArray());
         assertSwitchedOff(WorkData.HUNT_MELEE, file, "List must have contents");
 
-        file = ErrandFiles.all().get(WorkData.HUNT_MELEE).deepCopy().getAsJsonObject();
+        file = TestErrands.shippedFiles().get(WorkData.HUNT_MELEE).deepCopy().getAsJsonObject();
         file.get("target").getAsJsonObject().remove("grounds");
         assertSwitchedOff(WorkData.HUNT_MELEE, file, "grounds");
 
-        file = ErrandFiles.all().get(WorkData.HUNT_MELEE).deepCopy().getAsJsonObject();
+        file = TestErrands.shippedFiles().get(WorkData.HUNT_MELEE).deepCopy().getAsJsonObject();
         file.get("target").getAsJsonObject().add("grounds", strings("the_moon"));
         assertSwitchedOff(WorkData.HUNT_MELEE, file, "the_moon");
     }
 
     @Test
     void aFoeTargetWithoutItsReasonSwitchesTheFileOff() {
-        JsonObject file = ErrandFiles.all().get(WorkData.MELEE).deepCopy().getAsJsonObject();
+        JsonObject file = TestErrands.shippedFiles().get(WorkData.MELEE).deepCopy().getAsJsonObject();
         file.get("target").getAsJsonObject().remove("missing");
 
         assertSwitchedOff(WorkData.MELEE, file, "missing");
@@ -325,9 +326,9 @@ class ErrandFileTest {
         requires.add("wild_or_slip");
         file.add("requires", requires);
 
-        Loaded loaded = ErrandSettingsLoader.load(Map.of(WorkData.PLAY_MUSIC, file));
+        KindRead<ErrandFile> loaded = Errands.KIND.read(Map.of(WorkData.PLAY_MUSIC, file));
 
-        assertEquals(Set.of(WorkData.PLAY_MUSIC), loaded.works().keySet());
+        assertEquals(Set.of(WorkData.PLAY_MUSIC), TestErrands.works(loaded));
         assertTrue(loaded.errors().isEmpty());
 
         file.remove("counter");
@@ -346,9 +347,9 @@ class ErrandFileTest {
 
     @Test
     void aWorkFileUnderTheIdOfACodeErrandSwitchesThatErrandOff() {
-        Loaded loaded = ErrandSettingsLoader.load(Map.of(ErrandIds.WANDER, playMusic()));
+        KindRead<ErrandFile> loaded = Errands.KIND.read(Map.of(ErrandIds.WANDER, playMusic()));
 
-        assertTrue(loaded.works().isEmpty() && loaded.settings().isEmpty());
+        assertTrue(loaded.values().isEmpty());
         assertEquals(1, loaded.errors().size());
         assertTrue(loaded.errors().get(0).contains("chiikawa:wander") && loaded.errors().get(0).contains("written in code"),
             loaded.errors().get(0));
@@ -373,9 +374,9 @@ class ErrandFileTest {
         JsonObject file = playMusic();
         file.remove("action");
 
-        Loaded loaded = ErrandSettingsLoader.load(Map.of(WorkData.PLAY_MUSIC, file));
+        KindRead<ErrandFile> loaded = Errands.KIND.read(Map.of(WorkData.PLAY_MUSIC, file));
 
-        assertTrue(loaded.works().isEmpty() && loaded.settings().isEmpty() && loaded.errors().isEmpty());
+        assertTrue(loaded.values().isEmpty() && loaded.errors().isEmpty());
         assertEquals(1, loaded.warnings().size());
         assertTrue(loaded.warnings().get(0).contains("chiikawa:play_music"), loaded.warnings().get(0));
     }
@@ -386,12 +387,12 @@ class ErrandFileTest {
         file.remove("counter");
         file.remove("requires");
 
-        Loaded loaded = ErrandSettingsLoader.load(Map.of(WorkData.PLAY_MUSIC, file));
+        KindRead<ErrandFile> loaded = Errands.KIND.read(Map.of(WorkData.PLAY_MUSIC, file));
 
-        assertEquals(Set.of(WorkData.PLAY_MUSIC), loaded.works().keySet());
+        assertEquals(Set.of(WorkData.PLAY_MUSIC), TestErrands.works(loaded));
         assertTrue(loaded.errors().isEmpty());
-        assertEquals(Optional.empty(), loaded.works().get(WorkData.PLAY_MUSIC).workCounter());
-        assertEquals(ErrandCategory.WORK, loaded.works().get(WorkData.PLAY_MUSIC).category());
+        assertEquals(Optional.empty(), loaded.values().get(WorkData.PLAY_MUSIC).errand(WorkData.PLAY_MUSIC).workCounter());
+        assertEquals(ErrandCategory.WORK, loaded.values().get(WorkData.PLAY_MUSIC).errand(WorkData.PLAY_MUSIC).category());
     }
 
     private static void assertSwitchedOff(JsonElement file, String because) {
@@ -399,12 +400,12 @@ class ErrandFileTest {
     }
 
     private static void assertSwitchedOff(ResourceLocation errand, JsonElement file, String because) {
-        Loaded loaded = ErrandSettingsLoader.load(Map.of(errand, file));
+        KindRead<ErrandFile> loaded = Errands.KIND.read(Map.of(errand, file));
 
-        assertTrue(loaded.works().isEmpty() && loaded.settings().isEmpty(), "still on");
+        assertTrue(loaded.values().isEmpty(), "still on");
         assertEquals(1, loaded.errors().size(), loaded.errors()::toString);
         assertTrue(loaded.errors().get(0).contains(because), loaded.errors().get(0));
-        assertTrue(loaded.errors().get(0).contains(errand.toString()) && loaded.errors().get(0).contains("switched off"),
+        assertTrue(loaded.errors().get(0).contains(errand.toString()) && loaded.errors().get(0).contains("is skipped"),
             loaded.errors().get(0));
     }
 
@@ -452,6 +453,6 @@ class ErrandFileTest {
 
     /** @return the file the data generator writes for playing music, to spoil */
     private static JsonObject playMusic() {
-        return ErrandFiles.all().get(WorkData.PLAY_MUSIC).deepCopy().getAsJsonObject();
+        return TestErrands.shippedFiles().get(WorkData.PLAY_MUSIC).deepCopy().getAsJsonObject();
     }
 }

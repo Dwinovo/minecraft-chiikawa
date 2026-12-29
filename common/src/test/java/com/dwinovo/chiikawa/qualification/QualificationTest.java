@@ -3,15 +3,23 @@ package com.dwinovo.chiikawa.qualification;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.dwinovo.chiikawa.data.PetTaskTypeData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.KindRead;
+import com.dwinovo.chiikawa.pack.KindSet;
+import com.dwinovo.chiikawa.task.PetTaskType;
+import com.dwinovo.chiikawa.task.PetTaskTypes;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -60,12 +68,18 @@ class QualificationTest {
             WEEDING, file("[0.4, 0.3, 0.22, 0.15, 0.08]", "[70, 18, 8, 3, 1, 0]"),
             new ResourceLocation("chiikawa", "broken"), JsonParser.parseString("{}"));
 
-        QualificationLoader.Loaded known = QualificationLoader.load(files, Set.of(WEEDING)::contains);
-        assertEquals(Set.of(WEEDING), known.qualifications().keySet());
+        DataKind<PetTaskType> tasks = PetTaskTypes.kind(job -> true);
+        DataKind<Qualification> licences = Qualifications.kind(tasks);
+        KindSet kinds = KindSet.of(PackType.SERVER_DATA, List.of(licences, tasks));
+        Map<ResourceLocation, JsonElement> slips = Map.of(WEEDING, PetTaskType.CODEC
+            .encodeStart(JsonOps.INSTANCE, PetTaskTypeData.all().get(PetTaskTypeData.WEEDING)).getOrThrow(false, org.junit.jupiter.api.Assertions::fail));
+
+        KindRead<Qualification> known = kinds.read(Map.of(licences, files, tasks, slips)).of(licences);
+        assertEquals(Set.of(WEEDING), known.values().keySet());
         assertEquals(1, known.errors().size());
         assertTrue(known.warnings().isEmpty());
 
-        QualificationLoader.Loaded unknown = QualificationLoader.load(files, task -> false);
+        KindRead<Qualification> unknown = kinds.read(Map.of(licences, files)).of(licences);
         assertEquals(1, unknown.warnings().size());
     }
 

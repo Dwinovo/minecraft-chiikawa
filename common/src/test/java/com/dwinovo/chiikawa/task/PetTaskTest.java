@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.data.WorkData;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.util.Map;
@@ -71,7 +72,7 @@ class PetTaskTest {
 
     @Test
     void loaderSkipsBrokenFilesAndWarnsAboutUnknownCapabilities() {
-        PetTaskTypeLoader.Loaded loaded = PetTaskTypeLoader.load(Map.of(
+        KindRead<PetTaskType> loaded = PetTaskTypes.kind(Set.of(FARMER)::contains).read(Map.of(
             id("good"), JsonParser.parseString("""
                 { "capability": "chiikawa:farmer", "counter": "chiikawa:weed", "icon": "minecraft:short_grass",
                   "amount": 8, "reward": "chiikawa:pet_task/good" }"""),
@@ -79,9 +80,9 @@ class PetTaskTest {
                 { "capability": "chiikawa:baker", "counter": "chiikawa:bake", "icon": "minecraft:cake",
                   "amount": 8, "reward": "chiikawa:pet_task/odd" }"""),
             id("broken"), JsonParser.parseString("{ \"capability\": \"chiikawa:farmer\" }")
-        ), Set.of(FARMER)::contains);
+        ));
 
-        assertEquals(Set.of(id("good"), id("odd")), loaded.types().keySet());
+        assertEquals(Set.of(id("good"), id("odd")), loaded.values().keySet());
         assertEquals(1, loaded.errors().size());
         // A counter no work reports is not judged here: which works there are is the errand files' to say.
         assertEquals(1, loaded.warnings().size());
