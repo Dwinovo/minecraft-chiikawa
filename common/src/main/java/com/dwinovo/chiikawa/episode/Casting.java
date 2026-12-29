@@ -5,7 +5,6 @@ import com.dwinovo.chiikawa.entity.brain.constraint.PetConstraints;
 import com.dwinovo.chiikawa.entity.brain.constraint.PetOwnership;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandCategory;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
-import com.dwinovo.chiikawa.init.InitMemory;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
