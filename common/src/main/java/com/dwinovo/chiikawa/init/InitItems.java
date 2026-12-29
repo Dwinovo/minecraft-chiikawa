@@ -17,12 +17,14 @@ import com.dwinovo.chiikawa.platform.Services;
 import java.util.function.Function;
 import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
@@ -70,6 +72,22 @@ public final class InitItems {
 
     public static final Supplier<Item> PET_BELL =
         registerItem("pet_bell", PetBellItem::new);
+
+    /**
+     * Saves a pet that has it in its backpack from death, once, see {@code PetGuards}. It is what a ribbon cookie leaves,
+     * and glints as vanilla's enchanted golden apple does.
+     */
+    public static final Supplier<Item> BLUE_RIBBON =
+        registerItem("blue_ribbon", properties -> new DescribedItem(properties.stacksTo(1)
+            .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)));
+    /** What a blue ribbon is once it has saved a pet: a thing to remember it by. */
+    public static final Supplier<Item> SPENT_BLUE_RIBBON =
+        registerItem("spent_blue_ribbon", DescribedItem::new);
+    /** A cookie in a bag tied with a blue ribbon: eating it leaves the ribbon, as a stew leaves its bowl. */
+    public static final Supplier<Item> RIBBON_COOKIE =
+        registerItem("ribbon_cookie", properties -> new Item(properties.stacksTo(16)
+            .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.1F).build())
+            .usingConvertsTo(BLUE_RIBBON.get())));
 
     /** Hold to blow: the pets nearby take the order it is set to; sneak-use to change the order. */
     public static final Supplier<Item> WHISTLE_CANDY =

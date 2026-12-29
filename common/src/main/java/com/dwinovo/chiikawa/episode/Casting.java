@@ -5,8 +5,8 @@ import com.dwinovo.chiikawa.entity.brain.constraint.PetConstraints;
 import com.dwinovo.chiikawa.entity.brain.constraint.PetOwnership;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandCategory;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandView;
 import com.dwinovo.chiikawa.init.InitMemory;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Who may play which role with whom. Asked by the sensor when a pet looks around, and again by the pet's view as it
@@ -48,6 +49,20 @@ public final class Casting {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * The cast of an episode that something which happened to a pet sets off: that pet has the lead, which it is not
+     * asked for and need not be idle to get, since it takes it up when it can; the others are cast as they are for any
+     * episode, from those it can see.
+     *
+     * @param lead the pet it happened to
+     * @return a pet for every role, or nothing if the lead cannot play its own or one of the others has nobody
+     */
+    public static Optional<Map<String, AbstractPet>> around(ResourceLocation id, EpisodeDefinition definition,
+            AbstractPet lead, long gameTime) {
+        return open(lead) && takes(definition, definition.trigger().lead(), lead)
+            ? fill(id, definition, lead, seenBy(lead), gameTime) : Optional.empty();
     }
 
     /** @return whether the pets an episode was thought of with would still play it */
@@ -98,10 +113,22 @@ public final class Casting {
         return permitted && !resting && !taken && (running.isEmpty() || askPriority > running.getAsInt());
     }
 
-    /** Whether a pet of this kind, with what it has on it, can play the role. */
+    /**
+     * Whether a pet of this kind, with what it has on it, can play the role: every part of it is asked in turn, and what
+     * an earlier one gets the pet counts for the later ones.
+     */
     private static boolean takes(EpisodeDefinition definition, String role, AbstractPet pet) {
-        return definition.role(role).rank(typeOf(pet)).isPresent()
-            && definition.partsOf(role).stream().allMatch(part -> part.able(pet));
+        if (definition.role(role).rank(typeOf(pet)).isEmpty()) {
+            return false;
+        }
+        List<ItemStack> provided = new ArrayList<>();
+        for (EpisodePart part : definition.partsOf(role)) {
+            if (!part.able(pet, provided)) {
+                return false;
+            }
+            part.provides().ifPresent(provided::add);
+        }
+        return true;
     }
 
     /** @return a pet for every role, the lead included, or nothing if one of them has nobody */
@@ -135,23 +162,26 @@ public final class Casting {
     private static List<AbstractPet> seenBy(AbstractPet pet) {
         return pet.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .map(visible -> {
-                java.util.List<AbstractPet> pets = new java.util.ArrayList<>();
+                List<AbstractPet> pets = new ArrayList<>();
                 for (LivingEntity entity : visible.findAll(other -> other instanceof AbstractPet)) {
                     pets.add((AbstractPet) entity);
                 }
-                return (List<AbstractPet>) pets;
+                return pets;
             }).orElse(List.of());
     }
 
+    /** Its owner lets it play, and it has a place in no episode. */
+    private static boolean open(AbstractPet pet) {
+        return PetConstraints.allows(pet, PetOwnership.of(pet), ErrandCategory.SOCIAL)
+            && pet.getMind().errands().seat().isEmpty();
+    }
+
     /**
-     * Free to be asked: its owner lets it play, it has said yes to nobody, and it is only pottering about. A pet at work is
-     * never pulled off it for an episode.
+     * Free to be asked: open to it, and only pottering about. A pet at work is never pulled off it to be asked into an
+     * episode.
      */
     private static boolean free(AbstractPet pet) {
-        ErrandView errands = pet.getMind().errands();
-        return PetConstraints.allows(pet, PetOwnership.of(pet), ErrandCategory.SOCIAL)
-            && errands.seat().isEmpty()
-            && errands.isOn(ErrandIds.WANDER);
+        return open(pet) && pet.getMind().errands().isOn(ErrandIds.WANDER);
     }
 
     private static Holder<EntityType<?>> typeOf(AbstractPet pet) {

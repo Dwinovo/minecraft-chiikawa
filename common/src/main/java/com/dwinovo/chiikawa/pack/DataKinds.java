@@ -1,6 +1,7 @@
 package com.dwinovo.chiikawa.pack;
 
 import com.dwinovo.chiikawa.camera.CameraSettings;
+import com.dwinovo.chiikawa.entity.GuardSettings;
 import com.dwinovo.chiikawa.entity.brain.constraint.AnchorSettings;
 import com.dwinovo.chiikawa.entity.brain.errand.Errands;
 import com.dwinovo.chiikawa.entity.brain.errand.remark.PetRemarks;
@@ -32,6 +33,7 @@ public final class DataKinds {
         AnchorSettings.KIND,
         PetSpawns.KIND,
         WildSettings.KIND,
+        GuardSettings.KIND,
         PetVoices.KIND,
         PetRemarks.KIND,
         PetTaskTypes.KIND,

@@ -93,6 +93,8 @@ public final class LanguageData {
                     "%s没有回应，可能已经不在原来的地方了");
             addShopScreenTranslations(adder, "商店", "买%s", "卖%s", "今天什么都不卖",
                     "上一页", "下一页");
+            addRibbonTranslations(adder, "丝带饼干", "蓝丝带", "放在宠物背包里，能护住它一次",
+                "守护过的蓝丝带", "它曾护住过一只宠物");
             addIntentNameTranslations(adder, "跟着你", "坐着", "闲逛", "拾取物品", "去领工作牌",
                 "收割", "种地", "存放收获", "拔草", "采蘑菇", "讨伐", "射箭讨伐", "演奏", "去买东西", "送礼物");
             addCombatTranslations(adder, "巡逻讨伐", "巡逻讨伐", "自卫", "躲开",
@@ -171,11 +173,13 @@ public final class LanguageData {
             addVoiceLines(adder, "furuhonya", VoiceMoment.IDLE, "蟹蟹");
             addVoiceLines(adder, "chiikawa", VoiceMoment.CLUNG_TO, "不要！！");
             addVoiceLines(adder, "chiikawa", VoiceMoment.TREATED, "哇……！");
+            addVoiceLines(adder, "chiikawa", VoiceMoment.TREAT, "嗯……！");
             addVoiceLines(adder, "chiikawa", VoiceMoment.GIVEN_COFFEE, "哇……");
             addVoiceLines(adder, "chiikawa", VoiceMoment.LISTEN, "哇……");
             addVoiceLines(adder, "hachiware", VoiceMoment.CLUNG_TO, "诶，怎么了怎么了！？");
             addVoiceLines(adder, "hachiware", VoiceMoment.CRAB_GREETING, "蟹蟹～！");
             addVoiceLines(adder, "hachiware", VoiceMoment.TREATED, "谢谢老师！！");
+            addVoiceLines(adder, "hachiware", VoiceMoment.CONGRATULATED, "诶！？给我的吗……谢谢！！");
             addVoiceLines(adder, "hachiware", VoiceMoment.GIVEN_COFFEE, "谢谢～！");
             addVoiceLines(adder, "hachiware", VoiceMoment.LISTEN, "好好听啊！");
             addVoiceLines(adder, "usagi", VoiceMoment.CLUNG_TO, "哈啊？");
@@ -340,6 +344,8 @@ public final class LanguageData {
                     "%sから返事がない。もとの場所にはもういないかもしれない");
             addShopScreenTranslations(adder, "お店", "買う %s", "売る %s", "今日は売り物がありません",
                     "前のページ", "次のページ");
+            addRibbonTranslations(adder, "リボンクッキー", "青いリボン", "ペットのリュックに入れておくと、一度だけ守ってくれる",
+                "守ってくれた青いリボン", "かつて一匹のペットを守った");
             addIntentNameTranslations(adder, "あなたについていく", "おすわり中", "ぶらぶら", "アイテムを拾う", "仕事カードを取りに行く",
                 "収穫", "種まき", "収穫物をしまう", "草むしり", "キノコ採り", "討伐", "敵を弓で射る", "演奏", "お買い物", "プレゼントを渡す");
             addCombatTranslations(adder, "見回って討伐", "見回って討伐", "身を守る", "逃げる",
@@ -418,11 +424,13 @@ public final class LanguageData {
             addVoiceLines(adder, "furuhonya", VoiceMoment.IDLE, "カニ");
             addVoiceLines(adder, "chiikawa", VoiceMoment.CLUNG_TO, "ヤダッ!!");
             addVoiceLines(adder, "chiikawa", VoiceMoment.TREATED, "ワァ…!");
+            addVoiceLines(adder, "chiikawa", VoiceMoment.TREAT, "ン…!");
             addVoiceLines(adder, "chiikawa", VoiceMoment.GIVEN_COFFEE, "ワァ…");
             addVoiceLines(adder, "chiikawa", VoiceMoment.LISTEN, "ワァ…");
             addVoiceLines(adder, "hachiware", VoiceMoment.CLUNG_TO, "えっ、なになに!?");
             addVoiceLines(adder, "hachiware", VoiceMoment.CRAB_GREETING, "カニ〜!");
             addVoiceLines(adder, "hachiware", VoiceMoment.TREATED, "ありがとうございます、先生!!");
+            addVoiceLines(adder, "hachiware", VoiceMoment.CONGRATULATED, "えっ！？くれるの……ありがとう！！");
             addVoiceLines(adder, "hachiware", VoiceMoment.GIVEN_COFFEE, "ありがと〜!");
             addVoiceLines(adder, "hachiware", VoiceMoment.LISTEN, "いい曲じゃん!");
             addVoiceLines(adder, "usagi", VoiceMoment.CLUNG_TO, "ハァ？");
@@ -590,6 +598,8 @@ public final class LanguageData {
                     "%s não respondeu; talvez não esteja mais onde estava");
             addShopScreenTranslations(adder, "Loja", "Comprar %s", "Vender %s", "Nada à venda hoje",
                     "Página anterior", "Próxima página");
+            addRibbonTranslations(adder, "Biscoito com Fita", "Fita Azul", "Na mochila de um pet, salva a vida dele uma vez",
+                "Fita Azul que Protegeu", "Já salvou a vida de um pet");
             addIntentNameTranslations(adder, "Seguindo você", "Sentando", "Passeando", "Pegando um item",
                 "Buscando uma ficha", "Colhendo", "Plantando", "Guardando colheita", "Capinando", "Colhendo cogumelos",
                 "Lutando", "Atirando em monstro", "Se apresentando", "Fazendo compras", "Trazendo presente");
@@ -670,11 +680,13 @@ public final class LanguageData {
             addVoiceLines(adder, "furuhonya", VoiceMoment.IDLE, "Caranguejo");
             addVoiceLines(adder, "chiikawa", VoiceMoment.CLUNG_TO, "Nooo!!");
             addVoiceLines(adder, "chiikawa", VoiceMoment.TREATED, "Wah...!");
+            addVoiceLines(adder, "chiikawa", VoiceMoment.TREAT, "Mm...!");
             addVoiceLines(adder, "chiikawa", VoiceMoment.GIVEN_COFFEE, "Wah...");
             addVoiceLines(adder, "chiikawa", VoiceMoment.LISTEN, "Wah...");
             addVoiceLines(adder, "hachiware", VoiceMoment.CLUNG_TO, "Hã, o que foi!?");
             addVoiceLines(adder, "hachiware", VoiceMoment.CRAB_GREETING, "Caranguejo~!");
             addVoiceLines(adder, "hachiware", VoiceMoment.TREATED, "Agradeço, Sensei!!");
+            addVoiceLines(adder, "hachiware", VoiceMoment.CONGRATULATED, "Hã!? Pra mim...? Valeu!!");
             addVoiceLines(adder, "hachiware", VoiceMoment.GIVEN_COFFEE, "Valeu~!");
             addVoiceLines(adder, "hachiware", VoiceMoment.LISTEN, "Que música!");
             addVoiceLines(adder, "usagi", VoiceMoment.CLUNG_TO, "Haah?");
@@ -839,6 +851,8 @@ public final class LanguageData {
                     "%s(은)는 대답이 없어. 원래 있던 곳에 없을지도 몰라");
             addShopScreenTranslations(adder, "상점", "%s 사기", "%s 팔기", "오늘은 파는 게 없어",
                     "이전 페이지", "다음 페이지");
+            addRibbonTranslations(adder, "리본 쿠키", "파란 리본", "펫의 가방에 넣어 두면 한 번 지켜 줘",
+                "지켜 준 파란 리본", "펫 한 마리를 지켜 준 적이 있어");
             addIntentNameTranslations(adder, "너를 따라가는 중", "앉아 있기", "어슬렁", "물건 줍기",
                 "전표 받으러 가기", "수확", "심기", "수확물 넣기", "잡초 뽑기", "버섯 따기",
                 "토벌", "몬스터에게 활 쏘기", "연주", "쇼핑", "선물 전달");
@@ -919,11 +933,13 @@ public final class LanguageData {
             addVoiceLines(adder, "furuhonya", VoiceMoment.IDLE, "카니");
             addVoiceLines(adder, "chiikawa", VoiceMoment.CLUNG_TO, "싫어!!");
             addVoiceLines(adder, "chiikawa", VoiceMoment.TREATED, "와아...!");
+            addVoiceLines(adder, "chiikawa", VoiceMoment.TREAT, "응...!");
             addVoiceLines(adder, "chiikawa", VoiceMoment.GIVEN_COFFEE, "와아...");
             addVoiceLines(adder, "chiikawa", VoiceMoment.LISTEN, "와아...");
             addVoiceLines(adder, "hachiware", VoiceMoment.CLUNG_TO, "어, 뭐야 뭐야!?");
             addVoiceLines(adder, "hachiware", VoiceMoment.CRAB_GREETING, "카니~!");
             addVoiceLines(adder, "hachiware", VoiceMoment.TREATED, "감사합니다, 선생님!!");
+            addVoiceLines(adder, "hachiware", VoiceMoment.CONGRATULATED, "엇!? 나한테 주는 거야……? 고마워!!");
             addVoiceLines(adder, "hachiware", VoiceMoment.GIVEN_COFFEE, "고마워~!");
             addVoiceLines(adder, "hachiware", VoiceMoment.LISTEN, "좋은 곡이잖아!");
             addVoiceLines(adder, "usagi", VoiceMoment.CLUNG_TO, "하아?");
@@ -1091,6 +1107,8 @@ public final class LanguageData {
                     "%s did not answer; it may no longer be where it was");
             addShopScreenTranslations(adder, "Shop", "Buy %s", "Sell %s", "Nothing for sale today",
                     "Previous page", "Next page");
+            addRibbonTranslations(adder, "Ribbon Cookie", "Blue Ribbon", "Kept in a pet's backpack, it saves the pet once",
+                "Spent Blue Ribbon", "It once saved a pet");
             addIntentNameTranslations(adder, "Following you", "Sitting", "Wandering", "Picking up an item",
                 "Fetching a slip", "Harvesting", "Planting", "Storing the harvest", "Pulling weeds", "Picking mushrooms",
                 "Fighting", "Shooting a monster", "Performing", "Out shopping", "Bringing a present");
@@ -1171,11 +1189,13 @@ public final class LanguageData {
             addVoiceLines(adder, "furuhonya", VoiceMoment.IDLE, "Crab");
             addVoiceLines(adder, "chiikawa", VoiceMoment.CLUNG_TO, "Nooo!!");
             addVoiceLines(adder, "chiikawa", VoiceMoment.TREATED, "Wah...!");
+            addVoiceLines(adder, "chiikawa", VoiceMoment.TREAT, "Mm...!");
             addVoiceLines(adder, "chiikawa", VoiceMoment.GIVEN_COFFEE, "Wah...");
             addVoiceLines(adder, "chiikawa", VoiceMoment.LISTEN, "Wah...");
             addVoiceLines(adder, "hachiware", VoiceMoment.CLUNG_TO, "Huh, what is it!?");
             addVoiceLines(adder, "hachiware", VoiceMoment.CRAB_GREETING, "Crab~!");
             addVoiceLines(adder, "hachiware", VoiceMoment.TREATED, "Thank you, Sensei!!");
+            addVoiceLines(adder, "hachiware", VoiceMoment.CONGRATULATED, "Huh!? For me...? Thank you!!");
             addVoiceLines(adder, "hachiware", VoiceMoment.GIVEN_COFFEE, "Thanks~!");
             addVoiceLines(adder, "hachiware", VoiceMoment.LISTEN, "What a song!");
             addVoiceLines(adder, "usagi", VoiceMoment.CLUNG_TO, "Haah?");
@@ -1593,6 +1613,16 @@ public final class LanguageData {
         adder.add("intent.chiikawa.sweets_stare", sweetsStare);
         adder.add("intent.chiikawa.sword_practice", swordPractice);
         adder.add("intent.chiikawa.greet_owner", greetOwner);
+    }
+
+    /** The ribbon cookie and the ribbons, with the line under each ribbon saying what it is. */
+    private static void addRibbonTranslations(Adder adder, String ribbonCookie, String blueRibbon, String blueRibbonTip,
+            String spentBlueRibbon, String spentBlueRibbonTip) {
+        adder.add("item.chiikawa.ribbon_cookie", ribbonCookie);
+        adder.add("item.chiikawa.blue_ribbon", blueRibbon);
+        adder.add("tooltip.chiikawa.blue_ribbon", blueRibbonTip);
+        adder.add("item.chiikawa.spent_blue_ribbon", spentBlueRibbon);
+        adder.add("tooltip.chiikawa.spent_blue_ribbon", spentBlueRibbonTip);
     }
 
     /** Names of what a pet may be doing, shown in its backpack; one per errand. */
