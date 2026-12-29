@@ -1193,6 +1193,14 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         this.entityData.set(RULES, tag.getCompoundOrEmpty("Rules"));
     }
 
+    /** Puts the stack in the pet's pockets, and what does not fit on the ground at its feet. Server side. */
+    public void stowOrDrop(ItemStack stack) {
+        ItemStack left = pockets.stow(stack);
+        if (!left.isEmpty()) {
+            spawnAtLocation((ServerLevel) level(), left);
+        }
+    }
+
     /** @return the present this pet has in mind for its owner, if it has one */
     public GiftIntentions giftIntentions() {
         return giftIntentions;

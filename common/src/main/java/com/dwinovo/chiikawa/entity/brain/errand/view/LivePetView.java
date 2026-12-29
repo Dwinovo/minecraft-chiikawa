@@ -27,6 +27,7 @@ import com.dwinovo.chiikawa.music.Playable;
 import com.dwinovo.chiikawa.music.PlaybackMode;
 import com.dwinovo.chiikawa.music.ServerMusicSystem;
 import com.dwinovo.chiikawa.qualification.PetExams;
+import com.dwinovo.chiikawa.shop.NearestShop;
 import com.dwinovo.chiikawa.shop.ShopBasket;
 import com.dwinovo.chiikawa.shop.Wallet;
 import com.dwinovo.chiikawa.task.PetTask;
@@ -449,13 +450,10 @@ public final class LivePetView implements PetView {
      * so it only reads: the choosing of what to buy happens again at the counter.
      */
     private Optional<GlobalPos> findShopWorthVisiting() {
-        Level level = pet.level();
-        return pet.getBrain().getMemory(InitMemory.NEAREST_SHOP.get())
-            .filter(level::isLoaded)
-            .flatMap(pos -> level.getBlockEntity(pos, InitBlockEntities.SHOP.get()))
+        return NearestShop.of(pet)
             .filter(shop -> ShopBasket.wantsAnything(personality(), shop.catalog(),
                 Wallet.count(pet.getBackpack()), ShopBasket.carriedIn(pet.getBackpack())))
-            .map(shop -> GlobalPos.of(level.dimension(), shop.getBlockPos()));
+            .map(shop -> GlobalPos.of(pet.level().dimension(), shop.getBlockPos()));
     }
 
     /**
