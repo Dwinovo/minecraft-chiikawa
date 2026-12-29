@@ -4,7 +4,7 @@ import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.anim.PetReaction;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.init.InitTag;
-import com.dwinovo.chiikawa.social.Beat;
+import com.dwinovo.chiikawa.beat.Beat;
 import com.dwinovo.chiikawa.social.PetInteraction;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import java.util.Arrays;
