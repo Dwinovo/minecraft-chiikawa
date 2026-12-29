@@ -1,17 +1,22 @@
 package com.dwinovo.chiikawa.gametest;
 
 import static com.dwinovo.chiikawa.gametest.GameTestKit.NOON;
+import static com.dwinovo.chiikawa.gametest.GameTestKit.addSong;
 import static com.dwinovo.chiikawa.gametest.GameTestKit.player;
+import static com.dwinovo.chiikawa.gametest.GameTestKit.readySong;
 import static com.dwinovo.chiikawa.gametest.GameTestKit.settleWorld;
 
 import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetDirective;
 import com.dwinovo.chiikawa.entity.PetRecall;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.fleeting.FleetingFriend;
+import com.dwinovo.chiikawa.init.InitDataComponents;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.init.InitItems;
+import com.dwinovo.chiikawa.music.MusicBoxSelection;
+import com.dwinovo.chiikawa.music.ServerMusicLibrary;
+import com.dwinovo.chiikawa.music.ServerMusicSystem;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,6 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -44,7 +50,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class FleetingGameTests {
     private static final String BATCH = "chiikawa_fleeting";
-    private static final String WATCH_BATCH = "chiikawa_fleeting_watch";
+    private static final String MUSIC_BATCH = "chiikawa_fleeting_music";
     private static final String DAWN_BATCH = "chiikawa_fleeting_dawn";
     private static final String SLEEP_BATCH = "chiikawa_fleeting_sleep";
     private static final int STAND = 2;
@@ -57,6 +63,9 @@ public final class FleetingGameTests {
     private static final int SETTLED = 50;
     /** More ice pops than it takes for a split's chance to come up, or to miss: at a fifth, never in this many. */
     private static final int ROLLS = 100;
+    /** A song is imported off the server thread, in its own time, while a test server ticks as fast as it can. */
+    private static final int IMPORT_TICKS = 100000;
+    private static final String SONG = "chiikawa_gametest_fleeting";
     /** A few seconds short of sunrise. */
     private static final long BEFORE_SUNRISE = 23800L;
 
@@ -77,8 +86,8 @@ public final class FleetingGameTests {
         settleWorld(level, Difficulty.NORMAL, NOON);
     }
 
-    @BeforeBatch(batch = WATCH_BATCH)
-    public static void settleToWatch(ServerLevel level) {
+    @BeforeBatch(batch = MUSIC_BATCH)
+    public static void settleForMusic(ServerLevel level) {
         settleWorld(level, Difficulty.NORMAL, NOON);
     }
 
@@ -177,29 +186,32 @@ public final class FleetingGameTests {
             .thenSucceed();
     }
 
-    /** Hachiware comes over to watch its owner work, and claps: that is fun, and the friend that is its fun goes back. */
-    @GameTest(template = "floor16", batch = WATCH_BATCH, timeoutTicks = 600)
-    public static void a_pastime_takes_back_the_fun_one(GameTestHelper helper) {
-        ServerPlayer owner = player(helper);
-        BlockPos across = helper.absolutePos(new BlockPos(12, STAND, 12));
-        owner.teleportTo(across.getX() + 0.5, across.getY(), across.getZ() + 0.5);
-        AbstractPet hachiware = GameTestKit.pet(helper, InitEntity.HACHIWARE_PET.get(), HERE, false);
-        hachiware.tame(owner);
-        hachiware.setPetDirective(PetDirective.FREE);
-        GameTestKit.putOff(hachiware, ErrandIds.SHOP);
-        split(helper, hachiware, owner);
-        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
-        // Work begins only once the friends have been out a while, so that the first clap can take one back.
-        helper.onEachTick(() -> {
-            if (helper.getTick() > SETTLED) {
-                owner.swing(InteractionHand.MAIN_HAND);
-            }
-        });
+    /** Given a music box, Hachiware plays: that is fun, and the friend that is its fun goes back. */
+    @GameTest(template = "floor16", batch = MUSIC_BATCH, timeoutTicks = IMPORT_TICKS)
+    public static void playing_music_takes_back_the_fun_one(GameTestHelper helper) {
+        ServerMusicLibrary library = ServerMusicSystem.library(helper.getLevel().getServer());
+        addSong(library, SONG, 1);
+        Player owner = player(helper);
+        AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
 
-        helper.succeedWhen(() -> {
-            assertFriends(helper, hachiware, Set.of(JOY, ANGER, SORROW));
-            assertDyes(helper, Set.of(FUN));
-        });
+        helper.startSequence()
+            .thenWaitUntil(() -> helper.assertTrue(readySong(library, SONG).isPresent(), "the song was never imported"))
+            .thenExecute(() -> split(helper, hachiware, owner))
+            .thenExecuteAfter(SETTLED, () -> {
+                assertFriends(helper, hachiware, ALL);
+                ItemStack box = new ItemStack(InitItems.MUSIC_BOX.get());
+                box.set(InitDataComponents.MUSIC_BOX_SELECTION.get(),
+                    new MusicBoxSelection(readySong(library, SONG).orElseThrow().trackId(), SONG, 1));
+                hachiware.setItemSlot(EquipmentSlot.MAINHAND, box);
+                // A pet at heel does no work, and playing is work.
+                hachiware.setPetDirective(PetDirective.FREE);
+                hachiware.setNoAi(false);
+            })
+            .thenWaitUntil(() -> {
+                assertFriends(helper, hachiware, Set.of(JOY, ANGER, SORROW));
+                assertDyes(helper, Set.of(FUN));
+            })
+            .thenSucceed();
     }
 
     /** Killed, a friend leaves its dye, the once. */
@@ -242,11 +254,12 @@ public final class FleetingGameTests {
         AbstractPet hachiware = still(helper, InitEntity.HACHIWARE_PET.get(), owner);
         split(helper, hachiware, owner);
         BlockPos yonder = helper.absolutePos(new BlockPos(30, STAND, 30));
-        owner.teleportTo(yonder.getX() + 0.5, yonder.getY(), yonder.getZ() + 0.5);
 
         helper.startSequence()
             .thenExecuteAfter(SOON, () -> {
                 assertFriends(helper, hachiware, ALL);
+                // The bell at once: left far off, a pet at heel is soon called over without it.
+                owner.teleportTo(yonder.getX() + 0.5, yonder.getY(), yonder.getZ() + 0.5);
                 PetRecall.ring(owner);
             })
             .thenExecuteAfter(SOON, () -> assertFriends(helper, hachiware, Set.of()))

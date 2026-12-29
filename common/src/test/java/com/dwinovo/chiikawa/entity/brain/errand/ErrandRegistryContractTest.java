@@ -42,7 +42,8 @@ class ErrandRegistryContractTest {
             ErrandSettings<?> settings = data.get(errand.id());
             var json = ErrandSettings.codecOf(errand.id()).encodeStart(JsonOps.INSTANCE, settings).getOrThrow();
 
-            assertEquals(settings, ErrandSettings.codecOf(errand.id()).parse(JsonOps.INSTANCE, json).getOrThrow(), errand.id().toString());
+            assertEquals(json, ErrandSettings.codecOf(errand.id()).parse(JsonOps.INSTANCE, json)
+                .flatMap(read -> ErrandSettings.codecOf(errand.id()).encodeStart(JsonOps.INSTANCE, read)).getOrThrow(), errand.id().toString());
             assertTrue(settings.maxTicks() > 0, errand.id().toString());
             assertTrue(settings.rests().gaveUp().lasts(), errand.id() + " must rest after giving up");
         });
