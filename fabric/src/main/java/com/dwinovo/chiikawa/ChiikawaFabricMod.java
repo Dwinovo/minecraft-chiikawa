@@ -1,5 +1,6 @@
 package com.dwinovo.chiikawa;
 
+import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.pack.DataKinds;
 import net.fabricmc.api.ModInitializer;
 import com.dwinovo.chiikawa.command.ChiikawaDebugCommand;
@@ -80,6 +81,7 @@ public class ChiikawaFabricMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(PetFollowKeeper::tickServer);
         ServerTickEvents.END_SERVER_TICK.register(PetRecall::tickServer);
         ServerTickEvents.END_SERVER_TICK.register(PhotoSystem::tickServer);
+        ServerTickEvents.END_SERVER_TICK.register(Episodes::tickServer);
         ServerLifecycleEvents.SERVER_STOPPED.register(ServerMusicSystem::stopServer);
         ServerLifecycleEvents.SERVER_STOPPED.register(PhotoSystem::stopServer);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> SettingsServerPacketHandler.sync(handler.getPlayer()));

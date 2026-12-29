@@ -4,7 +4,6 @@ import com.dwinovo.chiikawa.entity.anim.PetAction;
 import com.dwinovo.chiikawa.entity.anim.PetReaction;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Cue;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import java.util.ArrayList;
@@ -142,10 +141,6 @@ public final class FakeHandle implements Handle {
 
     @Override
     public void reportWork(Identifier counter, int amount) {
-    }
-
-    @Override
-    public void post(AbstractPet other, Message message) {
     }
 
     @Override

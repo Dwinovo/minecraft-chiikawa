@@ -1,12 +1,12 @@
 package com.dwinovo.chiikawa.entity.brain.errand;
 
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.InvitationDesk;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Executor;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Running;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepTag;
+import com.dwinovo.chiikawa.episode.EpisodeSeat;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -18,21 +18,8 @@ public interface ErrandView {
     /** @return the errand the pet is on, with its plan and the step it is at */
     Optional<Running> running();
 
-    /**
-     * @param now the current game time
-     * @return the invitation to play a scene that the pet has said yes to, until the scene is over or the invitation
-     *         runs out
-     */
-    Optional<InvitationDesk.Engagement> engagement(long now);
-
-    /**
-     * @param now the current game time
-     * @return the pet that has asked this one to play a scene and been answered yes, until the scene
-     *         is over or the invitation runs out
-     */
-    default Optional<UUID> engagedWith(long now) {
-        return engagement(now).map(InvitationDesk.Engagement::initiator);
-    }
+    /** @return the pet's place in an episode under way, which it has taken or said yes to, until that is over */
+    Optional<EpisodeSeat> seat();
 
     /** @return the id of the errand the pet is on */
     default Optional<Identifier> errand() {
@@ -64,13 +51,9 @@ public interface ErrandView {
         return has(StepTag.PLAYING_MUSIC);
     }
 
-    /**
-     * @param now the current game time
-     * @return whether the pet is on a scene with another pet, going over to play it or playing along, or has said yes to
-     *         one and is about to
-     */
-    default boolean social(long now) {
-        return engagedWith(now).isPresent()
+    /** @return whether the pet is in an episode, or on the way into one */
+    default boolean social() {
+        return seat().isPresent()
             || errand().map(Errands::get).filter(type -> type.category() == ErrandCategory.SOCIAL).isPresent();
     }
 
@@ -78,8 +61,8 @@ public interface ErrandView {
         return running().filter(running -> running.tags().contains(tag)).isPresent();
     }
 
-    /** @return the view of a pet whose errands the executor runs and whose invitations the desk answers */
-    static ErrandView of(Executor executor, InvitationDesk desk) {
+    /** @return the view of a pet whose errands the executor runs and whose place in an episode the mind holds */
+    static ErrandView of(Executor executor, Supplier<Optional<EpisodeSeat>> seat) {
         return new ErrandView() {
             @Override
             public Optional<Running> running() {
@@ -87,8 +70,8 @@ public interface ErrandView {
             }
 
             @Override
-            public Optional<InvitationDesk.Engagement> engagement(long now) {
-                return desk.engagement(now);
+            public Optional<EpisodeSeat> seat() {
+                return seat.get();
             }
         };
     }

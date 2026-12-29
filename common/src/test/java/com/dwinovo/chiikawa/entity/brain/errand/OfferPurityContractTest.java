@@ -54,7 +54,7 @@ class OfferPurityContractTest {
     private static List<?> snapshot(PetView view) {
         return List.of(view.pos(), view.phase(), view.ownership(), view.personality(), view.anchor(), view.follow(),
             view.targets(), view.slip(), view.ownerPos(), view.eager(), view.offeringBoard(), view.shopWorthVisiting(),
-            view.socialIdea(), view.engagement(),
+            view.encounter(), view.roleCall(),
             view.carryingGift(), view.gift(), view.ownerBedside(), view.attackCoolingDown(), view.hasArrows(), view.hasSeeds(),
             view.playable(false), view.playable(true), view.examToSit(), view.resultsDesk(), view.seatedAtExam(),
             view.whistleHeard(), view.photo());
