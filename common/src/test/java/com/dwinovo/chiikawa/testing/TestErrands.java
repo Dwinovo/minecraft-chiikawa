@@ -2,22 +2,28 @@ package com.dwinovo.chiikawa.testing;
 
 import com.dwinovo.chiikawa.data.ErrandFiles;
 import com.dwinovo.chiikawa.entity.brain.errand.Check;
+import com.dwinovo.chiikawa.entity.brain.errand.ErrandFile;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandType;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettingsLoader;
 import com.dwinovo.chiikawa.entity.brain.errand.Errands;
 import com.dwinovo.chiikawa.entity.brain.errand.Offer;
 import com.dwinovo.chiikawa.entity.brain.errand.Offers;
 import com.dwinovo.chiikawa.entity.brain.errand.Plan;
 import com.dwinovo.chiikawa.entity.brain.errand.view.PetView;
+import com.dwinovo.chiikawa.pack.KindRead;
+import com.google.gson.JsonElement;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 
 /**
  * The errands and their settings a game has once its data packs are loaded, for a test that decides without a
- * server: the ones the mod ships, as the data generator writes them, read by the loader a game reads them with.
+ * server: the ones the mod ships, as the data generator writes them, read as a game reads them.
  * And the errands asked what they offer with those settings' tuning, for a test that asks one question of one errand.
  */
 public final class TestErrands {
@@ -28,11 +34,24 @@ public final class TestErrands {
     public static void load() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        ErrandSettingsLoader.Loaded loaded = ErrandSettingsLoader.load(ErrandFiles.all());
-        if (!loaded.errors().isEmpty() || !loaded.warnings().isEmpty()) {
-            throw new IllegalStateException("The shipped errand files do not load: " + loaded.errors() + loaded.warnings());
+        KindRead<ErrandFile> read = Errands.KIND.read(shippedFiles());
+        if (!read.errors().isEmpty() || !read.warnings().isEmpty()) {
+            throw new IllegalStateException("The shipped errand files do not load: " + read.errors() + read.warnings());
         }
-        loaded.install();
+        Errands.KIND.slot().replace(read.values());
+    }
+
+    /** @return the JSON of each shipped errand file, as the data generator writes it, by the id of the errand */
+    public static Map<Identifier, JsonElement> shippedFiles() {
+        Map<Identifier, JsonElement> files = new TreeMap<>();
+        ErrandFiles.all().forEach((id, file) -> files.put(id, ErrandFile.FORMAT.write(id, file)));
+        return files;
+    }
+
+    /** @return the ids of the errands among these that are works */
+    public static Set<Identifier> works(KindRead<ErrandFile> read) {
+        return read.values().entrySet().stream().filter(file -> file.getValue().work().isPresent())
+            .map(Map.Entry::getKey).collect(Collectors.toSet());
     }
 
     /** @return the errand with this id */

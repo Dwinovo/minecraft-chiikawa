@@ -8,9 +8,10 @@ import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.spawn.WildSettings;
-import java.util.Optional;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -80,12 +81,12 @@ public final class LeavingGameTests {
     public static void with_no_settings_no_wild_pet_leaves(GameTestHelper helper) {
         player(helper);
         AbstractPet pet = spawned(helper, EntitySpawnReason.NATURAL);
-        Optional<WildSettings> before = WildSettings.current();
+        Map<Identifier, WildSettings> before = WildSettings.KIND.slot().all();
         try {
-            WildSettings.replace(Optional.empty());
+            WildSettings.KIND.slot().replace(Map.of());
             helper.assertFalse(checkedFar(pet, AGES), "a wild pet left with no settings to say when");
         } finally {
-            WildSettings.replace(before);
+            WildSettings.KIND.slot().replace(before);
             pet.discard();
         }
         helper.succeed();

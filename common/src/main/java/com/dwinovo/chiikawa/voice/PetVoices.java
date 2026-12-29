@@ -1,6 +1,8 @@
 package com.dwinovo.chiikawa.voice;
 
-import java.util.Map;
+import com.dwinovo.chiikawa.data.PetVoiceData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
@@ -10,7 +12,11 @@ import net.minecraft.world.entity.EntityType;
  * replaced as a whole on every data pack (re)load.
  */
 public final class PetVoices {
-    private static volatile Map<Identifier, PetVoice> byEntity = Map.of();
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<PetVoice> KIND = DataKind
+        .serverData("voice", "pet_voice", FileFormat.of(PetVoice.CODEC))
+        .defaults(PetVoiceData::all)
+        .build();
 
     private PetVoices() {
     }
@@ -24,10 +30,6 @@ public final class PetVoices {
     }
 
     static PetVoice get(Identifier entityId) {
-        return byEntity.getOrDefault(entityId, PetVoice.SILENT);
-    }
-
-    static void replaceAll(Map<Identifier, PetVoice> voices) {
-        byEntity = Map.copyOf(voices);
+        return KIND.slot().get(entityId).orElse(PetVoice.SILENT);
     }
 }
