@@ -20,8 +20,8 @@ import com.dwinovo.chiikawa.client.screen.PetBackpackScreen;
 import com.dwinovo.chiikawa.init.InitBlockEntities;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.init.InitMenu;
-import com.dwinovo.chiikawa.manual.ManualLoader;
 import com.dwinovo.chiikawa.fabric.mixin.SpecialModelRenderersAccessor;
+import com.dwinovo.chiikawa.pack.DataKinds;
 import com.dwinovo.chiikawa.platform.FabricModNetworking;
 import com.dwinovo.chiikawa.platform.FabricReloadListeners;
 
@@ -64,6 +64,6 @@ public class ChiikawaFabricClient implements ClientModInitializer {
 
         FabricReloadListeners.register(PackType.CLIENT_RESOURCES,
             Identifier.fromNamespaceAndPath(Constants.MOD_ID, "anim_loader"), new BedrockResourceLoader());
-        FabricReloadListeners.register(PackType.CLIENT_RESOURCES, ManualLoader.ID, new ManualLoader());
+        FabricReloadListeners.register(PackType.CLIENT_RESOURCES, DataKinds.CLIENT.id(), DataKinds.CLIENT.listener());
     }
 }

@@ -1,6 +1,9 @@
 package com.dwinovo.chiikawa.entity.brain.personality;
 
-import java.util.Map;
+import com.dwinovo.chiikawa.data.PersonalityData;
+import com.dwinovo.chiikawa.entity.brain.errand.Errands;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
@@ -10,7 +13,20 @@ import net.minecraft.world.entity.EntityType;
  * only; replaced as a whole on every data pack (re)load.
  */
 public final class PetPersonalities {
-    private static volatile Map<Identifier, Personality> byEntity = Map.of();
+    /**
+     * Where these are in a pack, how they are read and which are in force. The file id is the pet's entity type id. A
+     * file that fails to parse is skipped, so that pet falls back to {@link Personality#DEFAULT}; errand ids that no
+     * errand file was read for are only warned about.
+     */
+    public static final DataKind<Personality> KIND = DataKind
+        .serverData("personality", "pet_personality", FileFormat.of(Personality.CODEC).noting((id, personality, context) ->
+            personality.errandIds().stream()
+                .filter(errand -> !context.valuesOf(Errands.KIND).containsKey(errand))
+                .sorted()
+                .map(errand -> "weighs unknown errand " + errand)))
+        .after(() -> Errands.KIND)
+        .defaults(PersonalityData::all)
+        .build();
 
     private PetPersonalities() {
     }
@@ -24,10 +40,6 @@ public final class PetPersonalities {
     }
 
     static Personality get(Identifier entityId) {
-        return byEntity.getOrDefault(entityId, Personality.DEFAULT);
-    }
-
-    static void replaceAll(Map<Identifier, Personality> personalities) {
-        byEntity = Map.copyOf(personalities);
+        return KIND.slot().get(entityId).orElse(Personality.DEFAULT);
     }
 }

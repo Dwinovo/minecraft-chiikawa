@@ -1,5 +1,6 @@
 package com.dwinovo.chiikawa.entity.brain.errand;
 
+import com.dwinovo.chiikawa.data.ErrandFiles;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.AnswerWhistleErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.CheckResultsErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.CooperateErrand;
@@ -20,20 +21,22 @@ import com.dwinovo.chiikawa.entity.brain.errand.impl.WanderErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSources;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestStore;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkErrand;
+import com.dwinovo.chiikawa.pack.DataKind;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.Brain;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Registry of every errand a pet can be on, by its id: the code errands, which are fixed, and the work errands the
- * loaded errand files make, see {@link WorkErrand}, which are installed together with the settings of every errand
- * and replaced with them by a reload. Generic errands are open to every pet, and so are the pastimes, which are works
+ * loaded errand files make, see {@link WorkErrand}, which are replaced with those files, see {@link #KIND}, by a
+ * reload. Generic errands are open to every pet, and so are the pastimes, which are works
  * whose cast says which pets do them; the other works are offered by a job, see {@link com.dwinovo.chiikawa.entity.job.JobWork}.
  *
  * <p>How much each matters is not decided here but by the errand's {@link ErrandSettings}: its
@@ -70,6 +73,21 @@ public final class Errands {
     private static volatile List<ErrandType<?, ?>> pastimes = List.of();
     private static volatile List<ErrandType<?, ?>> all = List.copyOf(CODE.values());
 
+    /**
+     * Where the errand files are in a pack, how they are read and which are in force. A file that fails to read, or that
+     * fails the checks the other files are needed for, is skipped, and its errand can no longer be started: an errand
+     * with broken settings should do nothing, not take the world down with it.
+     */
+    public static final DataKind<ErrandFile> KIND = DataKind
+        .serverData("errand", "pet_errand", ErrandFile.FORMAT)
+        .check(ErrandFile::problems)
+        .defaults(ErrandFiles::all)
+        .build();
+
+    static {
+        KIND.slot().onReplace(Errands::makeWorks);
+    }
+
     private Errands() {
     }
 
@@ -82,24 +100,6 @@ public final class Errands {
     /** @return whether this id is one of the errands written in code, which no errand file can make a work of */
     public static boolean isCode(Identifier id) {
         return CODE.containsKey(id);
-    }
-
-    /**
-     * Makes these the work errands and their settings the errands go by, as a data pack reload does. Public so a test
-     * can have what the mod ships, see {@code ErrandSettingsLoader}.
-     *
-     * @param works the work errands by id
-     * @param settings the settings of every errand, work or code, by id
-     */
-    public static void install(Map<Identifier, WorkErrand<?, ?>> works, Map<Identifier, ErrandSettings<?>> settings) {
-        List<ErrandType<?, ?>> everyErrand = new ArrayList<>(CODE.values());
-        everyErrand.addAll(works.values());
-        all = List.copyOf(everyErrand);
-        Errands.works = Map.copyOf(works);
-        // In the order of their ids, since a map keeps none and the order settles a tie between errands that are otherwise equal.
-        Errands.pastimes = works.values().stream().filter(work -> work.category() == ErrandCategory.PASTIME)
-            .sorted(Comparator.comparing(work -> work.id().toString())).<ErrandType<?, ?>>map(work -> work).toList();
-        ErrandSettings.replaceAll(settings);
     }
 
     /**
@@ -127,6 +127,23 @@ public final class Errands {
      */
     public static List<ErrandType<?, ?>> pastimes() {
         return pastimes;
+    }
+
+    /** Makes the work errands of the files now in force, in place of those there were. */
+    private static void makeWorks(SortedMap<Identifier, ErrandFile> files) {
+        Map<Identifier, WorkErrand<?, ?>> made = new LinkedHashMap<>();
+        files.forEach((id, file) -> {
+            if (file.work().isPresent()) {
+                made.put(id, (WorkErrand<?, ?>) file.errand(id));
+            }
+        });
+        List<ErrandType<?, ?>> everyErrand = new ArrayList<>(CODE.values());
+        everyErrand.addAll(made.values());
+        all = List.copyOf(everyErrand);
+        works = Map.copyOf(made);
+        // In the order of their ids, since a map keeps none and the order settles a tie between errands that are otherwise equal.
+        pastimes = made.values().stream().filter(work -> work.category() == ErrandCategory.PASTIME)
+            .sorted(Comparator.comparing(work -> work.id().toString())).<ErrandType<?, ?>>map(work -> work).toList();
     }
 
     private static <E extends ErrandType<?, ?>> E register(E errand) {

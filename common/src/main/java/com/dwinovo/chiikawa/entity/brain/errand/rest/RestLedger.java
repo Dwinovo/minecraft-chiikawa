@@ -2,6 +2,7 @@ package com.dwinovo.chiikawa.entity.brain.errand.rest;
 
 import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
+import com.dwinovo.chiikawa.entity.brain.errand.Errands;
 import com.dwinovo.chiikawa.entity.brain.errand.Outcome;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Running;
 import java.util.Optional;
@@ -27,7 +28,6 @@ import org.jetbrains.annotations.Nullable;
  * is told by the mind, and rests each errand whose settings ask for it a random part of the rest they name.
  */
 public final class RestLedger {
-    private static final String LOG_PREFIX = "[chiikawa-errand] ";
     private static final Set<Identifier> REPORTED = ConcurrentHashMap.newKeySet();
 
     private final Function<Identifier, RestStore> stores;
@@ -168,7 +168,7 @@ public final class RestLedger {
     /** A source nobody registered rests for nothing, and is said to once. */
     private long missing(Identifier errand, Identifier source) {
         if (REPORTED.add(source)) {
-            errors.accept(LOG_PREFIX + errand + " rests by " + source + ", which nothing has registered; resting for 0");
+            errors.accept(Errands.KIND.logPrefix() + errand + " rests by " + source + ", which nothing has registered; resting for 0");
         }
         return 0L;
     }
