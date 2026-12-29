@@ -1,10 +1,13 @@
 package com.dwinovo.chiikawa.entity.brain.errand;
 
+import com.dwinovo.chiikawa.beat.Beat;
+import com.dwinovo.chiikawa.beat.PartPlayer;
 import com.dwinovo.chiikawa.entity.brain.errand.pastime.PastimeTuning;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
@@ -300,10 +303,19 @@ public final class ErrandTunings {
         ).apply(instance, AskPraise::new));
     }
 
-    /** @param noteParticleIntervalTicks how often a note rises from the pet while it plays */
-    public record PlayMusic(int noteParticleIntervalTicks) {
+    /**
+     * @param noteParticleIntervalTicks how often a note rises from the pet while it plays
+     * @param begin what it does as a song starts
+     * @param nowAndThen what it does over and over while the song lasts
+     * @param end what it does as the song is over, however it ends
+     */
+    public record PlayMusic(int noteParticleIntervalTicks, Optional<Beat> begin, Optional<Beat.Recurring> nowAndThen,
+                            Optional<Beat> end) implements PartPlayer.Script {
         public static final Codec<PlayMusic> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Fields.TICKS.fieldOf("note_particle_interval_ticks").forGetter(PlayMusic::noteParticleIntervalTicks)
+            Fields.TICKS.fieldOf("note_particle_interval_ticks").forGetter(PlayMusic::noteParticleIntervalTicks),
+            ExtraCodecs.strictOptionalField(Beat.CODEC, "begin").forGetter(PlayMusic::begin),
+            ExtraCodecs.strictOptionalField(Beat.Recurring.CODEC, "now_and_then").forGetter(PlayMusic::nowAndThen),
+            ExtraCodecs.strictOptionalField(Beat.CODEC, "end").forGetter(PlayMusic::end)
         ).apply(instance, PlayMusic::new));
     }
 

@@ -10,21 +10,15 @@ import com.dwinovo.chiikawa.anim.controller.BlendMode;
 import com.dwinovo.chiikawa.anim.controller.ControllerConfig;
 import com.dwinovo.chiikawa.anim.controller.ControllerHandler;
 import com.dwinovo.chiikawa.anim.controller.ControllerRoster;
-import com.dwinovo.chiikawa.anim.pose.BasicMolangInputProvider;
-import com.dwinovo.chiikawa.anim.pose.BoneInterceptor;
 import com.dwinovo.chiikawa.anim.pose.BoneVisibility;
 import com.dwinovo.chiikawa.anim.pose.BoneVisibilityRule;
-import com.dwinovo.chiikawa.anim.pose.HeadLookInterceptor;
-import com.dwinovo.chiikawa.anim.pose.PoseComposer;
 import com.dwinovo.chiikawa.client.anim.render.layer.HeldItemLayer;
-import com.dwinovo.chiikawa.client.compat.patpat.PatPatCompat;
 import com.dwinovo.chiikawa.client.voice.SpeechBubbleRenderer;
 import com.dwinovo.chiikawa.voice.PetSpeech;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.item.BagItem;
 import com.dwinovo.chiikawa.client.anim.render.layer.BagLayer;
 import com.dwinovo.chiikawa.client.anim.render.layer.RenderLayer;
-import com.dwinovo.chiikawa.client.anim.render.layer.RenderLayerContext;
 import com.dwinovo.chiikawa.anim.runtime.AnimationClock;
 import com.dwinovo.chiikawa.anim.runtime.AnimationSource;
 import com.dwinovo.chiikawa.anim.runtime.Animator;
@@ -32,27 +26,22 @@ import com.dwinovo.chiikawa.entity.anim.PetAnimContext;
 import com.dwinovo.chiikawa.entity.anim.PetControllers;
 import com.dwinovo.chiikawa.entity.anim.PetAnimationResolver;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import org.joml.Quaternionf;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Base entity renderer for Bedrock-format pets. Owns the per-pet controller
- * roster, the model lookup, and the Bedrock entity transform; the engine
- * ({@link Animator}, {@link PoseComposer}, {@link BoneVisibility}) advances the
- * controllers and composes the pose, this class draws it.
+ * roster, the model lookup and what a pet shows on its model; the engine
+ * ({@link Animator}, {@link BoneVisibility}) advances the controllers, and
+ * {@link BedrockBody} composes the pose and draws it.
  *
  * <h2>Controllers</h2>
  * Subclasses register {@link ControllerConfig}s in their constructor. The
@@ -75,12 +64,9 @@ import java.util.List;
  */
 public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRenderer<T> {
 
-    private static final float PIXEL_SCALE = 1.0f / 16.0f;
     /** Default base-loop animation name. */
     private static final String DEFAULT_LOOP_NAME = "idle";
 
-    /** Pets are 0.6 blocks wide; this matches vanilla small-mob shadow sizing. */
-    private static final float DEFAULT_SHADOW_RADIUS = 0.4f;
     /**
      * Stop-fade duration applied to action / reaction controllers when their
      * triggered animation finishes. Lets the bones the trigger animated blend
@@ -91,17 +77,14 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
     private static final float TRIGGER_STOP_FADE_SEC = 0.15f;
     /** Crossfade of the state-driven main controller between base loops. */
     private static final float MAIN_TRANSITION_SEC = 0.16f;
-    /** The bone the head look-at turns, in every pet's model. */
-    private static final String HEAD_BONE = "AllHead";
-
     protected final ResourceLocation modelKey;
     protected final ResourceLocation textureLocation;
     protected final ResourceLocation defaultLoopKey;
     /** This pet's animations by short name, where the animator resolves the one-shots it was asked for. */
     private final AnimationSource animations = name -> AnimationLibrary.get(animKey(name));
 
-    private final ModelRenderer mesh = new ModelRenderer();
-    private final Quaternionf rotBuf = new Quaternionf();
+    /** What draws the pet's model, as it draws everything alive that has one. */
+    private final BedrockBody body = new BedrockBody();
     /**
      * Per-pet controller registry, declared in subclass constructors and
      * frozen once the renderer is built. The same roster is handed to every
@@ -110,8 +93,6 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
      * {@link com.dwinovo.chiikawa.anim.controller.ControllerInstance}.
      */
     private final ControllerRoster<PetAnimContext> controllers = new ControllerRoster<>();
-    /** Turns the controllers' snapshots into the pose the model is drawn from. */
-    private final PoseComposer poseComposer = new PoseComposer();
     /**
      * Visual layers that run after the main mesh submits, in registration order.
      * Subclasses register additional layers (props, emissive overlays, capes...)
@@ -127,22 +108,12 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
 
     protected ChiikawaEntityRenderer(EntityRendererProvider.Context ctx, String name) {
         super(ctx);
-        this.shadowRadius = DEFAULT_SHADOW_RADIUS;
+        this.shadowRadius = BedrockBody.SHADOW_RADIUS;
         this.modelKey = new ResourceLocation(Constants.MOD_ID, name);
-        this.textureLocation = new ResourceLocation(Constants.MOD_ID,
-                "textures/entities/" + name + ".png");
+        this.textureLocation = BedrockBody.textureOf(modelKey);
         this.defaultLoopKey = new ResourceLocation(Constants.MOD_ID,
                 name + "/" + DEFAULT_LOOP_NAME);
 
-        // Default MoLang inputs.
-        poseComposer.addInputProvider(new BasicMolangInputProvider());
-        // Default interceptors shared by all pets.
-        // Head look-at is the only universal procedural override — every pet
-        // tracks the player's view direction. Ear / tail sway used to live on
-        // a hardcoded PHYSICS_SECONDARY interceptor; it was removed once
-        // animator-authored ear/tail keyframes (in idle/walk/etc.) became the
-        // single source of truth, so animation data isn't silently overwritten.
-        poseComposer.addInterceptor(BoneInterceptor.Stage.LOOK_AT, new HeadLookInterceptor(HEAD_BONE));
         // Default layers shared by all pets.
         addRenderLayer(new HeldItemLayer(PropBone.bones()));
         addRenderLayer(new BagLayer());
@@ -239,19 +210,9 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
     private void fillRenderState(T entity, ChiikawaRenderState state, float partialTick) {
         state.modelKey = modelKey;
         state.texture = textureLocation;
-        state.bodyRot = 0.0f;
-        state.ageInTicks = entity.tickCount + partialTick;
+        BedrockBody.read(entity, state, partialTick);
 
         if (entity instanceof LivingEntity living) {
-            float bodyRot = Mth.rotLerp(partialTick, living.yBodyRotO, living.yBodyRot);
-            float headRot = Mth.rotLerp(partialTick, living.yHeadRotO, living.getYHeadRot());
-            float pitch   = Mth.rotLerp(partialTick, living.xRotO, living.getXRot());
-            state.bodyRot = bodyRot;
-            state.ageInTicks = living.tickCount + partialTick;
-            state.pose.walkSpeed = living.walkAnimation.speed(partialTick);
-            state.pose.netHeadYaw = Mth.wrapDegrees(headRot - bodyRot);
-            state.pose.headPitch  = pitch;
-
             // Stash the live mainhand stack. HeldItemLayer resolves it into
             // a fresh item render state while rendering. Lives on the typed
             // extras map so future layers can register their own keys without
@@ -330,47 +291,11 @@ public abstract class ChiikawaEntityRenderer<T extends Entity> extends EntityRen
                        MultiBufferSource bufferSource, int packedLight) {
         ChiikawaRenderState state = new ChiikawaRenderState();
         fillRenderState(entity, state, partialTick);
-        renderState(entity, state, poseStack, bufferSource, packedLight, partialTick);
+        body.draw(entity, state, renderLayers, poseStack, bufferSource, packedLight, partialTick);
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         if (!drawingPortrait && entity instanceof AbstractPet pet) {
             // The bubble clears the name tag when there is one, which the renderer alone says.
             speech.render(pet, shouldShowName(entity), poseStack, bufferSource, getFont(), entityRenderDispatcher.cameraOrientation(), partialTick);
         }
-    }
-
-    private void renderState(T entity, ChiikawaRenderState state, PoseStack poseStack,
-                             MultiBufferSource bufferSource, int packedLight, float partialTick) {
-        BakedModel model = ModelLibrary.get(state.modelKey);
-        if (model == null) {
-            return;
-        }
-
-        float[] poseBuf = poseComposer.compose(model, state.pose);
-
-        poseStack.pushPose();
-        // Bedrock entity rendering — see ModelBaker for the X-mirror reasoning.
-        rotBuf.identity().rotationY((float) Math.toRadians(180.0f - state.bodyRot));
-        poseStack.mulPose(rotBuf);
-        // Where LivingEntityRenderer would let PatPat squash a patted mob and end its pat.
-        PatPatCompat.squashIfPatted(entity, poseStack, partialTick);
-        poseStack.scale(PIXEL_SCALE, PIXEL_SCALE, PIXEL_SCALE);
-
-        RenderType type = RenderType.entityCutoutNoCull(state.texture);
-        int packedOverlay = entity instanceof LivingEntity living
-                ? net.minecraft.client.renderer.entity.LivingEntityRenderer.getOverlayCoords(living, 0.0f)
-                : OverlayTexture.NO_OVERLAY;
-        VertexConsumer vc = bufferSource.getBuffer(type);
-        boolean[] hiddenBones = state.hiddenBones;
-        mesh.render(model, poseStack, vc, packedLight, packedOverlay, poseBuf, hiddenBones);
-
-        if (!renderLayers.isEmpty()) {
-            RenderLayerContext layerCtx = new RenderLayerContext(
-                    model, poseBuf, state, poseStack, bufferSource, packedLight, packedOverlay);
-            for (RenderLayer layer : renderLayers) {
-                layer.submit(layerCtx);
-            }
-        }
-
-        poseStack.popPose();
     }
 }
