@@ -345,8 +345,11 @@ public final class PetMind {
 
     private void handle(Message message, long now) {
         if (message instanceof Message.Nudge || message instanceof Message.DirectiveChanged
-                || message instanceof Message.RulesChanged || message instanceof Message.CapabilityChanged
-                || message instanceof Message.Hurt) {
+                || message instanceof Message.RulesChanged || message instanceof Message.CapabilityChanged) {
+            decideNow = true;
+        } else if (message instanceof Message.Hurt hurt) {
+            // What it is doing may be over for being hurt, whoever did it, and what it does now may be something else.
+            executor.deliver(hurt, now);
             decideNow = true;
         } else if (message instanceof Message.Moved) {
             // Where it was heading and what it was looking at are not where it is now, whatever it was doing.
