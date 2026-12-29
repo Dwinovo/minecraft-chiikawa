@@ -17,9 +17,13 @@ import com.dwinovo.chiikawa.camera.PhotoResults;
 import com.dwinovo.chiikawa.camera.PhotoScout;
 import com.dwinovo.chiikawa.data.CharacterPastimeData;
 import com.dwinovo.chiikawa.data.PastimeData;
-import com.dwinovo.chiikawa.data.PetInteractionData;
 import com.dwinovo.chiikawa.data.QualificationData;
 import com.dwinovo.chiikawa.data.WorkData;
+import com.dwinovo.chiikawa.data.EpisodeData;
+import com.dwinovo.chiikawa.episode.Encounter;
+import com.dwinovo.chiikawa.episode.EpisodeDefinition;
+import com.dwinovo.chiikawa.episode.EpisodeDefinitions;
+import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetDirective;
 import com.dwinovo.chiikawa.entity.interact.PetInteractHandler;
@@ -27,7 +31,6 @@ import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Running;
-import com.dwinovo.chiikawa.entity.brain.errand.step.Meeting;
 import com.dwinovo.chiikawa.entity.brain.errand.view.OwnerSeen;
 import com.dwinovo.chiikawa.entity.brain.errand.view.DayPhase;
 import com.dwinovo.chiikawa.gametest.mixin.GameTestHelperAccessor;
@@ -46,9 +49,6 @@ import com.dwinovo.chiikawa.photo.PhotoSystem;
 import com.dwinovo.chiikawa.qualification.ExamStage;
 import com.dwinovo.chiikawa.qualification.Licence;
 import com.dwinovo.chiikawa.shop.Wallet;
-import com.dwinovo.chiikawa.social.InteractionPlan;
-import com.dwinovo.chiikawa.social.PetInteraction;
-import com.dwinovo.chiikawa.social.PetInteractions;
 import com.dwinovo.chiikawa.task.BoardSlot;
 import com.dwinovo.chiikawa.whistle.WhistleHeard;
 import java.util.ArrayList;
@@ -148,8 +148,8 @@ final class ErrandScenarios {
     private static final int WHISTLE_INTEREST_TICKS = 600;
     /** Long enough for a whistle the pet has just been told of to have reached its memory. */
     private static final int WHISTLE_ECHO_TICKS = 5;
-    /** Ask, wait for the answer, walk over, hand over, play: and for the other, wait for the guest, play. */
-    private static final int SOCIALIZE_STEPS = 5;
+    /** Ask, wait for the answer, walk over, play: and for the other, wait through the walk, play. */
+    private static final int SOCIALIZE_STEPS = 4;
     private static final int COOPERATE_STEPS = 2;
 
     /**
@@ -1068,19 +1068,17 @@ final class ErrandScenarios {
 
         /** Gives Rakko the idea its sensor would have had, whenever it has none and is not acting on one. */
         private void thinkOfGoingOver() {
-            if (rakko.getMind().errands().isOn(ErrandIds.SOCIALIZE) || rakko.getBrain().hasMemoryValue(InitMemory.INTERACTION_PLAN.get())) {
+            if (rakko.getMind().errands().isOn(ErrandIds.SOCIALIZE) || rakko.getBrain().hasMemoryValue(InitMemory.ENCOUNTER.get())) {
                 return;
             }
-            ResourceLocation id = PetInteractionData.TREAT;
-            PetInteraction scene = PetInteractions.all().get(id);
-            rakko.getBrain().setMemory(InitMemory.INTERACTION_PLAN.get(), new InteractionPlan(id, scene,
-                scene.initiatorSide(rakko.getType().builtInRegistryHolder()).orElseThrow(), chiikawa,
-                scene.partners().get(scene.partnerRank(chiikawa.getType().builtInRegistryHolder()).getAsInt())));
+            ResourceLocation id = EpisodeData.TREAT;
+            EpisodeDefinition treat = EpisodeDefinitions.all().get(id);
+            rakko.getBrain().setMemory(InitMemory.ENCOUNTER.get(),
+                new Encounter(id, treat, Map.of("giver", rakko, "treated", chiikawa)));
         }
 
         private Optional<String> untidy() {
-            long now = rakko.level().getGameTime();
-            if (chiikawa.getMind().errands().engagedWith(now).isPresent()) {
+            if (chiikawa.getMind().errands().seat().isPresent()) {
                 return Optional.of("Chiikawa is still said to be waiting for a visitor");
             }
             if (!rakko.getPerformance().isEmpty() || !chiikawa.getPerformance().isEmpty()) {
@@ -1094,28 +1092,25 @@ final class ErrandScenarios {
 
         /** The pair leave the scene alone for a day once it has begun, whichever way it ended. */
         private void forgetTheRest() {
-            rakko.getBrain().eraseMemory(InitMemory.SOCIAL_COOLDOWNS.get());
-            chiikawa.getBrain().eraseMemory(InitMemory.SOCIAL_COOLDOWNS.get());
+            ServerLevel level = (ServerLevel) rakko.level();
+            long now = level.getGameTime();
+            Episodes.of(level).rest(EpisodeData.TREAT, rakko.getUUID(), chiikawa.getUUID(), now, now);
+            Episodes.of(level).rest(EpisodeData.TREAT, chiikawa.getUUID(), rakko.getUUID(), now, now);
         }
     }
 
     /** The pet that goes over, the first step being to ask the other to play along and the last to play its part. */
     private static Scenario socialize(GameTestHelper helper) {
         Treat treat = new Treat(helper, true);
-        return new Scenario(treat.rakko, SOCIALIZE_STEPS, ran -> played(ran, SOCIALIZE_STEPS - 1), ran -> treat.untidy(),
+        return new Scenario(treat.rakko, SOCIALIZE_STEPS, ran -> Optional.empty(), ran -> treat.untidy(),
             treat::forgetTheRest);
     }
 
-    /** The pet that is asked, the first step being to wait for the one coming over and the last to play its part. */
+    /** The pet that is asked, the first step being to wait through the walk over and the last to play its part. */
     private static Scenario cooperate(GameTestHelper helper) {
         Treat treat = new Treat(helper, false);
-        return new Scenario(treat.chiikawa, COOPERATE_STEPS, ran -> played(ran, COOPERATE_STEPS - 1), ran -> treat.untidy(),
+        return new Scenario(treat.chiikawa, COOPERATE_STEPS, ran -> Optional.empty(), ran -> treat.untidy(),
             treat::forgetTheRest);
-    }
-
-    /** The scene begins with the step that plays it, the last of both, and the pet reports it as that step does. */
-    private static Optional<String> played(Running ran, int playStep) {
-        return ran.stepIndex() >= playStep ? Optional.of(Meeting.PLAYED) : Optional.empty();
     }
 
     /** A zombie that stands still and has one hit left in it. */

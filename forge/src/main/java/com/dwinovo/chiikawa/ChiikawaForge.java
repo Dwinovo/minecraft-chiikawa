@@ -1,5 +1,6 @@
 package com.dwinovo.chiikawa;
 
+import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.pack.DataKinds;
 import com.dwinovo.chiikawa.command.ChiikawaDebugCommand;
 import com.dwinovo.chiikawa.command.ChiikawaMusicCommand;
@@ -114,6 +115,7 @@ public class ChiikawaForge {
             PetFollowKeeper.tickServer(event.getServer());
             PetRecall.tickServer(event.getServer());
             PhotoSystem.tickServer(event.getServer());
+            Episodes.tickServer(event.getServer());
         }
     }
 
