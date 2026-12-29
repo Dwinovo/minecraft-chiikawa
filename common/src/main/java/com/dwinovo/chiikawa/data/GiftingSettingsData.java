@@ -2,7 +2,6 @@ package com.dwinovo.chiikawa.data;
 
 import com.dwinovo.chiikawa.gifting.GiftOccasion;
 import com.dwinovo.chiikawa.gifting.GiftingSettings;
-import com.dwinovo.chiikawa.gifting.GiftingSettingsLoader;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.init.InitTag;
 import com.mojang.datafixers.util.Either;
@@ -32,7 +31,7 @@ public final class GiftingSettingsData {
 
     /** @return the settings by file id: the one file there is */
     public static Map<ResourceLocation, GiftingSettings> all() {
-        return Map.of(GiftingSettingsLoader.FILE, new GiftingSettings(A_DAY, PRESENTS_A_DAY, A_DAY,
+        return Map.of(GiftingSettings.FILE, new GiftingSettings(A_DAY, PRESENTS_A_DAY, A_DAY,
             Map.of(
                 GiftOccasion.FOUND_SOMETHING, new GiftingSettings.OccasionSettings(0.5F, 0),
                 GiftOccasion.GOT_PAID, new GiftingSettings.OccasionSettings(0.2F, 0),

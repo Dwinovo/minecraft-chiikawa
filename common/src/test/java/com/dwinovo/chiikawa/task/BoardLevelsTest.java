@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.data.LaborBoardLevelData;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -60,30 +61,31 @@ class BoardLevelsTest {
 
     @Test
     void withoutItsFileABoardPutsNothingUpAndSaysWhy() {
-        BoardLevelsLoader.Loaded loaded = BoardLevelsLoader.load(Map.of());
+        KindRead<BoardLevels> loaded = BoardLevels.KIND.read(Map.of());
 
-        assertEquals(BoardLevels.NONE, loaded.levels());
-        assertEquals(0, loaded.levels().slipsAt(BoardLevels.FIRST_LEVEL));
-        assertEquals(0, loaded.levels().priceAfter(BoardLevels.FIRST_LEVEL));
+        assertEquals(BoardLevels.NONE, levels(loaded));
+        assertEquals(0, levels(loaded).slipsAt(BoardLevels.FIRST_LEVEL));
+        assertEquals(0, levels(loaded).priceAfter(BoardLevels.FIRST_LEVEL));
         assertEquals(1, loaded.errors().size());
     }
 
     @Test
     void aBrokenFileIsTheSameAsNone() {
-        BoardLevelsLoader.Loaded loaded = BoardLevelsLoader.load(Map.of(BoardLevelsLoader.FILE, json("""
+        KindRead<BoardLevels> loaded = BoardLevels.KIND.read(Map.of(BoardLevels.FILE, json("""
             { "levels": "three" }""")));
 
-        assertEquals(BoardLevels.NONE, loaded.levels());
-        assertEquals(1, loaded.errors().size());
+        assertEquals(BoardLevels.NONE, levels(loaded));
+        // Why the file is no good, and what that leaves the boards with.
+        assertEquals(2, loaded.errors().size(), loaded.errors()::toString);
     }
 
     @Test
     void anotherFileBesideTheLevelsIsNotReadAndSaysSo() {
-        BoardLevelsLoader.Loaded loaded = BoardLevelsLoader.load(Map.of(
-            BoardLevelsLoader.FILE, json("{ \"levels\": [ { \"slips\": 3 } ] }"),
+        KindRead<BoardLevels> loaded = BoardLevels.KIND.read(Map.of(
+            BoardLevels.FILE, json("{ \"levels\": [ { \"slips\": 3 } ] }"),
             ResourceLocation.fromNamespaceAndPath("mypack", "levels"), json("{ \"levels\": [ { \"slips\": 9 } ] }")));
 
-        assertEquals(3, loaded.levels().slipsAt(BoardLevels.FIRST_LEVEL));
+        assertEquals(3, levels(loaded).slipsAt(BoardLevels.FIRST_LEVEL));
         assertTrue(loaded.errors().isEmpty());
         assertEquals(1, loaded.warnings().size());
     }
@@ -95,6 +97,10 @@ class BoardLevelsTest {
         assertEquals(LaborBoardLevelData.LEVELS, BoardLevels.CODEC.parse(JsonOps.INSTANCE, written).getOrThrow());
         assertFalse(written.getAsJsonObject().getAsJsonArray("levels").get(0).getAsJsonObject().has("price"),
             "the first level is written without a price nobody pays");
+    }
+
+    private static BoardLevels levels(KindRead<BoardLevels> read) {
+        return read.values().get(BoardLevels.FILE);
     }
 
     private static BoardLevels parse(String text) {
