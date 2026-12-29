@@ -53,6 +53,7 @@ public final class DataGenerators {
         event.getGenerator().addProvider(true, new SurroundingsSettingsProvider(output));
         event.getGenerator().addProvider(true, new AnchorSettingsProvider(output));
         event.getGenerator().addProvider(true, new PetSpawnProvider(output));
+        event.getGenerator().addProvider(true, new WildSettingsProvider(output));
         event.getGenerator().addProvider(true, new PetInteractionProvider(output));
         event.getGenerator().addProvider(true, new ErrandSettingsProvider(output));
         event.getGenerator().addProvider(true, new JobWorkProvider(output));
