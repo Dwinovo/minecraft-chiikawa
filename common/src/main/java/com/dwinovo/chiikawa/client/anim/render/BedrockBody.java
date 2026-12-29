@@ -98,7 +98,7 @@ public final class BedrockBody {
         PatPatCompat.squashIfPatted(state, poseStack);
         poseStack.scale(PIXEL_SCALE, PIXEL_SCALE, PIXEL_SCALE);
 
-        RenderType type = RenderTypes.entityCutout(state.texture);
+        RenderType type = RenderTypes.entityCutoutNoCull(state.texture);
         int packedLight = state.lightCoords;
         int packedOverlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
         boolean[] hiddenBones = state.hiddenBones;
