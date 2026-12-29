@@ -60,6 +60,7 @@ public class ForgeDataGenerators {
         generator.addProvider(event.includeServer(), new ShopCatalogProvider(output));
         generator.addProvider(event.includeServer(), new LaborBoardLevelProvider(output));
         generator.addProvider(event.includeServer(), new PetSpawnProvider(output));
+        generator.addProvider(event.includeServer(), new WildSettingsProvider(output));
         generator.addProvider(event.includeServer(), new PetInteractionProvider(output));
         generator.addProvider(event.includeServer(), new ErrandSettingsProvider(output));
         generator.addProvider(event.includeServer(), new JobWorkProvider(output));

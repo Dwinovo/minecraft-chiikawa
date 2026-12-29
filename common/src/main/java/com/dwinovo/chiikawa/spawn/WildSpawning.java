@@ -29,14 +29,22 @@ public final class WildSpawning {
     }
 
     /**
-     * Whether the setting lets a spawn for this reason through. Only the game's own spawning
-     * is thinned out: a spawn egg, a command, a pet born to its parents or placed by a
-     * structure is somebody's decision, not the wild's, and goes ahead.
+     * Whether a mob that comes for this reason came from the wild: the game's own spawning, as
+     * the world is made and after. A spawn egg, a command, a pet born to its parents or placed
+     * by a structure is somebody's decision, not the wild's.
+     */
+    public static boolean isWild(MobSpawnType reason) {
+        return reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
+    }
+
+    /**
+     * Whether the setting lets a spawn for this reason through. Only the wild's own spawning
+     * is thinned out, see {@link #isWild}: what somebody decided on goes ahead.
      *
      * @param wildSpawn the setting, from 0 to 1
      */
     public static boolean allows(float wildSpawn, MobSpawnType reason, RandomSource random) {
-        if (reason != MobSpawnType.NATURAL && reason != MobSpawnType.CHUNK_GENERATION) {
+        if (!isWild(reason)) {
             return true;
         }
         if (wildSpawn >= 1.0F) {
