@@ -63,11 +63,11 @@ class StateOwnershipTest {
             Set.of(HANDLE)),
         new Rule("a rest",
             Pattern.compile(WRITE + "InitMemory\\.(?:PHOTO_COOLDOWN|GIFT_COOLDOWN|SHOP_COOLDOWN|TAKE_TASK_COOLDOWN"
-                + "|MUSICIAN_RESTING|SOCIAL_COOLDOWNS|ERRAND_RESTS|SUBJECT_RESTS)\\b"),
+                + "|MUSICIAN_RESTING|ERRAND_RESTS|SUBJECT_RESTS)\\b"),
             Set.of(RESTS)),
-        new Rule("the scene a pet has thought of",
-            Pattern.compile(WRITE + "InitMemory\\.INTERACTION_PLAN\\b"),
-            Set.of(SENSORS + "PetSocialSensor.java", STEPS + "Meeting.java")),
+        new Rule("the episode a pet has thought of",
+            Pattern.compile(WRITE + "InitMemory\\.ENCOUNTER\\b"),
+            Set.of(SENSORS + "PetSocialSensor.java", STEPS + "RoleRun.java")),
         new Rule("another pet's brain, health, mood or bag: a pet tells another pet and never does it to it",
             Pattern.compile("\\b(?:partner|other|friend|initiator|visitor|asker|guest|invitee)\\.(?:getBrain\\(\\)\\s*\\.\\s*"
                 + "(?:setMemory|setMemoryWithExpiry|eraseMemory)|heal|setHealth|hurt|feedDish|setPetDirective|setItemSlot"

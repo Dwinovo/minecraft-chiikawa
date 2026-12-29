@@ -1,5 +1,7 @@
 package com.dwinovo.chiikawa.entity.brain.errand.view;
 
+import com.dwinovo.chiikawa.episode.Casting;
+import com.dwinovo.chiikawa.episode.Episodes;
 import com.dwinovo.chiikawa.block.ExamDeskBlockEntity;
 import com.dwinovo.chiikawa.camera.PhotoOutlook;
 import com.dwinovo.chiikawa.camera.PhotoScout;
@@ -12,7 +14,6 @@ import com.dwinovo.chiikawa.entity.brain.constraint.PetConstraints;
 import com.dwinovo.chiikawa.entity.brain.constraint.PetOwnership;
 import com.dwinovo.chiikawa.entity.brain.errand.LackKey;
 import com.dwinovo.chiikawa.entity.brain.errand.decide.WhyNot;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.InvitationDesk;
 import com.dwinovo.chiikawa.entity.brain.personality.Personality;
 import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalities;
 import com.dwinovo.chiikawa.entity.brain.sensor.PetAttackbleEntitySensor;
@@ -28,13 +29,12 @@ import com.dwinovo.chiikawa.music.ServerMusicSystem;
 import com.dwinovo.chiikawa.qualification.PetExams;
 import com.dwinovo.chiikawa.shop.ShopBasket;
 import com.dwinovo.chiikawa.shop.Wallet;
-import com.dwinovo.chiikawa.social.PetInteractions;
-import com.dwinovo.chiikawa.social.SocialRules;
 import com.dwinovo.chiikawa.task.PetTask;
 import com.dwinovo.chiikawa.utils.Utils;
 import com.dwinovo.chiikawa.whistle.WhistleHeard;
+import java.util.stream.Collectors;
+import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.GlobalPos;
@@ -82,8 +82,8 @@ public final class LivePetView implements PetView {
     private final Lazy<Boolean> eager;
     private final Lazy<Optional<GlobalPos>> offeringBoard;
     private final Lazy<Optional<GlobalPos>> shopWorthVisiting;
-    private final Lazy<Optional<SocialIdea>> socialIdea;
-    private final Lazy<Optional<InvitationDesk.Engagement>> engagement;
+    private final Lazy<Optional<RoleOffer>> encounter;
+    private final Lazy<Optional<RoleOffer>> roleCall;
     private final Lazy<Boolean> carryingGift;
     private final Lazy<GiftOutlook> gift;
     private final Lazy<Optional<GlobalPos>> ownerBedside;
@@ -127,9 +127,8 @@ public final class LivePetView implements PetView {
         this.eager = new Lazy<>(pet::isEager);
         this.offeringBoard = new Lazy<>(this::findOfferingBoard);
         this.shopWorthVisiting = new Lazy<>(this::findShopWorthVisiting);
-        this.socialIdea = new Lazy<>(this::findSocialIdea);
-        this.engagement = new Lazy<>(() -> pet.getMind().errands().engagement(level.getGameTime())
-            .filter(asked -> PetInteractions.all().containsKey(asked.scene())));
+        this.encounter = new Lazy<>(this::findEncounter);
+        this.roleCall = new Lazy<>(this::findRoleCall);
         this.carryingGift = new Lazy<>(() -> pet.getOwner() instanceof Player && !pet.getPendingGift().isEmpty());
         this.gift = new Lazy<>(() -> GiftOutlook.of(pet));
         this.ownerBedside = new Lazy<>(this::findOwnerBedside);
@@ -269,13 +268,13 @@ public final class LivePetView implements PetView {
     }
 
     @Override
-    public Optional<SocialIdea> socialIdea() {
-        return socialIdea.get();
+    public Optional<RoleOffer> encounter() {
+        return encounter.get();
     }
 
     @Override
-    public Optional<InvitationDesk.Engagement> engagement() {
-        return engagement.get();
+    public Optional<RoleOffer> roleCall() {
+        return roleCall.get();
     }
 
     @Override
@@ -460,18 +459,22 @@ public final class LivePetView implements PetView {
     }
 
     /**
-     * The scene the sensor thought of, while it is still one to play: the pet it means to visit would play along now and
-     * the pet has what the scene takes. The sensor thought of it a moment ago, and either may have changed since.
+     * The episode the sensor thought of, while the pet is in none and the others would still play it: the sensor thought of
+     * it a moment ago, and any of them may have changed since.
      */
-    private Optional<SocialIdea> findSocialIdea() {
+    private Optional<RoleOffer> findEncounter() {
         long now = pet.level().getGameTime();
-        return pet.getBrain().getMemory(InitMemory.INTERACTION_PLAN.get())
-            .filter(idea -> SocialRules.hasToHandOver(pet, idea.interaction()))
-            .flatMap(idea -> {
-                OptionalInt rank = SocialRules.accepts(idea.id(), idea.interaction(), pet, idea.partner(), now);
-                return rank.isEmpty() ? Optional.empty() : Optional.of(new SocialIdea(idea.id(), idea.interaction(), idea.self(),
-                    rank.getAsInt(), idea.partner().getUUID(),
-                    GlobalPos.of(idea.partner().level().dimension(), idea.partner().blockPosition())));
-            });
+        return pet.getBrain().getMemory(InitMemory.ENCOUNTER.get())
+            .filter(found -> pet.getMind().errands().seat().isEmpty() && Casting.stillOn(pet, found, now))
+            .map(found -> new RoleOffer(found.id(), found.definition(), found.definition().trigger().lead(), Optional.empty(),
+                found.cast().entrySet().stream()
+                    .collect(Collectors.toMap(Map.Entry::getKey, member -> member.getValue().getUUID()))));
+    }
+
+    /** The role the pet has its place in, while the episode is under way. */
+    private Optional<RoleOffer> findRoleCall() {
+        return pet.getMind().errands().seat().flatMap(seat -> Episodes.of((ServerLevel) pet.level()).running(seat.episode())
+            .map(episode -> new RoleOffer(episode.definitionId(), episode.definition(), seat.role(), Optional.of(episode.id()),
+                episode.cast())));
     }
 }

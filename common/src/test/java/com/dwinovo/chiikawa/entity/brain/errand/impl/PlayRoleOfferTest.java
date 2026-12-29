@@ -10,8 +10,6 @@ import com.dwinovo.chiikawa.entity.brain.errand.ErrandCategory;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
 import com.dwinovo.chiikawa.entity.brain.errand.Plan;
-import com.dwinovo.chiikawa.social.SocialCooldowns;
-import com.dwinovo.chiikawa.testing.TestScenes;
 import com.dwinovo.chiikawa.testing.TestAnchors;
 import com.dwinovo.chiikawa.testing.TestErrands;
 import com.dwinovo.chiikawa.testing.TestView;
@@ -24,7 +22,7 @@ import net.minecraft.world.level.Level;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-class SocialOfferTest {
+class PlayRoleOfferTest {
     private static final ResourceKey<Level> OVERWORLD = ResourceKey.create(
         ResourceKey.createRegistryKey(ResourceLocation.withDefaultNamespace("dimension")),
         ResourceLocation.withDefaultNamespace("overworld"));
@@ -38,7 +36,7 @@ class SocialOfferTest {
     }
 
     @Test
-    void bothSidesOfASceneAreSocial() {
+    void bothSidesOfAnEpisodeAreSocial() {
         assertEquals(ErrandCategory.SOCIAL, TestErrands.errand(ErrandIds.SOCIALIZE).category());
         assertEquals(ErrandCategory.SOCIAL, TestErrands.errand(ErrandIds.COOPERATE).category());
     }
@@ -53,7 +51,7 @@ class SocialOfferTest {
     }
 
     @Test
-    void thePartnerOfASceneStaysWhereItIs() {
+    void aRoleThatNeverWalksStaysWhereItIs() {
         TestView view = TestView.at(OWNER, AT_HEEL).askedToPlay();
 
         assertEquals(Optional.empty(), TestErrands.planOf(ErrandIds.COOPERATE, view).destination(view));
@@ -66,47 +64,37 @@ class SocialOfferTest {
     }
 
     @Test
-    void aPetOnlyPlaysAlongWhenSomebodyIsComingOver() {
+    void aPetOnlyPlaysAlongWhenItHasBeenAsked() {
         assertFalse(TestErrands.offers(ErrandIds.COOPERATE, TestView.at(OWNER, AT_HEEL).askedToPlay()).isEmpty());
         assertEquals("intent.chiikawa.fail.not_asked",
             TestErrands.whyNoOffer(ErrandIds.COOPERATE, TestView.at(OWNER, AT_HEEL)).reasonKey());
     }
 
     @Test
-    void aPetPlaysAlongOnlyWhileItIsStillWaitedFor() {
+    void aPetPlaysAlongOnlyWhileItsEpisodeIsOn() {
         TestView asked = TestView.at(OWNER, AT_HEEL).askedToPlay();
         Plan plan = TestErrands.planOf(ErrandIds.COOPERATE, asked);
 
         assertTrue(TestErrands.stillWanted(ErrandIds.COOPERATE, plan, asked).ok());
         assertEquals("intent.chiikawa.fail.not_asked",
             TestErrands.stillWanted(ErrandIds.COOPERATE, plan, TestView.at(OWNER, AT_HEEL)).reasonKey(),
-            "the pet that asked has stopped waiting");
+            "the episode is off");
     }
 
     @Test
-    void eachSideRestsOnTheSceneWithTheOtherPet() {
-        TestView idea = partnerAt(10);
-        TestView asked = TestView.at(OWNER, AT_HEEL).askedToPlay();
-
-        assertEquals(Optional.of(SocialCooldowns.subject(TestScenes.SCENE, TestScenes.PARTNER)),
-            TestErrands.planOf(ErrandIds.SOCIALIZE, idea).subject());
-        assertEquals(Optional.of(SocialCooldowns.subject(TestScenes.SCENE, TestScenes.PARTNER)),
-            TestErrands.planOf(ErrandIds.COOPERATE, asked).subject());
-        assertEquals(Optional.of(TestScenes.SCENE), TestErrands.planOf(ErrandIds.SOCIALIZE, idea).restKey());
-        assertEquals(Optional.of(TestScenes.SCENE), TestErrands.planOf(ErrandIds.COOPERATE, asked).restKey());
-    }
-
-    @Test
-    void aSceneComesAfterAnyErrandButBeforePotteringAboutAndAnsweringComesFirst() {
-        ErrandSettings<?> scene = ErrandSettingsData.all().get(ErrandIds.SOCIALIZE);
-        ErrandSettings<?> answer = ErrandSettingsData.all().get(ErrandIds.COOPERATE);
+    void howMuchItMattersIsTheRolesAndAnsweringComesBeforeSettingOff() {
         ErrandSettings<?> pickUp = ErrandSettingsData.all().get(ErrandIds.PICK_UP_ITEM);
         ErrandSettings<?> wander = ErrandSettingsData.all().get(ErrandIds.WANDER);
+        ErrandSettings<?> scene = ErrandSettingsData.all().get(ErrandIds.SOCIALIZE);
 
-        assertEquals(pickUp.priority(), scene.priority());
+        int lead = TestErrands.priority(ErrandIds.SOCIALIZE, partnerAt(10));
+        int asked = TestErrands.priority(ErrandIds.COOPERATE, TestView.at(OWNER, AT_HEEL).askedToPlay());
+
+        assertEquals(30, lead, "as the episode says of the lead");
+        assertEquals(80, asked, "as the episode says of the other role");
+        assertEquals(pickUp.priority(), lead);
         assertTrue(scene.score() < pickUp.score(), "picking up an item comes first");
-        assertTrue(scene.priority() > wander.priority(), "wandering comes after");
-        assertTrue(answer.priority() > scene.priority(), "a pet being visited answers rather than setting off itself");
+        assertTrue(lead > wander.priority(), "wandering comes after");
     }
 
     private static TestView partnerAt(int blocksEast) {
