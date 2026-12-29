@@ -29,7 +29,7 @@ import net.minecraft.resources.Identifier;
  * time.
  *
  * <p>It is something to do with idle time, and so is no match for anything that matters more: work at night, such as picking
- * mushrooms, a fight and getting out of harm's way all wake the pet. The pet wakes by itself with the morning, or, if it
+ * mushrooms, a fight and getting out of harm's way all wake the pet, and so does being hurt. The pet wakes by itself with the morning, or, if it
  * sleeps because its owner does, when the owner gets up.
  */
 public final class SleepErrand implements ErrandType<SleepErrand.Resting, ErrandTunings.Sleep> {

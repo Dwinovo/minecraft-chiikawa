@@ -27,6 +27,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
@@ -39,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The rhythm of a pet's day: that a free pet sleeps through the night near home, on a bed nobody is in or on the ground, and a
  * pet at heel sleeps when its owner does; that it never lies in a bed a player is in, nor takes one from them; that it wakes
- * with the morning; and the pastimes every character has, which a pet passes the time with for a reason and which a world can
+ * with the morning, and when it is hurt; and the pastimes every character has, which a pet passes the time with for a reason and which a world can
  * turn off.
  *
  * <p>Each case has a batch of its own: the cases are about a pet looking for a bed, a roof or an owner, and the one in the
@@ -53,6 +54,7 @@ public final class RhythmGameTests {
     private static final String OWNERS_BED_BATCH = "chiikawa_rhythm_owners_bed";
     private static final String HEEL_BATCH = "chiikawa_rhythm_heel";
     private static final String MORNING_BATCH = "chiikawa_rhythm_morning";
+    private static final String HURT_BATCH = "chiikawa_rhythm_hurt";
     private static final String SHELTER_BATCH = "chiikawa_rhythm_shelter";
     private static final String HUDDLE_BATCH = "chiikawa_rhythm_huddle";
     private static final String PLAY_BATCH = "chiikawa_rhythm_play";
@@ -63,6 +65,8 @@ public final class RhythmGameTests {
     private static final int STAND = 2;
     private static final int WALK_TICKS = 1200;
     private static final int LYING_TICKS = 200;
+    /** How soon a pet that is hurt is awake: as good as at once. */
+    private static final int WAKING_TICKS = 2;
     /** The time of day a morning begins at, a little after the night ends. */
     private static final long MORNING = 23500L;
     /** Dusk: when the day is ending and the night has not come. */
@@ -101,6 +105,11 @@ public final class RhythmGameTests {
 
     @BeforeBatch(batch = MORNING_BATCH)
     public static void nightBeforeMorning(ServerLevel level) {
+        settleWorld(level, Difficulty.NORMAL, MIDNIGHT);
+    }
+
+    @BeforeBatch(batch = HURT_BATCH)
+    public static void nightToBeHurtIn(ServerLevel level) {
         settleWorld(level, Difficulty.NORMAL, MIDNIGHT);
     }
 
@@ -160,6 +169,11 @@ public final class RhythmGameTests {
         settleWorld(level, Difficulty.NORMAL, NOON);
     }
 
+    @AfterBatch(batch = HURT_BATCH)
+    public static void dayAfterTheHurt(ServerLevel level) {
+        settleWorld(level, Difficulty.NORMAL, NOON);
+    }
+
     @AfterBatch(batch = SHELTER_BATCH)
     public static void dryAfterTheShelter(ServerLevel level) {
         settleWorld(level, Difficulty.NORMAL, NOON);
@@ -198,6 +212,8 @@ public final class RhythmGameTests {
      */
     @GameTest(template = "floor16", batch = BED_BATCH, timeoutTicks = WALK_TICKS)
     public static void a_free_pet_sleeps_on_a_free_bed_at_night(GameTestHelper helper) {
+        // Dusk again as the case starts: the world's clock runs on from the batch's while its structure loads.
+        setDayTime(helper.getLevel(), DUSK);
         BlockPos head = new BlockPos(10, STAND, 10);
         putBed(helper, head);
         AbstractPet pet = GameTestKit.owned(helper, InitEntity.SHISA_PET.get(), new BlockPos(4, STAND, 4));
@@ -227,6 +243,8 @@ public final class RhythmGameTests {
      */
     @GameTest(template = "floor16", batch = SHARED_BED_BATCH, timeoutTicks = WALK_TICKS)
     public static void pets_that_share_a_bed_do_not_lie_on_it_together(GameTestHelper helper) {
+        // Dusk again as the case starts: the world's clock runs on from the batch's while its structure loads.
+        setDayTime(helper.getLevel(), DUSK);
         BlockPos head = new BlockPos(10, STAND, 10);
         putBed(helper, head);
         List<AbstractPet> pets = List.of(
@@ -322,6 +340,35 @@ public final class RhythmGameTests {
             .thenWaitUntil(() -> helper.assertTrue(!pet.getMind().errands().isOn(ErrandIds.SLEEP) && pet.getPerformance().isEmpty(),
                 "the pet is still asleep in the morning: " + pet.getMind().errands().errand()))
             .thenSucceed();
+    }
+
+    /**
+     * Whatever hurts a sleeping pet wakes it at once, and it does not lie straight down again: its owner's hand and a fall
+     * alike, neither of which it runs from or fights.
+     */
+    @GameTest(template = "floor16", batch = HURT_BATCH, timeoutTicks = WALK_TICKS)
+    public static void a_sleeping_pet_wakes_when_it_is_hurt(GameTestHelper helper) {
+        AbstractPet struck = GameTestKit.owned(helper, InitEntity.SHISA_PET.get(), new BlockPos(4, STAND, 4));
+        AbstractPet fallen = GameTestKit.owned(helper, InitEntity.SHISA_PET.get(), new BlockPos(11, STAND, 11));
+        List<AbstractPet> pets = List.of(struck, fallen);
+
+        helper.startSequence()
+            .thenWaitUntil(() -> pets.forEach(pet -> helper.assertTrue(pet.getPerformance().startsWith("sleep"),
+                "the pet never lay down: it is " + pet.getMind().errands().errand())))
+            .thenExecute(() -> {
+                helper.assertTrue(struck.hurtServer(helper.getLevel(), struck.damageSources().playerAttack((Player) struck.getOwner()), 1.0F),
+                    "its owner's blow did not hurt the pet");
+                helper.assertTrue(fallen.hurtServer(helper.getLevel(), fallen.damageSources().fall(), 1.0F), "the fall did not hurt the pet");
+            })
+            .thenExecuteAfter(WAKING_TICKS, () -> assertAwake(helper, pets, "slept on"))
+            .thenExecuteAfter(LYING_TICKS, () -> assertAwake(helper, pets, "lay straight down again"))
+            .thenSucceed();
+    }
+
+    private static void assertAwake(GameTestHelper helper, List<AbstractPet> pets, String otherwise) {
+        pets.forEach(pet -> helper.assertTrue(
+            !pet.getMind().errands().isOn(ErrandIds.SLEEP) && !pet.getPerformance().startsWith("sleep"),
+            "the pet that was hurt by " + pet.getLastDamageSource() + " " + otherwise));
     }
 
     /**
