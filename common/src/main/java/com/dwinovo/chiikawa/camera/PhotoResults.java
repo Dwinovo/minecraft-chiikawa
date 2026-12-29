@@ -1,9 +1,9 @@
 package com.dwinovo.chiikawa.camera;
 
 import com.dwinovo.chiikawa.entity.AbstractPet;
-import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
-import com.dwinovo.chiikawa.gifting.GiftOccasion;
+import com.dwinovo.chiikawa.happening.Happening;
+import com.dwinovo.chiikawa.happening.Happenings;
 import com.dwinovo.chiikawa.init.InitMemory;
 import com.dwinovo.chiikawa.item.FilmItem;
 import com.dwinovo.chiikawa.photo.PhotoData;
@@ -20,8 +20,8 @@ import net.minecraft.world.item.ItemStack;
  * film, and the biome it was taken in is one the pet has photographed. Not coming: nothing is put on any
  * roll. How long the pet rests after either is the rest ledger's, by the report this gives.
  *
- * <p>A roll that is full is not the pet's to keep: it is something to show its owner, and the pet's mind is told so,
- * see {@code GiftOccasion}.
+ * <p>A roll that is full is not the pet's to keep: it is something to show its owner, which is a
+ * {@code Happening} of its own.
  */
 public final class PhotoResults {
     /** The report of a shutter that has gone, as the errand's settings name it: the picture is now being waited for. */
@@ -64,7 +64,7 @@ public final class PhotoResults {
         }
         if (FilmItem.rollOf(roll.get()).full()) {
             // The roll is finished, which is something to show the owner.
-            PetMind.post(pet, new Message.Occasion(GiftOccasion.FILM_FULL, Optional.of(roll.get().copy())));
+            Happenings.report(new Happening.FilmFull(pet, roll.get().copy()));
         }
         stored.biome().ifPresent(place -> {
             List<ResourceLocation> places = new ArrayList<>(PhotoScout.photographed(pet));

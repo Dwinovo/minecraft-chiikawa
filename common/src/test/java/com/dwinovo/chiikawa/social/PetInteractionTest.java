@@ -1,5 +1,6 @@
 package com.dwinovo.chiikawa.social;
 
+import com.dwinovo.chiikawa.beat.Beat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

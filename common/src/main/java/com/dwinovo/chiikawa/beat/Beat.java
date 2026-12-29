@@ -1,4 +1,4 @@
-package com.dwinovo.chiikawa.social;
+package com.dwinovo.chiikawa.beat;
 
 import com.dwinovo.chiikawa.entity.anim.PetReaction;
 import com.dwinovo.chiikawa.entity.AbstractPet;
