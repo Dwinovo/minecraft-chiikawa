@@ -184,9 +184,8 @@ public final class PropRenderer {
         for (int i = 0; i < hidden.length; i++) {
             hidden[i] = !shown.test(model.bones[i].name);
         }
-        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(id.getNamespace(),
-            "textures/entities/" + id.getPath() + ".png");
-        MESH.render(model, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, overlay, rest, hidden);
+        MESH.render(model, pose, buffers.getBuffer(RenderType.entityCutoutNoCull(BedrockBody.textureOf(id))), light,
+            overlay, rest, hidden);
     }
 
     /** One display entry as a model file would give it: degrees, model pixels, a scale. */

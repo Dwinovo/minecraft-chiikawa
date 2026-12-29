@@ -2,6 +2,7 @@ package com.dwinovo.chiikawa;
 
 import com.dwinovo.chiikawa.client.anim.BedrockResourceLoader;
 import com.dwinovo.chiikawa.client.anim.render.PropRenderer;
+import com.dwinovo.chiikawa.client.anim.render.FleetingFriendRenderer;
 import com.dwinovo.chiikawa.client.anim.render.impl.ChiikawaRenderer;
 import com.dwinovo.chiikawa.client.anim.render.impl.FuruhonyaRenderer;
 import com.dwinovo.chiikawa.client.anim.render.impl.HachiwareRenderer;
@@ -49,6 +50,7 @@ public class ChiikawaFabricClient implements ClientModInitializer {
         EntityRendererRegistry.register(InitEntity.KURIMANJU_PET.get(), KurimanjuRenderer::new);
         EntityRendererRegistry.register(InitEntity.RAKKO_PET.get(), RakkoRenderer::new);
         EntityRendererRegistry.register(InitEntity.FURUHONYA_PET.get(), FuruhonyaRenderer::new);
+        EntityRendererRegistry.register(InitEntity.FLEETING_FRIEND.get(), FleetingFriendRenderer::new);
 
         // Props are drawn from their own Bedrock models, as items as everywhere else.
         for (Supplier<? extends Item> prop : InitItems.PROPS) {
