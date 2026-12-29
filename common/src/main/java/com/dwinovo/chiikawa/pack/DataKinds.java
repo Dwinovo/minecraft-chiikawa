@@ -9,6 +9,7 @@ import com.dwinovo.chiikawa.entity.brain.personality.PetPersonalities;
 import com.dwinovo.chiikawa.entity.brain.sensor.SurroundingsSettings;
 import com.dwinovo.chiikawa.entity.job.JobWork;
 import com.dwinovo.chiikawa.episode.EpisodeDefinitions;
+import com.dwinovo.chiikawa.fleeting.PetSplit;
 import com.dwinovo.chiikawa.gifting.GiftingSettings;
 import com.dwinovo.chiikawa.manual.ManualPages;
 import com.dwinovo.chiikawa.qualification.Qualifications;
@@ -34,6 +35,7 @@ public final class DataKinds {
         PetSpawns.KIND,
         WildSettings.KIND,
         GuardSettings.KIND,
+        PetSplit.KIND,
         PetVoices.KIND,
         PetRemarks.KIND,
         PetTaskTypes.KIND,
