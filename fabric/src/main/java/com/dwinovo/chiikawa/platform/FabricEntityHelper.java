@@ -8,6 +8,7 @@ import com.dwinovo.chiikawa.entity.impl.MomongaPet;
 import com.dwinovo.chiikawa.entity.impl.RakkoPet;
 import com.dwinovo.chiikawa.entity.impl.ShisaPet;
 import com.dwinovo.chiikawa.entity.impl.UsagiPet;
+import com.dwinovo.chiikawa.fleeting.FleetingFriend;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.platform.services.IEntityHelper;
 import com.dwinovo.chiikawa.spawn.WildSpawning;
@@ -33,6 +34,7 @@ public class FabricEntityHelper implements IEntityHelper {
         FabricDefaultAttributeRegistry.register(InitEntity.KURIMANJU_PET.get(), KurimanjuPet.createAttributes().build());
         FabricDefaultAttributeRegistry.register(InitEntity.RAKKO_PET.get(), RakkoPet.createAttributes().build());
         FabricDefaultAttributeRegistry.register(InitEntity.FURUHONYA_PET.get(), FuruhonyaPet.createAttributes().build());
+        FabricDefaultAttributeRegistry.register(InitEntity.FLEETING_FRIEND.get(), FleetingFriend.createAttributes().build());
     }
 
     @Override
