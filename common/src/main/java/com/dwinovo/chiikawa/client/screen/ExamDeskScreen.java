@@ -135,8 +135,10 @@ public class ExamDeskScreen extends Screen {
      * own: drawn after them, the panel would cover them.
      */
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractBackground(graphics);
         GuiSurface surface = new GuiSurface(graphics, this.font);
         TitledPanel.draw(surface, leftPos, topPos, WIDTH, panelHeight, this.title.getString());
         int x = leftPos + UiStyle.PAD;
@@ -164,8 +166,10 @@ public class ExamDeskScreen extends Screen {
 
     /** The buttons over the panel, then what the odds of the pet under the cursor come from. */
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
         GuiSurface surface = new GuiSurface(graphics, this.font);
         rows.stream().filter(row -> row.area().contains(mouseX, mouseY)).findFirst().ifPresent(row ->
             surface.onTop(() -> Tooltip.draw(surface, oddsLines(row.pet()), mouseX, mouseY, this.width, this.height)));

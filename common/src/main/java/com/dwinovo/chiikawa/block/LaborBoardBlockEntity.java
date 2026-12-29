@@ -23,7 +23,7 @@ import java.util.function.UnaryOperator;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -243,7 +243,7 @@ public class LaborBoardBlockEntity extends BlockEntity {
      * would ever reach a player again.
      */
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Hanging", hanging);
         return tag;

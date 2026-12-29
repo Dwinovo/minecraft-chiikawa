@@ -1,6 +1,5 @@
 package com.dwinovo.chiikawa.data;
 
-import com.dwinovo.chiikawa.Chiikawa;
 import com.dwinovo.chiikawa.init.InitItems;
 
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -11,7 +10,7 @@ import net.minecraft.data.PackOutput;
 
 public final class ModItemModelProvider extends ModelProvider {
     public ModItemModelProvider(PackOutput output) {
-        super(output, Chiikawa.MODID);
+        super(output);
     }
 
     @Override

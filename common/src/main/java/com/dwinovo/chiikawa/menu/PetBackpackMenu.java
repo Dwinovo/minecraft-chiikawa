@@ -101,13 +101,14 @@ public class PetBackpackMenu extends AbstractContainerMenu {
             handler.startOpen(playerInventory.player);
         }
         if (petSlotCount > 0) {
-            this.addSlot(new Slot(handler, AbstractPet.MAINHAND_SLOT, MAINHAND_X, MAINHAND_Y));
+            this.addSlot(new Slot(handler, AbstractPet.MAINHAND_SLOT, MAINHAND_X, MAINHAND_Y,
+                Slot.Section.EQUIPMENT));
             this.addSlot(new BagSlot(handler, BAG_X, BAG_Y));
             int slot = AbstractPet.BAG_SLOT + 1;
             for (int row = 0; slot < Math.min(petSlotCount, AbstractPet.BACKPACK_SIZE); row++) {
                 for (int col = 0; col < GRID_COLUMNS && slot < AbstractPet.BACKPACK_SIZE; col++) {
                     this.addSlot(new Slot(handler, slot++,
-                        PET_GRID_X + col * SLOT_PITCH, PET_GRID_Y + row * SLOT_PITCH));
+                        PET_GRID_X + col * SLOT_PITCH, PET_GRID_Y + row * SLOT_PITCH, Slot.Section.CONTAINER));
                 }
             }
             // The bag's own ten, waiting under the pet's grid for a bag to be worn.
@@ -121,12 +122,13 @@ public class PetBackpackMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, PLAYER_INV_X + col * SLOT_PITCH, PLAYER_INV_Y + row * SLOT_PITCH));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, PLAYER_INV_X + col * SLOT_PITCH, PLAYER_INV_Y + row * SLOT_PITCH,
+                    Slot.Section.INVENTORY));
             }
         }
 
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, PLAYER_INV_X + col * SLOT_PITCH, HOTBAR_Y));
+            this.addSlot(new Slot(playerInventory, col, PLAYER_INV_X + col * SLOT_PITCH, HOTBAR_Y, Slot.Section.HOTBAR));
         }
     }
 
@@ -196,7 +198,7 @@ public class PetBackpackMenu extends AbstractContainerMenu {
     /** Where the worn bag goes: one bag, and nothing else. */
     private final class BagSlot extends Slot {
         private BagSlot(SimpleContainer handler, int x, int y) {
-            super(handler, AbstractPet.BAG_SLOT, x, y);
+            super(handler, AbstractPet.BAG_SLOT, x, y, Slot.Section.EQUIPMENT);
         }
 
         @Override
@@ -224,7 +226,7 @@ public class PetBackpackMenu extends AbstractContainerMenu {
     /** One of the bag's own slots: there to be used only while a bag is worn. */
     private final class BagContentSlot extends Slot {
         private BagContentSlot(SimpleContainer handler, int index, int x, int y) {
-            super(handler, index, x, y);
+            super(handler, index, x, y, Slot.Section.CONTAINER);
         }
 
         @Override

@@ -48,16 +48,20 @@ public class PetBackpackScreen extends AbstractContainerScreen<PetBackpackMenu> 
     // ---- drawing -------------------------------------------------------------------
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
         renderNotes(graphics, mouseX, mouseY);
     }
 
     /** The first of a frame's drawing, so the page's notes start over here. */
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         notes.clear();
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        super.extractBackground(graphics);
         GuiSurface surface = new GuiSurface(graphics, this.font);
         int x = this.leftPos;
         int y = this.topPos;
@@ -74,7 +78,7 @@ public class PetBackpackScreen extends AbstractContainerScreen<PetBackpackMenu> 
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         // The banner and the row say what the default title and "Inventory" labels would.
     }
 
@@ -91,9 +95,9 @@ public class PetBackpackScreen extends AbstractContainerScreen<PetBackpackMenu> 
     // ---- input -------------------------------------------------------------------------
 
     @Override
-    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
+    protected boolean hasClickedOutside(double mouseX, double mouseY) {
         // The pet standing over the panel's edge is not outside it: a click there is not a drop.
-        return super.hasClickedOutside(mouseX, mouseY, left, top)
+        return super.hasClickedOutside(mouseX, mouseY)
             && !PetScreenLayout.MODEL.offset(this.leftPos, this.topPos).contains((int) mouseX, (int) mouseY);
     }
 }

@@ -192,9 +192,9 @@ public class SettingsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // Drawn here, right after the blur, so the panel is not smeared by it; see the music box.
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        super.extractBackground(graphics);
         DrawSurface surface = new GuiSurface(graphics, this.font);
         TitledPanel.draw(surface, leftPos, topPos, PANEL_W, panelHeight, this.title.getString());
         if (!editable()) {

@@ -12,7 +12,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.phys.Vec3;
 
@@ -60,7 +59,7 @@ public final class SpeechBubbleRenderer {
             float left = speech.left(pet.tickCount, partialTick);
             state.put(PetData.SPEECH, new Shown(Component.translatable(speech.line(),
                 speech.subject().map(Component::translatable).orElse(Component.empty())).getString(), nameTag,
-                state.nameTag != null, Mth.clamp(left / FADE_TICKS, 0.0F, 1.0F)));
+                state.nameTag != null, Math.clamp(left / FADE_TICKS, 0.0F, 1.0F)));
         });
     }
 

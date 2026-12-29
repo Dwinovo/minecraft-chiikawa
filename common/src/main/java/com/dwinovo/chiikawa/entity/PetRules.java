@@ -4,6 +4,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.ErrandCategory;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -28,7 +29,7 @@ public record PetRules(boolean pickUp) {
     ).apply(instance, PetRules::new));
 
     /** As sent from the screen to the server. */
-    public static final StreamCodec<ByteBuf, PetRules> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<ByteBuf, PetRules> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC, NbtAccounter::defaultQuota);
 
     /** @return whether no rule forbids errands of this category; most categories have none */
     public boolean permits(ErrandCategory category) {

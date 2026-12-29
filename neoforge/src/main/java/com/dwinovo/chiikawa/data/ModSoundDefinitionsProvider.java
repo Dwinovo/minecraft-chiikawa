@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.init.InitSounds;
 
 import net.minecraft.data.PackOutput;
@@ -16,7 +15,7 @@ public final class ModSoundDefinitionsProvider extends SoundDefinitionsProvider 
     private final Map<String, List<Identifier>> variants;
 
     public ModSoundDefinitionsProvider(PackOutput output) {
-        super(output, Constants.MOD_ID);
+        super(output);
         this.variants = SoundData.collectVariants(output);
     }
 

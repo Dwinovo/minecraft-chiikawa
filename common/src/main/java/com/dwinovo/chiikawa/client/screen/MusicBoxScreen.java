@@ -169,11 +169,11 @@ public class MusicBoxScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // The screen draws its background — the blur over the world behind it — on a layer of
         // its own, before anything else. Draw the panel HERE, on that layer after the blur, so
         // the panel isn't smeared. (Widgets go on a later layer and stay sharp either way.)
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        super.extractBackground(graphics);
         DrawSurface surface = new GuiSurface(graphics, this.font);
         int contentY = TitledPanel.draw(surface, leftPos, topPos, PANEL_W, panelHeight, this.title.getString());
         Ui.textRight(surface, (page + 1) + "/" + pages(), leftPos + PANEL_W - UiStyle.PAD,
@@ -259,10 +259,10 @@ public class MusicBoxScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractContents(GuiGraphicsExtractor graphics) {
             DrawSurface surface = new GuiSurface(graphics, MusicBoxScreen.this.font);
             Rect area = new Rect(getX(), getY(), getWidth(), getHeight());
-            if (active && isHoveredOrFocused()) {
+            if (active && isHighlighted()) {
                 Ui.rowHighlight(surface, area);
             }
             int textY = UiStyle.centerIn(area.y(), area.height(), surface.lineHeight());

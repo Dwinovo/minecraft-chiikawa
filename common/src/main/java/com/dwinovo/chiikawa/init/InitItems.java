@@ -18,6 +18,7 @@ import com.dwinovo.chiikawa.platform.Services;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -167,7 +168,8 @@ public final class InitItems {
         return Services.REGISTRY.<SpawnEggItem>register(
             BuiltInRegistries.ITEM,
             id,
-            () -> new SpawnEggItem(new Item.Properties().setId(key).spawnEgg(type.get()))
+            () -> new SpawnEggItem(new Item.Properties().setId(key).spawns(type.get())
+                .dispensed(DispenseBehaviorIds.SPAWN_EGG))
         );
     }
 

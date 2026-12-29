@@ -7,7 +7,6 @@ import com.dwinovo.chiikawa.Chiikawa;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,30 +30,20 @@ public final class DataGenerators {
 
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event) {
-        PackOutput output = event.getGenerator().getPackOutput();
-        event.getGenerator().addProvider(true,
-                new ModSoundDefinitionsProvider(output));
-        event.getGenerator().addProvider(true,
-                new ModItemModelProvider(output));
-        event.getGenerator().addProvider(true, new PropAtlasProvider(output));
-        event.getGenerator().addProvider(true, DataKinds.CLIENT.provider(output));
+        event.addProvider(ModSoundDefinitionsProvider::new);
+        event.addProvider(ModItemModelProvider::new);
+        event.addProvider(PropAtlasProvider::new);
+        event.addProvider(DataKinds.CLIENT::provider);
         for (String locale : LanguageData.LOCALES) {
-            event.getGenerator().addProvider(true, new ModLanguageProvider(output, locale));
+            event.addProvider(output -> new ModLanguageProvider(output, locale));
         }
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getWorldLookupProvider();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.registries();
 
-        ModBlockTagsProvider blockTagsProvider = new ModBlockTagsProvider(output, lookupProvider);
-        event.getGenerator().addProvider(true, blockTagsProvider);
-        event.getGenerator().addProvider(true,
-                new ModItemTagsProvider(output, lookupProvider));
-        event.getGenerator().addProvider(true, DataKinds.SERVER.provider(output));
-        event.getGenerator().addProvider(true, new GameTestStructureProvider(output));
+        event.addProvider(output -> new ModBlockTagsProvider(output, lookupProvider));
+        event.addProvider(output -> new ModItemTagsProvider(output, lookupProvider));
+        event.addProvider(DataKinds.SERVER::provider);
+        event.addProvider(GameTestStructureProvider::new);
         // Entity tags.
-        event.getGenerator().addProvider(true, 
-            new ModEntityTagsProvider(
-                output,
-                lookupProvider
-            )
-        );
+        event.addProvider(output -> new ModEntityTagsProvider(output, lookupProvider));
     }
 }

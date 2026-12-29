@@ -236,7 +236,8 @@ public final class ManualScene {
             Bubble bubble = new Bubble(Component.translatable(actor.motion().say().get()).getString());
             int speaker = Math.round(screenX(area));
             int width = bubble.width(surface);
-            int x = Mth.clamp(speaker - width / 2, area.x() + UiStyle.TIGHT, area.right() - UiStyle.TIGHT - width);
+            // Not Math.clamp: a bubble wider than the panel crosses the bounds, and then it starts at the left.
+            int x = Math.max(area.x() + UiStyle.TIGHT, Math.min(speaker - width / 2, area.right() - UiStyle.TIGHT - width));
             bubble.draw(surface, x, area.y() + UiStyle.GAP, speaker);
         }
     }

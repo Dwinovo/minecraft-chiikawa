@@ -1,6 +1,5 @@
 package com.dwinovo.chiikawa.qualification;
 
-import net.minecraft.util.Mth;
 
 /**
  * A pet's odds of passing its next grade, piece by piece, so an owner signing it up can see
@@ -18,6 +17,6 @@ import net.minecraft.util.Mth;
 public record PassOdds(float base, float practice, float failing, float book, float aptitude, float max) {
     /** @return the chance of passing, 0 to 1 */
     public float chance() {
-        return Mth.clamp((base + practice + failing + book) * aptitude, 0.0F, max);
+        return Math.clamp((base + practice + failing + book) * aptitude, 0.0F, max);
     }
 }

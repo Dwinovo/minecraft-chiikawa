@@ -365,7 +365,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
                 Block.popResource(level, pos, remainder);
             }
         }
-        state.spawnAfterBreak(level, pos, tool, true);
+        state.spawnAfterBreak(level, pos, tool, true, this);
     }
 
     /** Random landing spots tried per {@link #teleportToOwner} call before giving up. */

@@ -30,8 +30,8 @@ public final class PetMeals {
         pet.heal(HEAL);
         ItemStack eaten = food.copyWithCount(1);
         if (!food.has(DataComponents.FOOD) || !food.has(DataComponents.CONSUMABLE)) {
-            pet.playSound(food.getOrDefault(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD).sound().value(),
-                1.0F, 1.0F);
+            food.getOrDefault(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD).sound()
+                .ifPresent(sound -> pet.playSound(sound.value(), 1.0F, 1.0F));
         } else {
             swallow(pet, food);
         }

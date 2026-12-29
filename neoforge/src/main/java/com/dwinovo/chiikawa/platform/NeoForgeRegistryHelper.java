@@ -92,7 +92,7 @@ public class NeoForgeRegistryHelper implements IRegistryHelper {
     private <T> DeferredRegister<T> getDeferredRegister(Registry<? super T> registry) {
         return (DeferredRegister<T>) deferredRegisters.computeIfAbsent(
             registry,
-            value -> DeferredRegister.create((Registry<T>) value, Constants.MOD_ID)
+            value -> DeferredRegister.create(((Registry<T>) value).key(), Constants.MOD_ID)
         );
     }
 }

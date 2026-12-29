@@ -74,9 +74,9 @@ public final class UiButton extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         DrawSurface surface = new GuiSurface(graphics, net.minecraft.client.Minecraft.getInstance().font);
-        painter.paint(surface, new Rect(getX(), getY(), getWidth(), getHeight()), isHoveredOrFocused(), active);
+        painter.paint(surface, new Rect(getX(), getY(), getWidth(), getHeight()), isHighlighted(), active);
     }
 
     @Override

@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 /**
  * A slider in the mod's own hand: a value from 0 to 1 dragged along a groove, with what it
@@ -53,7 +52,7 @@ public final class UiSlider extends AbstractSliderButton {
     public boolean keyPressed(KeyEvent event) {
         if (event.isLeft() || event.isRight()) {
             // The game's own arrow step is a pixel's worth, which is not a step anyone can count.
-            double moved = Mth.clamp(value + (event.isLeft() ? -KEY_STEP : KEY_STEP), 0.0, 1.0);
+            double moved = Math.clamp(value + (event.isLeft() ? -KEY_STEP : KEY_STEP), 0.0, 1.0);
             if (moved != value) {
                 value = moved;
                 applyValue();
@@ -65,9 +64,9 @@ public final class UiSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         DrawSurface surface = new GuiSurface(graphics, Minecraft.getInstance().font);
         Slider.draw(surface, new Rect(getX(), getY(), getWidth(), getHeight()), value, getMessage().getString(),
-            isHoveredOrFocused(), active);
+            isHighlighted(), active);
     }
 }

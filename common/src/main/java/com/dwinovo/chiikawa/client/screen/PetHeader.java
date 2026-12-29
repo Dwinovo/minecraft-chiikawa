@@ -33,7 +33,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -75,7 +75,7 @@ final class PetHeader {
     /** Draws the banner's contents over the banner, for a panel whose top-left corner is at {@code left, top}. */
     void draw(GuiGraphicsExtractor graphics, GuiSurface surface, int left, int top, AbstractPet pet, PetBackpackMenu menu, int mouseX,
             int mouseY) {
-        drawPet(graphics, surface, left, top, pet, mouseX, mouseY);
+        drawPet(graphics, surface, left, top, pet);
         drawRow(surface, left, top, pet, menu);
         int maxHealth = Math.max(1, Mth.ceil(pet.getMaxHealth()));
         Hearts.draw(surface, left + PetScreenLayout.TEXT_X, top + PetScreenLayout.HEARTS_Y,
@@ -86,8 +86,7 @@ final class PetHeader {
 
     // ---- the pet -----------------------------------------------------------------
 
-    private static void drawPet(GuiGraphicsExtractor graphics, GuiSurface surface, int left, int top, AbstractPet pet, int mouseX,
-            int mouseY) {
+    private static void drawPet(GuiGraphicsExtractor graphics, GuiSurface surface, int left, int top, AbstractPet pet) {
         Rect shadow = PetScreenLayout.SHADOW.offset(left, top);
         Ui.roundRect(surface, shadow.x(), shadow.y(), shadow.width(), shadow.height(), shadow.height() / 2, UiTheme.SHADOW);
         Rect box = PetScreenLayout.MODEL.offset(left, top);
@@ -95,8 +94,8 @@ final class PetHeader {
         // rest of the offset is what the box's middle is above the floor.
         float yOffset = (PetScreenLayout.FLOOR_Y - (PetScreenLayout.MODEL.y() + PetScreenLayout.MODEL.height() / 2.0F))
             / PetScreenLayout.MODEL_SCALE - pet.getBbHeight() / 2.0F;
-        ChiikawaEntityRenderer.drawPortrait(() -> InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, box.x(), box.y(),
-            box.right(), box.bottom(), PetScreenLayout.MODEL_SCALE, yOffset, mouseX, mouseY, pet));
+        ChiikawaEntityRenderer.drawPortrait(() -> EntityPortraitWidget.extractEntityInInventoryFollowsMouse(graphics, box.x(), box.y(),
+            box.right(), box.bottom(), PetScreenLayout.MODEL_SCALE, yOffset, pet));
     }
 
     // ---- the first row -----------------------------------------------------------

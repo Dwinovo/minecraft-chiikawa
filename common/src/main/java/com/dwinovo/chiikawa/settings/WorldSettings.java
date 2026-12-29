@@ -3,7 +3,6 @@ package com.dwinovo.chiikawa.settings;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Mth;
 
 /**
  * The few things a world's players can turn up or down without writing a data pack. They
@@ -58,6 +57,6 @@ public record WorldSettings(float wildSpawn, float chatter, float pastimes) {
 
     /** In range, or {@code fallback} for a number that is not one. */
     private static float within(float value, float max, float fallback) {
-        return Float.isNaN(value) ? fallback : Mth.clamp(value, 0.0F, max);
+        return Float.isNaN(value) ? fallback : Math.clamp(value, 0.0F, max);
     }
 }

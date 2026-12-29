@@ -1,5 +1,11 @@
 package com.dwinovo.chiikawa;
 
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
 import com.dwinovo.chiikawa.client.anim.BedrockResourceLoader;
 import com.dwinovo.chiikawa.client.anim.render.FleetingFriendRenderer;
 import com.dwinovo.chiikawa.client.anim.render.impl.ChiikawaRenderer;
@@ -27,12 +33,9 @@ import com.dwinovo.chiikawa.platform.FabricReloadListeners;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 
@@ -40,25 +43,29 @@ public class ChiikawaFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         // All 7 pets on the Bedrock pipeline.
-        EntityRendererRegistry.register(InitEntity.USAGI_PET.get(), UsagiRenderer::new);
-        EntityRendererRegistry.register(InitEntity.HACHIWARE_PET.get(), HachiwareRenderer::new);
-        EntityRendererRegistry.register(InitEntity.CHIIKAWA_PET.get(), ChiikawaRenderer::new);
-        EntityRendererRegistry.register(InitEntity.SHISA_PET.get(), ShisaRenderer::new);
-        EntityRendererRegistry.register(InitEntity.MOMONGA_PET.get(), MomongaRenderer::new);
-        EntityRendererRegistry.register(InitEntity.KURIMANJU_PET.get(), KurimanjuRenderer::new);
-        EntityRendererRegistry.register(InitEntity.RAKKO_PET.get(), RakkoRenderer::new);
-        EntityRendererRegistry.register(InitEntity.FURUHONYA_PET.get(), FuruhonyaRenderer::new);
-        EntityRendererRegistry.register(InitEntity.FLEETING_FRIEND.get(), FleetingFriendRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.USAGI_PET.get(), UsagiRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.HACHIWARE_PET.get(), HachiwareRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.CHIIKAWA_PET.get(), ChiikawaRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.SHISA_PET.get(), ShisaRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.MOMONGA_PET.get(), MomongaRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.KURIMANJU_PET.get(), KurimanjuRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.RAKKO_PET.get(), RakkoRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.FURUHONYA_PET.get(), FuruhonyaRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, InitEntity.FLEETING_FRIEND.get(), FleetingFriendRenderer::new);
 
         // Props are drawn from their own Bedrock models, as items as everywhere else.
-        SpecialModelRenderers.ID_MAPPER.put(PropItemRenderer.ID, PropItemRenderer.Unbaked.MAP_CODEC);
-        BlockEntityRendererRegistry.register(InitBlockEntities.LABOR_BOARD.get(), context -> new LaborBoardRenderer());
-        BlockEntityRendererRegistry.register(InitBlockEntities.EXAM_DESK.get(), context -> new ExamDeskRenderer());
-        BlockEntityRendererRegistry.register(InitBlockEntities.SHOP.get(), context -> new PropBlockRenderer<>());
+        Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, PropItemRenderer.ID, PropItemRenderer.Unbaked.MAP_CODEC);
+        // The registry is typed loosely and vanilla's own registration asks for the writable one.
+        WritableRegistry<BlockEntityRendererProvider<?, ?>> blockEntityRenderers =
+            (WritableRegistry<BlockEntityRendererProvider<?, ?>>) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER;
+        BlockEntityRenderers.register(blockEntityRenderers, InitBlockEntities.LABOR_BOARD.get(), context -> new LaborBoardRenderer());
+        BlockEntityRenderers.register(blockEntityRenderers, InitBlockEntities.EXAM_DESK.get(), context -> new ExamDeskRenderer());
+        BlockEntityRenderers.register(blockEntityRenderers, InitBlockEntities.SHOP.get(), context -> new PropBlockRenderer<>());
         // The handbook's props, pasted into its panels as the game pastes in a pet.
         PictureInPictureRendererRegistry.register(context -> new GuiPropRenderer());
 
-        MenuScreens.register(InitMenu.PET_BACKPACK.get(), PetBackpackScreen::new);
+        MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
+            InitMenu.PET_BACKPACK.get(), PetBackpackScreen::new);
         FabricModNetworking.registerClient();
         ClientTickEvents.END_CLIENT_TICK.register(client -> ClientMusicStreamManager.tick());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientPhotoCache.clear());

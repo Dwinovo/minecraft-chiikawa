@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * slip's reward is rolled with the pet as {@code this_entity}, so a reward can pay a
  * licensed pet more without the code that pays it knowing why.
  */
-public record QualificationCondition(LicenceRequirement requirement) implements LootItemCondition {
+public record QualificationCondition(LicenceRequirement requirement) implements LootItemCondition.ContextUser {
     public static final MapCodec<QualificationCondition> CODEC =
         LicenceRequirement.MAP_CODEC.xmap(QualificationCondition::new, QualificationCondition::requirement);
 
@@ -25,8 +26,13 @@ public record QualificationCondition(LicenceRequirement requirement) implements 
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> requiredContextParams() {
         return Set.of(LootContextParams.THIS_ENTITY);
+    }
+
+    /** Nothing this names has to be checked as the table loads. */
+    @Override
+    public void validate(ValidationContext context) {
     }
 
     @Override

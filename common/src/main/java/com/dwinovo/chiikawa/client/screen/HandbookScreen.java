@@ -21,7 +21,6 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 /**
  * The handbook: a short guide with its chapters listed down the left and the one that is
@@ -130,14 +129,14 @@ public class HandbookScreen extends Screen {
      * bottom edge.
      */
     private void show(int wanted) {
-        chapter = Mth.clamp(wanted, 0, chapters.size() - 1);
+        chapter = Math.clamp(wanted, 0, chapters.size() - 1);
         lastChapter = chapter;
         scroll = 0;
         scene = ManualScene.of(current().scene());
         lines = TextWrap.wrap(Component.translatable(current().text()).getString(), HandbookLayout.TEXT_W,
             this.font::width);
         int room = HandbookLayout.sharedRoom(contentH);
-        this.sceneH = Mth.clamp(room - lines.size() * UiStyle.LINE, SCENE_MIN, SCENE_MAX);
+        this.sceneH = Math.clamp(room - lines.size() * UiStyle.LINE, SCENE_MIN, SCENE_MAX);
         this.textH = room - sceneH;
     }
 
@@ -160,8 +159,8 @@ public class HandbookScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         GuiSurface surface = new GuiSurface(graphics, this.font);
         TitledPanel.draw(surface, leftPos, topPos, WIDTH, panelHeight, this.title.getString());
         if (chapters.isEmpty()) {
@@ -211,7 +210,7 @@ public class HandbookScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!chapters.isEmpty() && maxScroll() > 0) {
-            scroll = Mth.clamp(scroll - (int) Math.signum(scrollY) * SCROLL_LINES * UiStyle.LINE, 0, maxScroll());
+            scroll = Math.clamp(scroll - (int) Math.signum(scrollY) * SCROLL_LINES * UiStyle.LINE, 0, maxScroll());
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);

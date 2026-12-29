@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LevelEvent;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -110,9 +110,9 @@ public class DefaultCropHandler implements CropHandler {
         }
         level.setBlockAndUpdate(cropPos, crop);
         level.gameEvent(GameEvent.BLOCK_PLACE, cropPos, GameEvent.Context.of(pet, crop));
-        SoundType sound = crop.getSoundType();
-        level.playSound(null, cropPos, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F,
-            sound.getPitch() * 0.8F);
+        BlockSoundSet sounds = crop.getSounds(level);
+        sounds.placeSound().ifPresent(sound -> level.playSound(null, cropPos, sound.value(), SoundSource.BLOCKS,
+            (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
         seed.shrink(1);
         return true;
     }

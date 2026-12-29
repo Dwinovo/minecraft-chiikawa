@@ -12,11 +12,11 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -46,6 +46,8 @@ public final class ClientPhotoCache {
         private State state = State.LOADING;
         private final ChunkAssembler pieces = ChunkAssembler.forPhoto();
         private Picture picture;
+        /** The picture's texture on the card. The texture manager only shows it: closing is ours. */
+        private TextureResources texture;
     }
 
     private static final Map<UUID, Entry> ENTRIES = new HashMap<>();
@@ -85,16 +87,16 @@ public final class ClientPhotoCache {
                 NativeImage image = NativeImage.read(new ByteArrayInputStream(entry.pieces.assemble()));
                 int width = image.getWidth();
                 int height = image.getHeight();
-                // The texture owns the image from here, and closes it when it is let go of.
-                DynamicTexture texture = new DynamicTexture(() -> "Chiikawa photo " + chunk.photo(), image) {
-                    {
-                        // Smoothed, because a photo is shown at whatever size the window has room for.
-                        this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR);
-                    }
-                };
                 Identifier location = Identifier.fromNamespaceAndPath(Constants.MOD_ID,
                     "photo/" + chunk.photo());
-                Minecraft.getInstance().getTextureManager().register(location, texture);
+                // The card has its own copy, so the image is done with. Smoothed, because a photo is
+                // shown at whatever size the window has room for.
+                try (image) {
+                    entry.texture = TextureResources.from2dImage(() -> "Chiikawa photo " + chunk.photo(), image,
+                        RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR));
+                }
+                Minecraft.getInstance().getTextureManager().registerProvider(location,
+                    new ExternalTextureProvider(entry.texture));
                 entry.picture = new Picture(location, width, height);
                 entry.state = State.READY;
             } catch (IOException | RuntimeException ex) {
@@ -110,8 +112,10 @@ public final class ClientPhotoCache {
      */
     public static void clear() {
         Minecraft.getInstance().execute(() -> {
-            ENTRIES.values().stream().map(entry -> entry.picture).filter(Objects::nonNull)
-                .forEach(picture -> Minecraft.getInstance().getTextureManager().release(picture.texture()));
+            ENTRIES.values().stream().filter(entry -> entry.picture != null).forEach(entry -> {
+                Minecraft.getInstance().getTextureManager().release(entry.picture.texture());
+                entry.texture.close();
+            });
             ENTRIES.clear();
         });
     }

@@ -1,6 +1,17 @@
 package com.dwinovo.chiikawa;
 
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import com.dwinovo.chiikawa.menu.PetBackpackMenu;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -12,10 +23,7 @@ import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import com.dwinovo.chiikawa.client.anim.BedrockResourceLoader;
 import com.dwinovo.chiikawa.client.anim.render.FleetingFriendRenderer;
@@ -56,24 +64,49 @@ public class ChiikawaClient {
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            // All 7 pets on the Bedrock pipeline. Mirrors the Fabric setup.
-            EntityRenderers.register(InitEntity.USAGI_PET.get(), UsagiRenderer::new);
-            EntityRenderers.register(InitEntity.HACHIWARE_PET.get(), HachiwareRenderer::new);
-            EntityRenderers.register(InitEntity.CHIIKAWA_PET.get(), ChiikawaRenderer::new);
-            EntityRenderers.register(InitEntity.SHISA_PET.get(), ShisaRenderer::new);
-            EntityRenderers.register(InitEntity.MOMONGA_PET.get(), MomongaRenderer::new);
-            EntityRenderers.register(InitEntity.KURIMANJU_PET.get(), KurimanjuRenderer::new);
-            EntityRenderers.register(InitEntity.RAKKO_PET.get(), RakkoRenderer::new);
-            EntityRenderers.register(InitEntity.FURUHONYA_PET.get(), FuruhonyaRenderer::new);
-            EntityRenderers.register(InitEntity.FLEETING_FRIEND.get(), FleetingFriendRenderer::new);
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post tick) -> ClientMusicStreamManager.tick());
             NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut logout) -> ClientPhotoCache.clear());
         });
     }
 
+    /** What is registered on this side only, each under the id of the thing it draws. */
     @SubscribeEvent
-    static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(InitMenu.PET_BACKPACK.get(), PetBackpackScreen::new);
+    static void registerClientRegistries(RegisterEvent event) {
+        event.register(ClientRegistries.ENTITY_RENDERER, registry -> {
+            // All 7 pets on the Bedrock pipeline. Mirrors the Fabric setup.
+            renderer(registry, InitEntity.USAGI_PET.get(), UsagiRenderer::new);
+            renderer(registry, InitEntity.HACHIWARE_PET.get(), HachiwareRenderer::new);
+            renderer(registry, InitEntity.CHIIKAWA_PET.get(), ChiikawaRenderer::new);
+            renderer(registry, InitEntity.SHISA_PET.get(), ShisaRenderer::new);
+            renderer(registry, InitEntity.MOMONGA_PET.get(), MomongaRenderer::new);
+            renderer(registry, InitEntity.KURIMANJU_PET.get(), KurimanjuRenderer::new);
+            renderer(registry, InitEntity.RAKKO_PET.get(), RakkoRenderer::new);
+            renderer(registry, InitEntity.FURUHONYA_PET.get(), FuruhonyaRenderer::new);
+            renderer(registry, InitEntity.FLEETING_FRIEND.get(), FleetingFriendRenderer::new);
+        });
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, registry -> {
+            renderer(registry, InitBlockEntities.LABOR_BOARD.get(), context -> new LaborBoardRenderer());
+            renderer(registry, InitBlockEntities.EXAM_DESK.get(), context -> new ExamDeskRenderer());
+            renderer(registry, InitBlockEntities.SHOP.get(), context -> new PropBlockRenderer<>());
+        });
+        event.register(ClientRegistries.MENU_SCREEN, registry -> {
+            MenuScreens.ScreenConstructor<PetBackpackMenu, PetBackpackScreen> screen = PetBackpackScreen::new;
+            registry.register(BuiltInRegistries.MENU.getKey(InitMenu.PET_BACKPACK.get()), screen);
+        });
+        // Props are drawn from their own Bedrock models, as items as everywhere else.
+        event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE,
+            registry -> registry.register(PropItemRenderer.ID, PropItemRenderer.Unbaked.MAP_CODEC));
+    }
+
+    private static <T extends Entity> void renderer(RegisterEvent.RegisterHelper<EntityRendererProvider<?>> registry,
+            EntityType<T> type, EntityRendererProvider<? super T> provider) {
+        registry.register(BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
+    }
+
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void renderer(
+            RegisterEvent.RegisterHelper<BlockEntityRendererProvider<?, ?>> registry, BlockEntityType<T> type,
+            BlockEntityRendererProvider<T, S> provider) {
+        registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), provider);
     }
 
     @SubscribeEvent
@@ -82,22 +115,9 @@ public class ChiikawaClient {
     }
 
     @SubscribeEvent
-    static void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
-        // Props are drawn from their own Bedrock models, as items as everywhere else.
-        event.register(PropItemRenderer.ID, PropItemRenderer.Unbaked.MAP_CODEC);
-    }
-
-    @SubscribeEvent
     static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
         // The handbook's props, pasted into its panels as the game pastes in a pet.
         event.register(GuiPropRenderer.State.class, GuiPropRenderer::new);
-    }
-
-    @SubscribeEvent
-    static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(InitBlockEntities.LABOR_BOARD.get(), context -> new LaborBoardRenderer());
-        event.registerBlockEntityRenderer(InitBlockEntities.EXAM_DESK.get(), context -> new ExamDeskRenderer());
-        event.registerBlockEntityRenderer(InitBlockEntities.SHOP.get(), context -> new PropBlockRenderer<>());
     }
 
     @SubscribeEvent
