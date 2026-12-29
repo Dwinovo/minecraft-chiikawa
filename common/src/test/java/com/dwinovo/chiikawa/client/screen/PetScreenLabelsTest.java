@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import com.dwinovo.chiikawa.data.LanguageData;
+import com.dwinovo.chiikawa.entity.PetCharacters;
 import com.dwinovo.chiikawa.entity.PetDirective;
 import com.dwinovo.chiikawa.entity.brain.errand.LackKey;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkActions;
@@ -69,8 +70,11 @@ class PetScreenLabelsTest {
         List<String> tooWide = new ArrayList<>();
         for (String locale : LanguageData.LOCALES) {
             Map<String, String> words = collect(locale);
-            Map<String, String> names = withPrefix(words, "entity.chiikawa.");
-            assertFalse(names.isEmpty(), "no pet has a name in " + locale);
+            Map<String, String> names = new TreeMap<>();
+            PetCharacters.all().forEach(pet -> {
+                String key = "entity.chiikawa." + pet.getPath();
+                names.put(key, get(words, key));
+            });
             names.forEach((key, text) -> fits(tooWide, locale, key, text, PetScreenLayout.NAME_ROOM));
             Map<String, String> jobs = withPrefix(words, "tooltip.chiikawa.pet_job.");
             assertFalse(jobs.isEmpty(), "no job has a name in " + locale);

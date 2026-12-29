@@ -12,6 +12,7 @@ import com.dwinovo.chiikawa.qualification.QualificationCondition;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
@@ -47,7 +48,8 @@ public final class ModLootTableProvider extends LootTableProvider {
         super(output, Set.of(), List.of(
             new SubProviderEntry(BlockDrops::new, LootContextParamSets.BLOCK),
             new SubProviderEntry(SlipRewards::new, LootContextParamSets.GIFT),
-            new SubProviderEntry(Gifts::new, LootContextParamSets.ADVANCEMENT_REWARD)
+            new SubProviderEntry(Gifts::new, LootContextParamSets.ADVANCEMENT_REWARD),
+            new SubProviderEntry(FriendDrops::new, LootContextParamSets.ENTITY)
         ));
     }
 
@@ -58,6 +60,17 @@ public final class ModLootTableProvider extends LootTableProvider {
             output.accept(HANDBOOK_GIFT, LootTable.lootTable().withPool(LootPool.lootPool()
                 .setRolls(ConstantValue.exactly(1))
                 .add(LootItem.lootTableItem(InitItems.HANDBOOK.get()))));
+        }
+    }
+
+    /** What each fleeting friend leaves as it goes: one of its own, see {@link PetSplitData}. */
+    private static final class FriendDrops implements LootTableSubProvider {
+        @Override
+        public void generate(BiConsumer<ResourceLocation, LootTable.Builder> output) {
+            PetSplitData.drops().forEach((table, item) -> output.accept(table, LootTable.lootTable().withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1))
+                    .add(LootItem.lootTableItem(BuiltInRegistries.ITEM.get(item))))));
         }
     }
 

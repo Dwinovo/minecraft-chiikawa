@@ -1,5 +1,7 @@
 package com.dwinovo.chiikawa.entity;
 
+import com.dwinovo.chiikawa.happening.Happening;
+import com.dwinovo.chiikawa.happening.Happenings;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -24,10 +26,16 @@ public final class PetMeals {
      */
     public static void eat(AbstractPet pet, ItemStack food) {
         pet.heal(HEAL);
+        ItemStack eaten = food.copyWithCount(1);
         if (!food.isEdible()) {
             pet.playSound(pet.getEatingSound(food), 1.0F, 1.0F);
-            return;
+        } else {
+            swallow(pet, food);
         }
+        Happenings.report(new Happening.Ate(pet, eaten));
+    }
+
+    private static void swallow(AbstractPet pet, ItemStack food) {
         ItemStack left = food.copyWithCount(1).finishUsingItem(pet.level(), pet);
         if (!left.isEmpty()) {
             pet.stowOrDrop(left);

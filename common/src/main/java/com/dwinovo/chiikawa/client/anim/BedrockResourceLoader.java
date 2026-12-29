@@ -49,8 +49,9 @@ public final class BedrockResourceLoader implements ResourceManagerReloadListene
         ModelLibrary.replaceAll(bakedModels);
         Constants.LOG.info("[chiikawa-anim] loaded {} baked models (stamp {})", bakedModels.size(), stamp);
 
-        Map<ResourceLocation, BakedAnimation> bakedAnims = loadAnimations(manager, bakedModels);
-        AnimationLibrary.replaceAll(bakedAnims);
+        Map<ResourceLocation, JsonObject> animationFiles = new HashMap<>();
+        Map<ResourceLocation, BakedAnimation> bakedAnims = loadAnimations(manager, bakedModels, animationFiles);
+        AnimationLibrary.replaceAll(bakedAnims, animationFiles);
         Constants.LOG.info("[chiikawa-anim] loaded {} baked animations (stamp {})", bakedAnims.size(), stamp);
     }
 
@@ -73,7 +74,8 @@ public final class BedrockResourceLoader implements ResourceManagerReloadListene
     }
 
     private static Map<ResourceLocation, BakedAnimation> loadAnimations(ResourceManager manager,
-                                                                        Map<ResourceLocation, BakedModel> models) {
+                                                                        Map<ResourceLocation, BakedModel> models,
+                                                                        Map<ResourceLocation, JsonObject> files) {
         Map<ResourceLocation, BakedAnimation> baked = new HashMap<>();
         Map<ResourceLocation, Resource> resources = manager.listResources(ANIMATION_PATH_PREFIX,
                 BedrockResourceLoader::isOurs);
@@ -88,6 +90,7 @@ public final class BedrockResourceLoader implements ResourceManagerReloadListene
             }
             try (BufferedReader reader = e.getValue().openAsReader()) {
                 JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+                files.put(modelKey, root);
                 Map<String, BakedAnimation> anims = AnimationBaker.bake(root, model);
                 for (Map.Entry<String, BakedAnimation> a : anims.entrySet()) {
                     ResourceLocation id = new ResourceLocation(modelKey.getNamespace(),
