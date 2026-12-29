@@ -3,16 +3,15 @@ package com.dwinovo.chiikawa.entity.brain.errand;
 import com.dwinovo.chiikawa.data.ErrandFiles;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.AnswerWhistleErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.CheckResultsErrand;
-import com.dwinovo.chiikawa.entity.brain.errand.impl.CooperateErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.DefendSelfErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.FleeErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.FollowOwnerErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.GiftOwnerErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.OfferGiftErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.PickUpItemErrand;
+import com.dwinovo.chiikawa.entity.brain.errand.impl.PlayRoleErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.ShopErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.SleepErrand;
-import com.dwinovo.chiikawa.entity.brain.errand.impl.SocializeErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.StayErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.TakeExamErrand;
 import com.dwinovo.chiikawa.entity.brain.errand.impl.TakePhotoErrand;
@@ -58,8 +57,8 @@ public final class Errands {
         register(new ShopErrand()),
         register(new OfferGiftErrand()),
         register(new GiftOwnerErrand()),
-        register(new SocializeErrand()),
-        register(new CooperateErrand()),
+        register(new PlayRoleErrand(ErrandIds.SOCIALIZE, true)),
+        register(new PlayRoleErrand(ErrandIds.COOPERATE, false)),
         register(new TakeExamErrand()),
         register(new CheckResultsErrand()),
         register(new AnswerWhistleErrand()),

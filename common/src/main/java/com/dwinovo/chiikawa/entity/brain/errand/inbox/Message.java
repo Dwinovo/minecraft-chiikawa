@@ -1,6 +1,7 @@
 package com.dwinovo.chiikawa.entity.brain.errand.inbox;
 
 import com.dwinovo.chiikawa.entity.PetDirective;
+import com.dwinovo.chiikawa.episode.LedgerEntry;
 import com.dwinovo.chiikawa.gifting.GiftOccasion;
 import com.dwinovo.chiikawa.photo.PhotoSubject;
 import com.dwinovo.chiikawa.qualification.ExamResult;
@@ -30,7 +31,7 @@ public sealed interface Message {
      * moment it is told, on the server thread, and then queues what is left of it as {@link Settled}. Each kind is
      * applied in one place, the mind's {@code keep}, which is the only writer of what it makes durable.
      */
-    sealed interface Durable extends Message permits PhotoResult, ExamCalledOff, ResultsDue, SlipCompleted, Occasion, GiftClaimed {
+    sealed interface Durable extends Message permits PhotoResult, ExamCalledOff, ResultsDue, SlipCompleted, Occasion, GiftClaimed, Undo {
     }
 
     /**
@@ -206,46 +207,32 @@ public sealed interface Message {
     }
 
     /**
-     * Another pet asks this one to play a scene with it.
+     * The pet is asked to take a role in an episode that has begun.
      *
-     * @param initiator who asks
-     * @param scene which scene
-     * @param partnerRank which of the scene's partners the asked pet would be
-     * @param askPriority how much the asking pet's errand matters: the asked one is only called away
-     *                    from something of a lower priority
-     * @param expiresAt the game time after which the asking pet no longer waits
+     * @param episode the episode under way
+     * @param role the role it would play
+     * @param from the pet that asks
+     * @param askPriority how much the asking pet's role matters: the asked one is only called away from something of a
+     *                    lower priority
      */
-    record Invitation(UUID initiator, Identifier scene, int partnerRank, int askPriority, long expiresAt)
-            implements Message {
+    record RoleCall(UUID episode, String role, UUID from, int askPriority) implements Message {
     }
 
     /**
-     * The answer to an invitation.
+     * An episode the pet has a role in is over.
      *
-     * @param from who answers
-     * @param accepted whether it will come
+     * @param episode which
+     * @param completed whether it was played to the end rather than called off
      */
-    record InvitationReply(UUID from, boolean accepted) implements Message {
+    record EpisodeOver(UUID episode, boolean completed) implements Message {
     }
 
     /**
-     * The asking pet has arrived and the scene begins.
+     * Something an episode changed is to be put back, see {@code LedgerEntry}. Its durable part is all of it.
      *
-     * @param treat what it hands over, a copy that is the receiver's to keep
-     * @param eagerTicks for how long the receiver is keen after eating it
+     * @param entry what
+     * @param drop whether the pet is going for good, so that a thing is left where it is rather than in its pockets
      */
-    record SceneStart(ItemStack treat, int eagerTicks) implements Message {
-    }
-
-    /** The scene was played to the end. */
-    record SceneOver() implements Message {
-    }
-
-    /**
-     * The pet that asked, or that was asked, will not play after all.
-     *
-     * @param from who
-     */
-    record Withdrawn(UUID from) implements Message {
+    record Undo(LedgerEntry entry, boolean drop) implements Durable {
     }
 }
