@@ -5,11 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.entity.anim.PetAction;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
@@ -66,12 +68,18 @@ class ManualPageTest {
 
     @Test
     void chaptersComeInOrderAndABrokenOneIsLeftOut() {
-        ManualLoader.Loaded loaded = ManualLoader.load(Map.of(
+        KindRead<ManualPage> loaded = ManualPages.KIND.read(Map.of(
             id("later"), json("{ \"order\": 20, \"title\": \"later\", \"text\": \"x\", \"link\": \"l\", \"scene\": {} }"),
             id("first"), json("{ \"order\": 10, \"title\": \"first\", \"text\": \"x\", \"link\": \"l\", \"scene\": {} }"),
             id("broken"), json("{ \"title\": \"broken\", \"scene\": {} }")));
 
-        assertEquals(List.of("first", "later"), loaded.pages().stream().map(ManualPage::title).toList());
+        SortedMap<ResourceLocation, ManualPage> before = ManualPages.KIND.slot().all();
+        try {
+            ManualPages.KIND.slot().replace(loaded.values());
+            assertEquals(List.of("first", "later"), ManualPages.all().stream().map(ManualPage::title).toList());
+        } finally {
+            ManualPages.KIND.slot().replace(before);
+        }
         assertEquals(1, loaded.errors().size());
     }
 

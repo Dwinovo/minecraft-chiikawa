@@ -1,10 +1,12 @@
 package com.dwinovo.chiikawa.camera;
 
+import com.dwinovo.chiikawa.data.CameraSettingsData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import com.dwinovo.chiikawa.photo.FilmRoll;
 import com.dwinovo.chiikawa.photo.PhotoSubject;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
@@ -12,9 +14,8 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 
 /**
- * How a camera behaves, loaded from {@code data/<namespace>/pet_camera/<item>.json} by
- * {@link CameraSettingsLoader}: one file per camera item, named by the item's own id, so a
- * pack can retune the camera or make another kind of it.
+ * How a camera behaves, loaded from {@code data/<namespace>/pet_camera/<item>.json}:
+ * one file per camera item, named by the item's own id, so a pack can retune the camera or make another kind of it.
  *
  * <p>Server-side only: a player's game is told the size and the field of view with each
  * photo it is asked for, and needs nothing else.
@@ -88,7 +89,11 @@ public record CameraSettings(ResourceLocation film, double ownerRange, int coold
         return posedChance >= 1.0F || (posedChance > 0.0F && random.nextFloat() < posedChance);
     }
 
-    private static volatile Map<ResourceLocation, CameraSettings> byItem = Collections.emptyMap();
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<CameraSettings> KIND = DataKind
+        .serverData("camera", "pet_camera", FileFormat.of(CameraSettings.CODEC))
+        .defaults(CameraSettingsData::all)
+        .build();
 
     /**
      * @param item an item's id
@@ -96,16 +101,11 @@ public record CameraSettings(ResourceLocation film, double ownerRange, int coold
      *         an item whose settings are gone takes none rather than guessing
      */
     public static Optional<CameraSettings> of(ResourceLocation item) {
-        return Optional.ofNullable(byItem.get(item));
+        return KIND.slot().get(item);
     }
 
     /** @return every camera that is loaded, by the id of its item */
     public static Map<ResourceLocation, CameraSettings> all() {
-        return byItem;
-    }
-
-    /** Replaces them all, as a data pack reload does. Public so an in-game case can try another camera. */
-    public static void replaceAll(Map<ResourceLocation, CameraSettings> settings) {
-        byItem = Map.copyOf(settings);
+        return KIND.slot().all();
     }
 }

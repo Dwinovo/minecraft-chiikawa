@@ -102,21 +102,26 @@ class GiftingSettingsTest {
         ResourceLocation other = new ResourceLocation("chiikawa", "other");
         JsonElement good = JsonParser.parseString(GOOD);
 
-        assertTrue(GiftingSettingsLoader.load(Map.of(GiftingSettingsLoader.FILE, good)).isPresent());
-        assertEquals(Optional.empty(), GiftingSettingsLoader.load(Map.of(other, good)), "a file of another name");
-        assertEquals(Optional.empty(), GiftingSettingsLoader.load(Map.of()));
+        assertTrue(read(Map.of(GiftingSettings.FILE, good)).isPresent());
+        assertEquals(Optional.empty(), read(Map.of(other, good)), "a file of another name");
+        assertEquals(Optional.empty(), read(Map.of()));
     }
 
     @Test
     void aBrokenFileLeavesNoSettingsRatherThanGuessedOnes() {
-        assertEquals(Optional.empty(), GiftingSettingsLoader.load(Map.of(GiftingSettingsLoader.FILE,
+        assertEquals(Optional.empty(), read(Map.of(GiftingSettings.FILE,
             JsonParser.parseString("{ \"cooldown_ticks\": \"soon\" }"))));
     }
 
     @Test
     void aFileOfTheOldShapeDoesNotLoad() {
         // 0.1.3 packs that override the file by hand have `weights` and none of the rest: said so, not guessed.
-        assertEquals(Optional.empty(), GiftingSettingsLoader.load(Map.of(GiftingSettingsLoader.FILE,
+        assertEquals(Optional.empty(), read(Map.of(GiftingSettings.FILE,
             JsonParser.parseString("{ \"cooldown_ticks\": 6000, \"weights\": [] }"))));
+    }
+
+    /** @return the value those files give, if they give one */
+    private static Optional<GiftingSettings> read(Map<ResourceLocation, JsonElement> files) {
+        return GiftingSettings.KIND.read(files).values().values().stream().findFirst();
     }
 }

@@ -119,14 +119,14 @@ public final class JobGameTests {
     public static void a_job_naming_a_missing_errand_is_offered_without_it(GameTestHelper helper) {
         AbstractPet pet = holding(wildPet(helper, new BlockPos(3, STAND, 3)), Items.WOODEN_HOE);
         try {
-            JobWork.replaceAll(Map.of(JobIds.FARMER, new JobWork(List.of(WorkData.HARVEST,
+            JobWork.KIND.slot().replace(Map.of(JobIds.FARMER, new JobWork(List.of(WorkData.HARVEST,
                 new ResourceLocation(Constants.MOD_ID, "sulk"), WorkData.PLANT),
                 JobWorkData.all().get(JobIds.FARMER).sight())));
 
             helper.assertTrue(offeredBy(pet).equals(withWork(WorkData.HARVEST, WorkData.PLANT)),
                 "the missing errand was offered, or kept the others from it");
         } finally {
-            JobWork.replaceAll(JobWorkData.all());
+            JobWork.KIND.slot().replace(JobWorkData.all());
         }
         helper.succeed();
     }

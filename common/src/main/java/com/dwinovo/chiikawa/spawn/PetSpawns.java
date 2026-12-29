@@ -1,11 +1,11 @@
 package com.dwinovo.chiikawa.spawn;
 
 import com.dwinovo.chiikawa.Constants;
-import java.util.Collections;
+import com.dwinovo.chiikawa.data.PetSpawnData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import java.util.List;
-import java.util.Map;
 import java.util.SortedMap;
-import java.util.TreeMap;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
@@ -20,14 +20,18 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
  * fills in its biomes.
  */
 public final class PetSpawns {
-    private static volatile SortedMap<ResourceLocation, PetSpawn> byId = Collections.emptySortedMap();
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<PetSpawn> KIND = DataKind
+        .serverData("spawn", "pet_spawn", FileFormat.of(PetSpawn.CODEC))
+        .defaults(PetSpawnData::all)
+        .build();
 
     private PetSpawns() {
     }
 
     /** @return every loaded spawn list by id */
     public static SortedMap<ResourceLocation, PetSpawn> all() {
-        return byId;
+        return KIND.slot().all();
     }
 
     /**
@@ -37,18 +41,14 @@ public final class PetSpawns {
      * @param hasTag whether the biome is in a tag, as the loader asking can tell
      */
     public static List<MobSpawnSettings.SpawnerData> in(ResourceKey<Biome> biome, Predicate<TagKey<Biome>> hasTag) {
-        List<MobSpawnSettings.SpawnerData> found = byId.values().stream()
+        List<MobSpawnSettings.SpawnerData> found = KIND.slot().all().values().stream()
             .filter(spawn -> spawn.covers(biome, hasTag))
             .flatMap(spawn -> spawn.spawners().stream())
             .toList();
         if (!found.isEmpty()) {
-            Constants.LOG.debug("[chiikawa-spawn] {} spawns {}", biome.location(),
+            Constants.LOG.debug("{}{} spawns {}", KIND.logPrefix(), biome.location(),
                 found.stream().map(spawner -> BuiltInRegistries.ENTITY_TYPE.getKey(spawner.type)).toList());
         }
         return found;
-    }
-
-    static void replaceAll(Map<ResourceLocation, PetSpawn> spawns) {
-        byId = Collections.unmodifiableSortedMap(new TreeMap<>(spawns));
     }
 }

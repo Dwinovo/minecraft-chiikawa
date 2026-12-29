@@ -22,7 +22,7 @@ import com.dwinovo.chiikawa.init.InitBlockEntities;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.init.InitMenu;
-import com.dwinovo.chiikawa.manual.ManualLoader;
+import com.dwinovo.chiikawa.pack.DataKinds;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -121,6 +121,6 @@ public class ChiikawaForgeClient {
     @SubscribeEvent
     static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new BedrockResourceLoader());
-        event.registerReloadListener(new ManualLoader());
+        event.registerReloadListener(DataKinds.CLIENT.listener());
     }
 }

@@ -31,6 +31,12 @@ public record WorkFile<P extends Plan, T>(Work<P, T> work, ErrandSettings<T> set
     public static final Codec<WorkFile<?, ?>> CODEC = WorkActions.CODEC.<WorkFile<?, ?>>dispatch("action",
         file -> file.work().action(), action -> fieldsOf(action).codec());
 
+    /** @param settings the settings of the work, which the work's action gave the tuning its shape */
+    @SuppressWarnings("unchecked")
+    public static <P extends Plan, T> WorkFile<P, T> of(Work<P, T> work, ErrandSettings<?> settings) {
+        return new WorkFile<>(work, (ErrandSettings<T>) settings);
+    }
+
     private static <P extends Plan, T> MapCodec<WorkFile<P, T>> fieldsOf(WorkAction<P, T> action) {
         Function<WorkFile<P, T>, DataResult<WorkFile<P, T>>> sound = file -> file.work().problem()
             .<DataResult<WorkFile<P, T>>>map(problem -> DataResult.error(() -> problem))
