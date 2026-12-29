@@ -11,7 +11,9 @@ public enum PetReaction implements StringRepresentable {
     HAPPY(1, "happy"),
     HURT(2, "hurt"),
     CONFUSED(3, "scratch_head", "confused"),
-    REVIVE(4, "revive", "happy");
+    REVIVE(4, "revive", "happy"),
+    ANGRY(5, "angry"),
+    PLAYFUL(6, "playful", "happy");
 
     /** By lower-case name, as data names a reaction a pet shows. */
     public static final Codec<PetReaction> CODEC = StringRepresentable.fromEnum(PetReaction::values);

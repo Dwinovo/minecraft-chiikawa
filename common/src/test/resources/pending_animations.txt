@@ -8,3 +8,18 @@
 # missing one with no line. Making an animation takes its line off; the list shrinks to empty.
 
 chiikawa sleep_hug
+chiikawa angry
+chiikawa playful
+furuhonya angry
+furuhonya playful
+hachiware playful
+kurimanju angry
+kurimanju playful
+momonga angry
+momonga playful
+rakko angry
+rakko playful
+shisa angry
+shisa playful
+usagi angry
+usagi playful

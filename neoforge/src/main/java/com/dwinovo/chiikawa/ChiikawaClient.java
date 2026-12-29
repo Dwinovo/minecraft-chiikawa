@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import com.dwinovo.chiikawa.client.anim.BedrockResourceLoader;
+import com.dwinovo.chiikawa.client.anim.render.FleetingFriendRenderer;
 import com.dwinovo.chiikawa.client.anim.render.impl.ChiikawaRenderer;
 import com.dwinovo.chiikawa.client.anim.render.impl.FuruhonyaRenderer;
 import com.dwinovo.chiikawa.client.anim.render.impl.HachiwareRenderer;
@@ -60,6 +61,7 @@ public class ChiikawaClient {
             EntityRenderers.register(InitEntity.KURIMANJU_PET.get(), KurimanjuRenderer::new);
             EntityRenderers.register(InitEntity.RAKKO_PET.get(), RakkoRenderer::new);
             EntityRenderers.register(InitEntity.FURUHONYA_PET.get(), FuruhonyaRenderer::new);
+            EntityRenderers.register(InitEntity.FLEETING_FRIEND.get(), FleetingFriendRenderer::new);
             NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post tick) -> ClientMusicStreamManager.tick());
             NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut logout) -> ClientPhotoCache.clear());
         });
