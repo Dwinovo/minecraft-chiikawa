@@ -24,6 +24,7 @@ import com.dwinovo.chiikawa.qualification.QualificationLoader;
 import com.dwinovo.chiikawa.shop.ShopCatalogLoader;
 import com.dwinovo.chiikawa.social.PetInteractionLoader;
 import com.dwinovo.chiikawa.spawn.PetSpawnLoader;
+import com.dwinovo.chiikawa.spawn.WildSettingsLoader;
 import com.dwinovo.chiikawa.spawn.PetSpawnsBiomeModifier;
 import com.dwinovo.chiikawa.task.BoardLevelsLoader;
 import com.dwinovo.chiikawa.whistle.WhistleSettingsLoader;
@@ -111,6 +112,7 @@ public class Chiikawa {
             event.addListener(SurroundingsSettingsLoader.ID, new SurroundingsSettingsLoader());
             event.addListener(AnchorSettingsLoader.ID, new AnchorSettingsLoader());
             event.addListener(PetSpawnLoader.ID, new PetSpawnLoader());
+            event.addListener(WildSettingsLoader.ID, new WildSettingsLoader());
             event.addListener(PetVoiceLoader.ID, new PetVoiceLoader());
             event.addListener(PetRemarkLoader.ID, new PetRemarkLoader());
             event.addListener(PetInteractionLoader.ID, new PetInteractionLoader());
