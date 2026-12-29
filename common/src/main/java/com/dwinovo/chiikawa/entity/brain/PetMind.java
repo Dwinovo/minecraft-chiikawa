@@ -581,6 +581,10 @@ public final class PetMind {
     }
 
     private void start(Decision.Started started, @Nullable ErrandType<?, ?> previous, long now) {
+        // Said before the errand begins, so that what its first beat has the pet show is the face it is left with.
+        if (started.type().category() == ErrandCategory.PASTIME) {
+            pet.triggerReaction(PetReaction.PLAYFUL);
+        }
         executor.start(started.type(), started.offer().plan(), started.settings(), started.routine(), now);
         // Setting off to fight, rather than turning from one way of fighting to another, is when a pet
         // shouts its battle cry.

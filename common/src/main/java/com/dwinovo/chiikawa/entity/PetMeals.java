@@ -1,5 +1,7 @@
 package com.dwinovo.chiikawa.entity;
 
+import com.dwinovo.chiikawa.happening.Happening;
+import com.dwinovo.chiikawa.happening.Happenings;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
@@ -27,11 +29,17 @@ public final class PetMeals {
      */
     public static void eat(AbstractPet pet, ItemStack food) {
         pet.heal(HEAL);
+        ItemStack eaten = food.copyWithCount(1);
         FoodProperties properties = food.get(DataComponents.FOOD);
         if (properties == null) {
             pet.playSound(pet.getEatingSound(food), 1.0F, 1.0F);
-            return;
+        } else {
+            swallow(pet, food, properties);
         }
+        Happenings.report(new Happening.Ate(pet, eaten));
+    }
+
+    private static void swallow(AbstractPet pet, ItemStack food, FoodProperties properties) {
         ItemStack left = food.copyWithCount(1).finishUsingItem(pet.level(), pet);
         if (left.isEmpty()) {
             left = properties.usingConvertsTo().map(ItemStack::copy).orElse(ItemStack.EMPTY);
