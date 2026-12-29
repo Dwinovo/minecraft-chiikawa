@@ -539,7 +539,7 @@ public final class LanguageData {
             adder.add("manual.chiikawa.more", "Mais no site →");
             addJobTranslations(adder, "Trabalho: %s", "Nenhum", "Cultivo", "Esgrima", "Arqueria", "Música", "Incerto");
             addEntityTranslations(adder, "Usagi", "Hachiware", "Chiikawa", "Shisa", "Momonga", "Kurimanju", "Rakko", "Furuhonya");
-            addFleetingTranslations(adder, "Picolé", "Amigo Passageiro");
+            addFleetingTranslations(adder, "Picolé", "Amizade Passageira");
             addItemTagTranslations(adder, "Ferramentas de Agricultura", "Ferramentas de Esgrima", "Ferramentas de Arqueria", "Ferramentas de Música", "Comidas para Domar", "Sementes", "Itens para Entregar", "Itens Coletáveis", "Petiscos para Pets", "Flechas");
             addItemTranslations(
                 adder,
