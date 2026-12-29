@@ -40,6 +40,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -100,7 +101,7 @@ public final class GiftGameTests {
     private static final int DAILY_LIMIT = 3;
 
     /** The settings as the data pack has them, put back after a batch that tried others. */
-    private static Optional<GiftingSettings> shipped = Optional.empty();
+    private static Map<ResourceLocation, GiftingSettings> shipped = Map.of();
 
     @BeforeBatch(batch = BATCH)
     public static void settle(ServerLevel level) {
@@ -110,7 +111,7 @@ public final class GiftGameTests {
 
     @AfterBatch(batch = BATCH)
     public static void putTheSettingsBack(ServerLevel level) {
-        GiftingSettings.replace(shipped);
+        GiftingSettings.KIND.slot().replace(shipped);
     }
 
     @BeforeBatch(batch = FADE_BATCH)
@@ -121,7 +122,7 @@ public final class GiftGameTests {
 
     @AfterBatch(batch = FADE_BATCH)
     public static void putTheSettingsBackAfterForgetting(ServerLevel level) {
-        GiftingSettings.replace(shipped);
+        GiftingSettings.KIND.slot().replace(shipped);
     }
 
     @BeforeBatch(batch = BED_BATCH)
@@ -132,7 +133,7 @@ public final class GiftGameTests {
 
     @AfterBatch(batch = BED_BATCH)
     public static void putTheSettingsBackAfterTheNight(ServerLevel level) {
-        GiftingSettings.replace(shipped);
+        GiftingSettings.KIND.slot().replace(shipped);
         settleWorld(level, Difficulty.NORMAL, NOON);
     }
 
@@ -144,7 +145,7 @@ public final class GiftGameTests {
 
     @AfterBatch(batch = NIGHT_BATCH)
     public static void putTheSettingsBackAfterTheOtherNight(ServerLevel level) {
-        GiftingSettings.replace(shipped);
+        GiftingSettings.KIND.slot().replace(shipped);
         settleWorld(level, Difficulty.NORMAL, NOON);
     }
 
@@ -155,8 +156,8 @@ public final class GiftGameTests {
 
     /** Remembers the settings in force, and puts these in their place. */
     private static void tryOther(GiftingSettings settings) {
-        shipped = GiftingSettings.current();
-        GiftingSettings.replace(Optional.of(settings));
+        shipped = GiftingSettings.KIND.slot().all();
+        GiftingSettings.KIND.slot().replace(Map.of(GiftingSettings.FILE, settings));
     }
 
     /**

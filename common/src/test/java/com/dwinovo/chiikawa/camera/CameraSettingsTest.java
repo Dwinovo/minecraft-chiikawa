@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.dwinovo.chiikawa.photo.PhotoSubject;
 import com.dwinovo.chiikawa.testing.FixedRandom;
 import com.google.gson.JsonParser;
@@ -130,12 +131,12 @@ class CameraSettingsTest {
         ResourceLocation good = ResourceLocation.fromNamespaceAndPath("chiikawa", "camera");
         ResourceLocation broken = ResourceLocation.fromNamespaceAndPath("chiikawa", "broken");
 
-        CameraSettingsLoader.Loaded loaded = CameraSettingsLoader.load(Map.of(
+        KindRead<CameraSettings> loaded = CameraSettings.KIND.read(Map.of(
             good, JsonParser.parseString(GOOD),
             broken, JsonParser.parseString("{ \"film\": 3 }")));
 
-        assertEquals(1, loaded.settings().size());
-        assertTrue(loaded.settings().containsKey(good));
+        assertEquals(1, loaded.values().size());
+        assertTrue(loaded.values().containsKey(good));
         assertEquals(1, loaded.errors().size());
     }
 }

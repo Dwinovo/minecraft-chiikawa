@@ -1,17 +1,17 @@
 package com.dwinovo.chiikawa.whistle;
 
+import com.dwinovo.chiikawa.data.WhistleSettingsData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Collections;
-import java.util.Map;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
 /**
- * How a whistle behaves, loaded from {@code data/<namespace>/pet_whistle/<item>.json} by
- * {@link WhistleSettingsLoader}: one file per item that can be blown, named by the item's
- * own id, so a pack can retune how the candy blows.
+ * How a whistle behaves, loaded from {@code data/<namespace>/pet_whistle/<item>.json}:
+ * one file per item that can be blown, named by the item's own id, so a pack can retune how the candy blows.
  *
  * <p>Server-side only: a player's game only has to draw the pose and the hold.
  *
@@ -37,7 +37,11 @@ public record WhistleSettings(double range, int blowTicks, int cooldownTicks, in
         Codec.floatRange(0.5F, 2.0F).fieldOf("pitch").forGetter(WhistleSettings::pitch)
     ).apply(instance, WhistleSettings::new));
 
-    private static volatile Map<ResourceLocation, WhistleSettings> byItem = Collections.emptyMap();
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<WhistleSettings> KIND = DataKind
+        .serverData("whistle", "pet_whistle", FileFormat.of(WhistleSettings.CODEC))
+        .defaults(WhistleSettingsData::all)
+        .build();
 
     /**
      * @param item an item's id
@@ -45,10 +49,6 @@ public record WhistleSettings(double range, int blowTicks, int cooldownTicks, in
      *         an item whose settings are gone does nothing when used rather than guessing
      */
     public static Optional<WhistleSettings> of(ResourceLocation item) {
-        return Optional.ofNullable(byItem.get(item));
-    }
-
-    static void replaceAll(Map<ResourceLocation, WhistleSettings> settings) {
-        byItem = Map.copyOf(settings);
+        return KIND.slot().get(item);
     }
 }

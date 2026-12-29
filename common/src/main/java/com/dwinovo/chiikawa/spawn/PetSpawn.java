@@ -13,8 +13,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 
 /**
- * Where wild pets turn up, loaded from {@code data/<namespace>/pet_spawn/<id>.json} by
- * {@link PetSpawnLoader}: the biomes, each by id or by {@code #tag}, and who spawns in them,
+ * Where wild pets turn up, loaded from {@code data/<namespace>/pet_spawn/<id>.json}:
+ * the biomes, each by id or by {@code #tag}, and who spawns in them,
  * how often and how many at once, written the way vanilla writes a biome's spawners.
  *
  * <p>The same files on either loader, each adding them to its biomes its own way when the

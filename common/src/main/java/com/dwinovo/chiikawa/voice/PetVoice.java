@@ -13,7 +13,7 @@ import net.minecraft.util.random.WeightedRandom;
 /**
  * What one kind of pet says, and when: its lines for each moment, how likely it is to
  * speak up then, and how long it keeps quiet afterwards. Loaded per entity type from
- * {@code data/<namespace>/pet_voice/<entity>.json} by {@link PetVoiceLoader}.
+ * {@code data/<namespace>/pet_voice/<entity>.json}.
  *
  * <p>A moment with no lines is one this pet lets pass in silence: Rakko does not cry out
  * when it is hurt, so it has nothing to say then rather than a line nobody would believe.
