@@ -1,7 +1,7 @@
 package com.dwinovo.chiikawa.entity.brain.errand.pastime;
 
-import com.dwinovo.chiikawa.social.Beat;
-import com.dwinovo.chiikawa.social.PartPlayer;
+import com.dwinovo.chiikawa.beat.Beat;
+import com.dwinovo.chiikawa.beat.PartPlayer;
 import com.dwinovo.chiikawa.utils.ModCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

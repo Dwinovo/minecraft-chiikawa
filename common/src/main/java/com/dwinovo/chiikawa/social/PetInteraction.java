@@ -1,5 +1,7 @@
 package com.dwinovo.chiikawa.social;
 
+import com.dwinovo.chiikawa.beat.PartPlayer;
+import com.dwinovo.chiikawa.beat.Beat;
 import com.dwinovo.chiikawa.task.FinishedSlip;
 import com.dwinovo.chiikawa.utils.ModCodecs;
 import com.mojang.serialization.Codec;

@@ -13,7 +13,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.pastime.Stage;
 import com.dwinovo.chiikawa.entity.brain.errand.remark.PetRemark;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSources;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSpec;
-import com.dwinovo.chiikawa.social.Beat;
+import com.dwinovo.chiikawa.beat.Beat;
 import com.dwinovo.chiikawa.testing.AnimationFiles;
 import com.dwinovo.chiikawa.voice.PetVoice;
 import com.dwinovo.chiikawa.voice.VoiceMoment;

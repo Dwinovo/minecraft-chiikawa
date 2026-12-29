@@ -5,7 +5,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Step;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepStatus;
 import com.dwinovo.chiikawa.entity.brain.errand.view.LivePetView;
-import com.dwinovo.chiikawa.social.PartPlayer;
+import com.dwinovo.chiikawa.beat.PartPlayer;
 import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
