@@ -1,6 +1,8 @@
 package com.dwinovo.chiikawa.data;
 
 import com.dwinovo.chiikawa.Constants;
+import com.dwinovo.chiikawa.beat.Beat;
+import com.dwinovo.chiikawa.entity.anim.PetReaction;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettings.Rests;
@@ -16,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.valueproviders.UniformInt;
 
 /**
  * The generated errand settings, by the id of the errand: how much each matters, how a pet goes about
@@ -45,6 +48,9 @@ public final class ErrandSettingsData {
     /** Half a minute: to walk to something and do one thing to it. */
     private static final int HALF_A_MINUTE = 600;
 
+    /** How long between one time a pet at its music beams with the fun of it and the next: eight to twelve seconds. */
+    private static final UniformInt BEAMS = UniformInt.of(160, 240);
+
     private static final RestSpec NONE = RestSpec.NONE;
 
     private ErrandSettingsData() {
@@ -55,6 +61,10 @@ public final class ErrandSettingsData {
         // A crop or a chest a pet could not get to is left alone for ten seconds; it gives up on it as soon as the
         // brain's mover says it has no full path to it.
         Rests blockWork = Rests.of(NONE, RestSpec.ticksPerSubject(200), NONE);
+        // Playing music is play: the pet beams as the song starts, and now and then while it goes on.
+        Beat beam = new Beat(Optional.empty(), Optional.of(PetReaction.PLAYFUL), Optional.empty());
+        ErrandTunings.PlayMusic music = new ErrandTunings.PlayMusic(50, Optional.of(beam),
+            Optional.of(new Beat.Recurring(BEAMS, beam)), Optional.empty());
         // A crop reaped with the tool wears it; a weed or a mushroom picked by hand does not.
         ErrandTunings.HarvestBlock reaping = new ErrandTunings.HarvestBlock(0.8F, 3.0, 0, 1);
         ErrandTunings.HarvestBlock byHand = new ErrandTunings.HarvestBlock(0.8F, 3.0, 0, 0);
@@ -102,7 +112,7 @@ public final class ErrandSettingsData {
                 new ErrandTunings.Flee(1.3F, 16.0, 2.0, 12.0, 1.5, 60, 8.0, cowers)).startingWith(VoiceMoment.SCARED)),
             // A song's longest, as the music config bounds it, and a little over.
             entry(WorkData.PLAY_MUSIC, errand(50, 0.6F, 12040,
-                Rests.of(NONE, RestSpec.from(RestSources.MUSIC_RETRY), NONE), new ErrandTunings.PlayMusic(50))),
+                Rests.of(NONE, RestSpec.from(RestSources.MUSIC_RETRY), NONE), music)),
             // A pet that gave up on the board, or was taken off the walk to it, leaves it alone for half a minute.
             entry(ErrandIds.TAKE_TASK, errand(50, 0.7F, 1200,
                 Rests.of(NONE, RestSpec.ticks(600), RestSpec.ticks(600)), new ErrandTunings.TakeTask(0.7F, 2, 3.0))),

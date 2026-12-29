@@ -91,7 +91,7 @@ public final class BuskAction implements WorkAction<BuskAction.Performance, Erra
     @Override
     public Routine routine(Work<Performance, ErrandTunings.PlayMusic> work, Performance plan,
             ErrandSettings<ErrandTunings.PlayMusic> settings) {
-        return Routine.single(new Busk(plan.song(), settings.tuning().noteParticleIntervalTicks(), work.counter()));
+        return Routine.single(new Busk(plan.song(), settings.tuning(), work.counter()));
     }
 
     @Override

@@ -142,7 +142,7 @@ public final class CharacterPastimeData {
         // Out of the blue, with no reason to give: it yells its nonsense and scampers on the spot. It is not the sort to cry.
         Beat scamper = new Beat(Optional.of("jump"), Optional.empty(), Optional.empty());
         works.put(FRENZY, pastime(WorkActions.PERFORM, List.of(), PetCharacters.USAGI, new Stage(Optional.empty(),
-            Optional.of("frenzy"), Optional.of(new Beat(Optional.empty(), Optional.of(PetReaction.HAPPY), Optional.of(VoiceMoment.FRENZY))),
+            Optional.of("frenzy"), Optional.of(new Beat(Optional.empty(), Optional.of(PetReaction.PLAYFUL), Optional.of(VoiceMoment.FRENZY))),
             Optional.of(new Beat.Recurring(SCAMPERS, scamper)), Optional.empty(), Optional.empty(), FRENZY_TICKS)));
 
         // It sees another pet, copies it, goes to its owner and asks to be told how cute it is, and the owner's click, or a

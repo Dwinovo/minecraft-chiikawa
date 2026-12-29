@@ -1,6 +1,7 @@
 package com.dwinovo.chiikawa.happening;
 
 import com.dwinovo.chiikawa.entity.AbstractPet;
+import com.dwinovo.chiikawa.entity.anim.PetReaction;
 import com.dwinovo.chiikawa.task.PetTask;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -53,6 +54,22 @@ public sealed interface Happening {
      * @param roll the finished roll, a copy
      */
     record FilmFull(AbstractPet pet, ItemStack roll) implements Happening {
+    }
+
+    /**
+     * The pet showed how it feels, see {@link AbstractPet#triggerReaction}: whether or not it has a face for it.
+     *
+     * @param reaction what it showed
+     */
+    record Showed(AbstractPet pet, PetReaction reaction) implements Happening {
+    }
+
+    /**
+     * The pet ate something, see {@link com.dwinovo.chiikawa.entity.PetMeals#eat}.
+     *
+     * @param food one of what it ate, a copy
+     */
+    record Ate(AbstractPet pet, ItemStack food) implements Happening {
     }
 
     /** What a pet is treated with. */

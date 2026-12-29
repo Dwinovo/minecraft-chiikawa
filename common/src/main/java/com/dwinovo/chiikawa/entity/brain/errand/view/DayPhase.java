@@ -31,8 +31,13 @@ public enum DayPhase implements StringRepresentable {
      *         time of day of its own, so a day's routine goes by the world's clock there, as villagers' schedules do
      */
     public static DayPhase in(Level level) {
+        return of(clockTime(level));
+    }
+
+    /** @return the ticks on the clock that level's days go by, which {@link #in} reads */
+    public static long clockTime(Level level) {
         boolean keepsOwnClock = level.dimensionType().defaultClock().isPresent();
-        return of(keepsOwnClock ? level.getDefaultClockTime() : level.getOverworldClockTime());
+        return keepsOwnClock ? level.getDefaultClockTime() : level.getOverworldClockTime();
     }
 
     /**

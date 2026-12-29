@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
@@ -50,7 +51,8 @@ public final class ModLootTableProvider extends LootTableProvider {
         super(Set.of(), List.of(
             new SubProviderEntry(BlockDrops::new, LootContextParamSets.BLOCK),
             new SubProviderEntry(SlipRewards::new, LootContextParamSets.GIFT),
-            new SubProviderEntry(Gifts::new, LootContextParamSets.ADVANCEMENT_REWARD)
+            new SubProviderEntry(Gifts::new, LootContextParamSets.ADVANCEMENT_REWARD),
+            new SubProviderEntry(FriendDrops::new, LootContextParamSets.ENTITY)
         ));
     }
 
@@ -67,6 +69,23 @@ public final class ModLootTableProvider extends LootTableProvider {
             output.accept(HANDBOOK_GIFT, LootTable.lootTable().withPool(LootPool.lootPool()
                 .setRolls(ContextIntProviders.exactly(1))
                 .add(LootItem.lootTableItem(InitItems.HANDBOOK.get()))));
+        }
+    }
+
+    /** What each fleeting friend leaves as it goes: one of its own, see {@link PetSplitData}. */
+    private static final class FriendDrops implements LootTableSubProvider {
+        private final Context output;
+
+        FriendDrops(Context output) {
+            this.output = output;
+        }
+
+        @Override
+        public void run() {
+            PetSplitData.drops().forEach((table, item) -> output.accept(table, LootTable.lootTable().withPool(
+                LootPool.lootPool()
+                    .setRolls(ContextIntProviders.exactly(1))
+                    .add(LootItem.lootTableItem(BuiltInRegistries.ITEM.getValue(item))))));
         }
     }
 
