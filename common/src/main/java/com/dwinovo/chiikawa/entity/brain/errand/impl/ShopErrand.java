@@ -84,7 +84,7 @@ public final class ShopErrand implements ErrandType<ShopErrand.Trip, ErrandTunin
         return Routine.of(
             Routine.step(() -> new WalkTo(new Goal.Place(plan.shop().pos()), tuning.speed(), tuning.arriveDistance(),
                 tuning.buyDistance(), settings.maxTicks(), settings.maxTicks())),
-            Routine.step(() -> new Buy(plan.shop().pos())));
+            Routine.step(() -> new Buy(plan.shop().pos(), Buy.Choice.LIKED)));
     }
 
     @Override
