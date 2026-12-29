@@ -8,7 +8,6 @@ import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetGesture;
 import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Cue;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
 import com.dwinovo.chiikawa.task.TaskTracker;
 import com.dwinovo.chiikawa.voice.PetSpeech;
@@ -228,11 +227,6 @@ public final class LiveHandle implements Handle {
     @Override
     public void reportWork(ResourceLocation counter, int amount) {
         TaskTracker.advance(pet, counter, amount);
-    }
-
-    @Override
-    public void post(AbstractPet other, Message message) {
-        PetMind.post(other, message);
     }
 
     @Override
