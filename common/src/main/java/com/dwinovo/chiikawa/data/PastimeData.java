@@ -16,7 +16,7 @@ import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSpec;
 import com.dwinovo.chiikawa.entity.brain.errand.view.Weather;
 import com.dwinovo.chiikawa.entity.brain.errand.work.Work;
 import com.dwinovo.chiikawa.entity.brain.errand.work.WorkActions;
-import com.dwinovo.chiikawa.social.Beat;
+import com.dwinovo.chiikawa.beat.Beat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
