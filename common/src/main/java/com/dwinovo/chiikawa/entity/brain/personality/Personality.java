@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
  * How one kind of pet leans: how much it wants to do each errand, how that shifts over
  * the day, how random its choices are, and what it holds when it spawns in the wild.
  * Loaded per entity type from {@code data/<namespace>/pet_personality/<entity>.json}
- * by {@link PetPersonalityLoader}.
+ * by {@link PetPersonalities#KIND}.
  *
  * <p>Multipliers only weigh errands the owner's directive already permits; a
  * personality can never make a pet do what it was told not to.

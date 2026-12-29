@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.entity.anim.PetReaction;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.dwinovo.chiikawa.task.FinishedSlip;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import com.google.gson.JsonParser;
@@ -137,12 +138,11 @@ class PetInteractionTest {
 
     @Test
     void theLoaderSkipsWhatDoesNotParseAndWarnsAboutPetsThatDoNotExist() {
-        PetInteractionLoader.Loaded loaded = PetInteractionLoader.load(Map.of(
+        KindRead<PetInteraction> loaded = PetInteractions.KIND.read(Map.of(
             CLING, JsonParser.parseString(minimal().replace("minecraft:cow", "chiikawa:nobody")),
-            GREETING, JsonParser.parseString("{ \"initiators\": [] }")),
-            id -> id.getNamespace().equals("minecraft"));
+            GREETING, JsonParser.parseString("{ \"initiators\": [] }")));
 
-        assertEquals(java.util.Set.of(CLING), loaded.interactions().keySet());
+        assertEquals(java.util.Set.of(CLING), loaded.values().keySet());
         assertEquals(1, loaded.errors().size(), loaded.errors()::toString);
         assertTrue(loaded.errors().get(0).contains(GREETING.toString()), loaded.errors()::toString);
         assertEquals(1, loaded.warnings().size(), loaded.warnings()::toString);

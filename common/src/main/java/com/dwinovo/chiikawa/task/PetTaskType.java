@@ -15,7 +15,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * A kind of slip a labor board can put up, loaded from
- * {@code data/<namespace>/pet_task/<id>.json} by {@link PetTaskTypeLoader}.
+ * {@code data/<namespace>/pet_task/<id>.json} by {@link PetTaskTypes#KIND}.
  *
  * @param capability the capability (job) id of the pets that can take it
  * @param counter the work counter that advances it, see {@link PetWorkCounters}

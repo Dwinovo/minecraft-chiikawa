@@ -1,5 +1,9 @@
 package com.dwinovo.chiikawa.gifting;
 
+import com.dwinovo.chiikawa.Constants;
+import com.dwinovo.chiikawa.data.GiftingSettingsData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -15,8 +19,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * How pets give their owners presents, loaded from {@code data/<namespace>/pet_gifting/gifting.json}
- * by {@link GiftingSettingsLoader}: one file for the whole mod, so a pack can replace it outright.
+ * How pets give their owners presents, loaded from {@code data/<namespace>/pet_gifting/gifting.json}: one
+ * file for the whole mod, so a pack can replace it outright.
  *
  * <p>Server-side only. With no file loaded no pet gives presents: a mod without its settings does
  * nothing rather than guessing.
@@ -84,7 +88,14 @@ public record GiftingSettings(int cooldownTicks, int ownerDailyLimit, int fadeTi
         TagKey.hashedCodec(Registries.ITEM).fieldOf("never").forGetter(GiftingSettings::never)
     ).apply(instance, GiftingSettings::new));
 
-    private static volatile Optional<GiftingSettings> current = Optional.empty();
+    /** The one file the settings are in. */
+    public static final Identifier FILE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gifting");
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<GiftingSettings> KIND = DataKind
+        .serverData("gifting", "pet_gifting", FileFormat.of(GiftingSettings.CODEC))
+        .oneFile(FILE, "pets give no presents")
+        .defaults(GiftingSettingsData::all)
+        .build();
 
     public GiftingSettings {
         occasions = Map.copyOf(occasions);
@@ -93,12 +104,7 @@ public record GiftingSettings(int cooldownTicks, int ownerDailyLimit, int fadeTi
 
     /** @return how a pet gives presents, or nothing when no data pack says */
     public static Optional<GiftingSettings> current() {
-        return current;
-    }
-
-    /** Replaces them, as a data pack reload does. Public so an in-game case can try other settings. */
-    public static void replace(Optional<GiftingSettings> settings) {
-        current = settings;
+        return KIND.slot().one();
     }
 
     /** @return how this occasion puts a present in a pet's mind, or nothing if it never does */

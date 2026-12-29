@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.google.gson.JsonParser;
 import java.util.Map;
 import java.util.Set;
@@ -14,7 +15,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-class PetVoiceLoaderTest {
+class PetVoicesTest {
     private static final Identifier CHIIKAWA = Identifier.fromNamespaceAndPath("chiikawa", "chiikawa");
     private static final Identifier USAGI = Identifier.fromNamespaceAndPath("chiikawa", "usagi");
     private static final Identifier RAKKO = Identifier.fromNamespaceAndPath("chiikawa", "rakko");
@@ -27,19 +28,19 @@ class PetVoiceLoaderTest {
 
     @AfterEach
     void clearLoaded() {
-        PetVoices.replaceAll(Map.of());
+        PetVoices.KIND.slot().replace(Map.of());
     }
 
     @Test
     void aBrokenFileLeavesThatPetSilentAndTheRestTalking() {
-        PetVoiceLoader.Loaded loaded = PetVoiceLoader.load(Map.of(
+        KindRead<PetVoice> loaded = PetVoices.KIND.read(Map.of(
             CHIIKAWA, JsonParser.parseString("""
                 { "lines": { "hurt": [ { "text": "voice.chiikawa.chiikawa.hurt.1", "weight": 1 } ] },
                   "cooldown_ticks": 200, "crowd_limit": 3, "talk_ticks": 60, "hearing_range": 16.0 }"""),
             USAGI, JsonParser.parseString("{ \"lines\": { \"cry\": [] }, \"cooldown_ticks\": 200, \"crowd_limit\": 3 }")));
-        PetVoices.replaceAll(loaded.voices());
+        PetVoices.KIND.slot().replace(loaded.values());
 
-        assertEquals(Set.of(CHIIKAWA), loaded.voices().keySet());
+        assertEquals(Set.of(CHIIKAWA), loaded.values().keySet());
         assertEquals(1, loaded.errors().size());
         assertTrue(loaded.errors().get(0).contains(USAGI.toString()), loaded.errors()::toString);
         assertEquals(1, PetVoices.get(CHIIKAWA).lines().get(VoiceMoment.HURT).size());

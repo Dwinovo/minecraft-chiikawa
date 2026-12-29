@@ -1,5 +1,8 @@
 package com.dwinovo.chiikawa.entity.brain.errand.remark;
 
+import com.dwinovo.chiikawa.data.PetRemarkData;
+import com.dwinovo.chiikawa.pack.DataKind;
+import com.dwinovo.chiikawa.pack.FileFormat;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
 
@@ -8,18 +11,17 @@ import net.minecraft.resources.Identifier;
  * (re)load.
  */
 public final class PetRemarks {
-    private static volatile Map<Identifier, PetRemark> byId = Map.of();
+    /** Where these are in a pack, how they are read and which are in force. */
+    public static final DataKind<PetRemark> KIND = DataKind
+        .serverData("remark", "pet_remark", FileFormat.of(PetRemark.CODEC))
+        .defaults(PetRemarkData::all)
+        .build();
 
     private PetRemarks() {
     }
 
     /** @return every remark, by id */
     public static Map<Identifier, PetRemark> all() {
-        return byId;
-    }
-
-    /** Replaces them all, as a data pack reload does. Public so an in-game case can try other remarks. */
-    public static void replaceAll(Map<Identifier, PetRemark> remarks) {
-        byId = Map.copyOf(remarks);
+        return KIND.slot().all();
     }
 }
