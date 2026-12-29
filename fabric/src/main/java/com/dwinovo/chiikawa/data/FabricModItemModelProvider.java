@@ -27,6 +27,11 @@ public class FabricModItemModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(InitItems.PET_BELL.get(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(InitItems.WHISTLE_CANDY.get(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(InitItems.FILM.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(InitItems.RIBBON_COOKIE.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(InitItems.BLUE_RIBBON.get(), ModelTemplates.FLAT_ITEM);
+        // The same ribbon, without the glint: one sprite for both.
+        itemModelGenerator.generateFlatItem(InitItems.SPENT_BLUE_RIBBON.get(), InitItems.BLUE_RIBBON.get(),
+            ModelTemplates.FLAT_ITEM);
 
         itemModelGenerator.generateFlatItem(InitItems.MUSIC_BOX.get(), ModelTemplates.FLAT_ITEM);
         // The props' item models, the weapons' among them, come from PropItemModelProvider, shared with NeoForge.

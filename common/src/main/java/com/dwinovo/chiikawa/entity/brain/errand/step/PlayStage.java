@@ -4,6 +4,7 @@ import com.dwinovo.chiikawa.beat.PartPlayer;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Handle;
+import com.dwinovo.chiikawa.entity.brain.errand.run.Routine;
 import com.dwinovo.chiikawa.entity.brain.errand.run.Step;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepStatus;
 import com.dwinovo.chiikawa.entity.brain.errand.run.StepTag;
@@ -17,7 +18,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * One pet's role in one stage of an episode, for as long as the stage lasts: it walks up to whom the role says, or else
  * stands where it is; it carries on as the role says, holding its pose and playing its beats (see {@link PartPlayer}); it
- * does the role's parts when their time comes; and it keeps its eyes on its companion. It tells the episode once it has
+ * does the role's parts when their time comes, one after the other, each in the steps it is made of, and one that takes
+ * it somewhere takes its eyes off its companion while it is at it; and otherwise it keeps them on its companion. It tells the episode once it has
  * done what the stage asks of it. Done when the episode goes on to another stage or is played out; gives up if the episode
  * is called off, if it cannot get to whom it walks to, or if it cannot do a part. Always interruptible.
  */
@@ -31,6 +33,11 @@ public final class PlayStage implements Step {
     private long startedAt;
     private boolean arrived;
     private int partsDone;
+    /** The steps of the part under way, and the one of them the pet is at; none between parts. */
+    @Nullable
+    private Routine doing;
+    @Nullable
+    private Step deed;
     private boolean reported;
 
     /**
@@ -68,7 +75,9 @@ public final class PlayStage implements Step {
         if (episode.stage() != stage) {
             return StepStatus.DONE;
         }
-        live.creature(run.offer().companion()).ifPresent(handle::lookAt);
+        if (deed == null) {
+            live.creature(run.offer().companion()).ifPresent(handle::lookAt);
+        }
         if (!arrived) {
             RoleAction.Approach approach = action.approach().orElseThrow();
             AbstractPet to = live.creature(run.offer().cast().get(approach.to())).filter(AbstractPet.class::isInstance)
@@ -86,15 +95,9 @@ public final class PlayStage implements Step {
         if (part != null) {
             part.tick(pet, handle.now());
         }
-        while (partsDone < action.parts().size()) {
-            EpisodePart next = action.parts().get(partsDone);
-            if (handle.now() - startedAt < next.afterTicks()) {
-                break;
-            }
-            if (!next.perform(pet, episode)) {
-                return StepStatus.gaveUp("cannot");
-            }
-            partsDone++;
+        StepStatus parts = doParts(handle, pet, episode);
+        if (parts.kind() == StepStatus.Kind.GAVE_UP) {
+            return parts;
         }
         if (!reported && stage != Episode.CASTING && arrived && partsDone == action.parts().size()) {
             episode.done(run.offer().role());
@@ -103,13 +106,63 @@ public final class PlayStage implements Step {
         return StepStatus.RUNNING;
     }
 
+    /**
+     * Gets on with the parts whose time has come: each as far as it goes this tick, which for one done on the spot is all
+     * the way.
+     *
+     * @return whether one could not be done
+     */
+    private StepStatus doParts(Handle handle, AbstractPet pet, Episode episode) {
+        while (partsDone < action.parts().size()) {
+            if (deed == null) {
+                if (doing == null) {
+                    EpisodePart next = action.parts().get(partsDone);
+                    if (handle.now() - startedAt < next.afterTicks()) {
+                        break;
+                    }
+                    doing = next.steps(new EpisodePart.Turn(pet, episode, run.speed(), run.arriveMargin()));
+                }
+                deed = doing.next(handle).orElse(null);
+                if (deed == null) {
+                    doing = null;
+                    partsDone++;
+                    continue;
+                }
+                deed.begin(handle);
+            }
+            StepStatus status = deed.tick(handle);
+            if (status.kind() == StepStatus.Kind.RUNNING) {
+                break;
+            }
+            letGo(handle);
+            if (status.kind() == StepStatus.Kind.GAVE_UP) {
+                return status;
+            }
+        }
+        return StepStatus.RUNNING;
+    }
+
+    /** The step of a part is over. */
+    private void letGo(Handle handle) {
+        if (deed != null) {
+            deed.release(handle);
+            deed = null;
+        }
+    }
+
     @Override
     public StepStatus onMessage(Handle handle, Message message) {
         return run.hear(message, "called_off");
     }
 
     @Override
+    public boolean interruptible() {
+        return deed == null || deed.interruptible();
+    }
+
+    @Override
     public void release(Handle handle) {
+        letGo(handle);
         if (part != null) {
             part.end(LiveHandle.of(handle).pet());
         }

@@ -80,7 +80,8 @@ public final class TagData {
             .add(Items.POTATO)
             .add(Items.BEETROOT)
             .add(Items.RABBIT_STEW)
-            .add(Items.SWEET_BERRIES);
+            .add(Items.SWEET_BERRIES)
+            .add(InitItems.RIBBON_COOKIE.get());
         tags.tag(InitTag.ENTITY_PLANT_CROPS)
             .add(Items.MELON_SEEDS)
             .add(Items.PUMPKIN_SEEDS)
@@ -116,7 +117,9 @@ public final class TagData {
         // Sweets, which Rakko gives its owner out of its bag; a pack can add to them.
         tags.tag(InitTag.SWEETS)
             .add(Items.CAKE, Items.COOKIE, Items.PUMPKIN_PIE, Items.HONEY_BOTTLE, Items.SWEET_BERRIES);
-        tags.tag(InitTag.NEVER_GIFTED);
+        // A pet does not give away what may save its life.
+        tags.tag(InitTag.NEVER_GIFTED)
+            .add(InitItems.BLUE_RIBBON.get());
         tags.tag(InitTag.ENTITY_PICKABLE_ITEMS)
             .add(Items.WHEAT, Items.WHEAT_SEEDS)
             .add(Items.POTATO)
