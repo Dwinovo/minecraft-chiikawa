@@ -38,6 +38,8 @@ public enum VoiceMoment implements StringRepresentable {
     TREAT,
     /** Being handed something to eat. */
     TREATED,
+    /** Being congratulated with a present. */
+    CONGRATULATED,
     /** Being brought a coffee after the weeding. */
     GIVEN_COFFEE,
     /** Listening to Hachiware play: as it sits down, and now and then as it claps along. */
