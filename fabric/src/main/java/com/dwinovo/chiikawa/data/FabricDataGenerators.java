@@ -31,6 +31,7 @@ public class FabricDataGenerators implements DataGeneratorEntrypoint {
         pack.addProvider((net.minecraft.data.DataProvider.Factory<SurroundingsSettingsProvider>) SurroundingsSettingsProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<AnchorSettingsProvider>) AnchorSettingsProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<PetSpawnProvider>) PetSpawnProvider::new);
+        pack.addProvider((net.minecraft.data.DataProvider.Factory<WildSettingsProvider>) WildSettingsProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<PetInteractionProvider>) PetInteractionProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<ErrandSettingsProvider>) ErrandSettingsProvider::new);
         pack.addProvider((net.minecraft.data.DataProvider.Factory<JobWorkProvider>) JobWorkProvider::new);
