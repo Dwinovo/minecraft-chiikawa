@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.entity.PetDirective;
 import com.dwinovo.chiikawa.entity.brain.constraint.PetOwnership;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.dwinovo.chiikawa.whistle.WhistleHearing.Hearing;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -111,14 +112,14 @@ class WhistleTest {
     void aBrokenFileIsSkippedRatherThanTakingTheRestWithIt() {
         ResourceLocation good = ResourceLocation.fromNamespaceAndPath("chiikawa", "whistle_candy");
         ResourceLocation broken = ResourceLocation.fromNamespaceAndPath("chiikawa", "broken");
-        WhistleSettingsLoader.Loaded loaded = WhistleSettingsLoader.load(Map.of(
+        KindRead<WhistleSettings> loaded = WhistleSettings.KIND.read(Map.of(
             good, JsonParser.parseString("""
                 { "range": 8.0, "blow_ticks": 5, "cooldown_ticks": 0, "react_delay_ticks": 0,
                   "curious_ticks": 20, "sound": "minecraft:block.note_block.flute", "pitch": 1.0 }"""),
             broken, JsonParser.parseString("{ \"range\": \"far\" }")));
 
-        assertEquals(1, loaded.settings().size());
-        assertTrue(loaded.settings().containsKey(good));
+        assertEquals(1, loaded.values().size());
+        assertTrue(loaded.values().containsKey(good));
         assertEquals(1, loaded.errors().size());
     }
 }
