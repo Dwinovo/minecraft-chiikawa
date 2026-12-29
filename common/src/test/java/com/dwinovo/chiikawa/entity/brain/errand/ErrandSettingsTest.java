@@ -4,11 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.dwinovo.chiikawa.data.WorkData;
-import com.dwinovo.chiikawa.entity.brain.errand.ErrandSettingsLoader.Loaded;
 import com.dwinovo.chiikawa.entity.brain.errand.overlay.Overlays;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSources;
 import com.dwinovo.chiikawa.entity.brain.errand.rest.RestSpec;
+import com.dwinovo.chiikawa.pack.KindRead;
 import com.dwinovo.chiikawa.task.BoardSlips;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import com.google.gson.JsonElement;
@@ -16,9 +15,6 @@ import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -27,19 +23,12 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.server.packs.PackLocationInfo;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.PathPackResources;
-import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.util.StringRepresentable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
-/** The settings a pack gives an errand, and what the loader does with a file that is wrong. */
+/** The settings a pack gives an errand, and what a reload does with a file that is wrong. */
 class ErrandSettingsTest {
     private static final String PHOTO = """
         { "priority": 40, "score": 0.45, "max_ticks": 1200, "yields_to": [], "overlays": [],
@@ -100,36 +89,6 @@ class ErrandSettingsTest {
         assertEquals("pick_up", ErrandCategory.PICK_UP.getSerializedName());
         assertEquals(ErrandCategory.values().length,
             Arrays.stream(ErrandCategory.values()).map(StringRepresentable::getSerializedName).distinct().count());
-    }
-
-    @Test
-    void theErrandsAPackHasAreTheFilesInItsErrandDirectory(@TempDir Path root) throws IOException {
-        write(root.resolve("data/chiikawa/pet_errand/harvest.json"));
-        write(root.resolve("data/chiikawa/pet_errand/take_photo.json"));
-        write(root.resolve("data/other/pet_errand/sulk.json"));
-        write(root.resolve("data/chiikawa/pet_errand/notes.txt"));
-        write(root.resolve("data/chiikawa/pet_job/farmer.json"));
-
-        try (MultiPackResourceManager manager = new MultiPackResourceManager(PackType.SERVER_DATA, List.of(new PathPackResources(
-            new PackLocationInfo("test", Component.literal("test"), PackSource.BUILT_IN, Optional.empty()), root)))) {
-            assertEquals(Set.of(WorkData.HARVEST, ErrandIds.TAKE_PHOTO, ResourceLocation.fromNamespaceAndPath("other", "sulk")),
-                ErrandSettingsLoader.errandIds(manager));
-        }
-    }
-
-    @Test
-    void theErrandsAPackHasThatAreDoneToBlocksAreTheOnesWhoseFileNamesABlockTarget(@TempDir Path root) throws IOException {
-        Path errands = root.resolve("data/chiikawa/pet_errand");
-        Files.createDirectories(errands);
-        Files.writeString(errands.resolve("harvest.json"), "{ \"target\": { \"type\": \"ripe_crop\", \"missing\": \"no_crop\" } }");
-        Files.writeString(errands.resolve("melee.json"), "{ \"target\": { \"type\": \"foe\", \"missing\": \"no_attack_target\" } }");
-        Files.writeString(errands.resolve("play_music.json"), "{ \"action\": \"chiikawa:busk\" }");
-        Files.writeString(errands.resolve("take_photo.json"), "{ \"target\": 5 }");
-
-        try (MultiPackResourceManager manager = new MultiPackResourceManager(PackType.SERVER_DATA, List.of(new PathPackResources(
-            new PackLocationInfo("test", Component.literal("test"), PackSource.BUILT_IN, Optional.empty()), root)))) {
-            assertEquals(Set.of(WorkData.HARVEST), ErrandSettingsLoader.blockWorkIds(manager));
-        }
     }
 
     @Test
@@ -298,12 +257,12 @@ class ErrandSettingsTest {
 
     @Test
     void theLoaderKeepsWhatDecodesAndSaysWhatDoesNot() {
-        Loaded loaded = ErrandSettingsLoader.load(files(Map.of(
+        KindRead<ErrandFile> loaded = Errands.KIND.read(files(Map.of(
             ErrandIds.STAY, HARVEST,
             ErrandIds.PICK_UP_ITEM, PLANT.replace("\"max_ticks\": 600", "\"max_ticks\": 0"),
             ErrandIds.TAKE_PHOTO, PHOTO)));
 
-        assertEquals(Set.of(ErrandIds.STAY, ErrandIds.TAKE_PHOTO), loaded.settings().keySet());
+        assertEquals(Set.of(ErrandIds.STAY, ErrandIds.TAKE_PHOTO), loaded.values().keySet());
         assertEquals(1, loaded.errors().size());
         assertTrue(loaded.errors().get(0).contains("chiikawa:pick_up_item"), loaded.errors().get(0));
         assertTrue(loaded.warnings().isEmpty());
@@ -311,27 +270,27 @@ class ErrandSettingsTest {
 
     @Test
     void theLoaderSwitchesOffAnErrandThatYieldsWrongAndNoneOther() {
-        Loaded loaded = ErrandSettingsLoader.load(files(Map.of(
+        KindRead<ErrandFile> loaded = Errands.KIND.read(files(Map.of(
             ErrandIds.STAY, HARVEST.replace("\"priority\": 50", "\"priority\": 30"),
             ErrandIds.PICK_UP_ITEM, PLANT)));
 
-        assertEquals(Set.of(ErrandIds.STAY), loaded.settings().keySet(), "harvest itself is fine");
+        assertEquals(Set.of(ErrandIds.STAY), loaded.values().keySet(), "harvest itself is fine");
         assertEquals(1, loaded.errors().size());
         assertTrue(loaded.errors().get(0).contains("yields_to"), loaded.errors().get(0));
     }
 
     @Test
     void theLoaderSwitchesOffAnErrandWhoseSettingsItsOwnRulesRefuse() {
-        Loaded loaded = ErrandSettingsLoader.load(files(Map.of(
+        KindRead<ErrandFile> loaded = Errands.KIND.read(files(Map.of(
             ErrandIds.STAY, HARVEST,
             ErrandIds.TAKE_TASK, TAKE_TASK.replace("\"max_ticks\": 1200", "\"max_ticks\": " + (BoardSlips.RESERVATION_TICKS + 1)))));
 
-        assertEquals(Set.of(ErrandIds.STAY), loaded.settings().keySet());
+        assertEquals(Set.of(ErrandIds.STAY), loaded.values().keySet());
         assertEquals(1, loaded.errors().size());
         assertTrue(loaded.errors().get(0).contains("chiikawa:take_task") && loaded.errors().get(0).contains("max_ticks"),
             loaded.errors().get(0));
-        assertEquals(Set.of(ErrandIds.STAY, ErrandIds.TAKE_TASK), ErrandSettingsLoader.load(files(Map.of(
-            ErrandIds.STAY, HARVEST, ErrandIds.TAKE_TASK, TAKE_TASK))).settings().keySet());
+        assertEquals(Set.of(ErrandIds.STAY, ErrandIds.TAKE_TASK), Errands.KIND.read(files(Map.of(
+            ErrandIds.STAY, HARVEST, ErrandIds.TAKE_TASK, TAKE_TASK))).values().keySet());
     }
 
     @Test
@@ -340,9 +299,9 @@ class ErrandSettingsTest {
         Map<ResourceLocation, JsonElement> files = files(Map.of(ErrandIds.STAY, HARVEST));
         files.put(stranger, JsonParser.parseString(HARVEST));
 
-        Loaded loaded = ErrandSettingsLoader.load(files);
+        KindRead<ErrandFile> loaded = Errands.KIND.read(files);
 
-        assertEquals(Set.of(ErrandIds.STAY), loaded.settings().keySet());
+        assertEquals(Set.of(ErrandIds.STAY), loaded.values().keySet());
         assertTrue(loaded.errors().isEmpty());
         assertEquals(1, loaded.warnings().size());
         assertTrue(loaded.warnings().get(0).contains("chiikawa:sulk"));
@@ -350,22 +309,18 @@ class ErrandSettingsTest {
 
     @Test
     void anErrandWithNoSettingsIsOff() {
-        Map<ResourceLocation, ErrandSettings<?>> before = ErrandSettings.all();
+        Map<ResourceLocation, ErrandFile> before = Errands.KIND.slot().all();
         try {
-            ErrandSettings.replaceAll(Map.of());
+            Errands.KIND.slot().replace(Map.of());
 
             assertEquals(Optional.empty(), ErrandSettings.of(ErrandIds.PICK_UP_ITEM));
             assertEquals(Optional.empty(), ErrandSettings.of(ErrandIds.PICK_UP_ITEM));
-            ErrandSettings.replaceAll(decoded(Map.of(ErrandIds.PICK_UP_ITEM, PLANT)));
+            Errands.KIND.slot().replace(Map.of(ErrandIds.PICK_UP_ITEM,
+                new ErrandFile(Optional.empty(), parse(ErrandIds.PICK_UP_ITEM, PLANT).getOrThrow())));
             assertTrue(ErrandSettings.of(ErrandIds.PICK_UP_ITEM).isPresent());
         } finally {
-            ErrandSettings.replaceAll(before);
+            Errands.KIND.slot().replace(before);
         }
-    }
-
-    private static void write(Path file) throws IOException {
-        Files.createDirectories(file.getParent());
-        Files.writeString(file, "{}");
     }
 
     private static RestSpec rest(String json) {

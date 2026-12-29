@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 
 /**
  * What one shop sells and what it takes in, loaded from
- * {@code data/<namespace>/shop_catalog/<id>.json} by {@link ShopCatalogLoader}.
+ * {@code data/<namespace>/shop_catalog/<id>.json}.
  *
  * <p>Prices are in money — whatever the {@code chiikawa:currency} tag says that is, emeralds
  * unless a pack changes it: a pet earns it off a labor board and spends it here, and nothing
