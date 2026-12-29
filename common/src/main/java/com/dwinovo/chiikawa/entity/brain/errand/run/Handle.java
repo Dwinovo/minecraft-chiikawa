@@ -4,7 +4,6 @@ import com.dwinovo.chiikawa.entity.anim.PetAction;
 import com.dwinovo.chiikawa.entity.anim.PetReaction;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Cue;
-import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.voice.VoiceMoment;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -110,9 +109,6 @@ public interface Handle {
 
     /** Counts work done towards the slip the pet carries. */
     void reportWork(Identifier counter, int amount);
-
-    /** Tells another pet something, as the inbox of that pet takes it. */
-    void post(AbstractPet other, Message message);
 
     /** Has another pet do something at once and in passing, as that pet takes a cue. */
     void cue(AbstractPet other, Cue cue);

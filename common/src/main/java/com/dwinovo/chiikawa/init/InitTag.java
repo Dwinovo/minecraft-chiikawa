@@ -22,7 +22,7 @@ public final class InitTag {
      * a pack puts here, each worth one; the first is what is paid out and pictured.
      */
     public static final TagKey<Item> CURRENCY = tag("currency");
-    /** What a pet treats another to out of its own backpack, see {@code pet_interaction}. */
+    /** What a pet treats another to out of its own backpack, see {@code pet_episode}. */
     public static final TagKey<Item> PET_TREATS = tag("pet_treats");
     /** The flowers any pet gives its owner, see {@code pet_gifting}. */
     public static final TagKey<Item> GIFT_FLOWERS = tag("gift_flowers");

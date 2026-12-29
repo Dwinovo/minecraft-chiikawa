@@ -98,7 +98,7 @@ public final class Decision {
             int floorExclusive, @Nullable RandomSource random, long now, @Nullable DecisionTrace trace) {
         Map<ErrandType<?, ?>, ErrandSettings<?>> settings = new LinkedHashMap<>();
         for (ErrandType<?, ?> type : offered) {
-            ErrandSettings.of(type.id()).ifPresentOrElse(found -> settings.put(type, found), () -> {
+            ErrandSettings.of(type.id()).ifPresentOrElse(found -> settings.put(type, asMatters(type, view, found)), () -> {
                 if (trace != null) {
                     trace.excluded(type.id(), 0, DecisionTrace.SWITCHED_OFF);
                 }
@@ -140,6 +140,12 @@ public final class Decision {
             break;
         }
         return started;
+    }
+
+    /** @return the settings at the priority the errand has for this pet now */
+    @SuppressWarnings("unchecked")
+    private static <P extends Plan, T> ErrandSettings<?> asMatters(ErrandType<P, T> type, PetView view, ErrandSettings<?> settings) {
+        return settings.at(type.priority(view, (ErrandSettings<T>) settings));
     }
 
     /** Leaves out the errands that yield to another of those that can start. */
