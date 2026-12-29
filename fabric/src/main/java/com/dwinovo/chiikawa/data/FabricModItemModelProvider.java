@@ -5,7 +5,9 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.ItemModelGenerators;
+import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.model.ModelTemplates;
+import net.minecraft.data.models.model.TextureMapping;
 
 public class FabricModItemModelProvider extends FabricModelProvider {
     public FabricModItemModelProvider(FabricDataOutput output) {
@@ -26,6 +28,11 @@ public class FabricModItemModelProvider extends FabricModelProvider {
         itemModelGenerator.generateFlatItem(InitItems.PET_BELL.get(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(InitItems.WHISTLE_CANDY.get(), ModelTemplates.FLAT_ITEM);
         itemModelGenerator.generateFlatItem(InitItems.FILM.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(InitItems.RIBBON_COOKIE.get(), ModelTemplates.FLAT_ITEM);
+        itemModelGenerator.generateFlatItem(InitItems.BLUE_RIBBON.get(), ModelTemplates.FLAT_ITEM);
+        // The same ribbon, without the glint: one sprite for both.
+        ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(InitItems.SPENT_BLUE_RIBBON.get()),
+            TextureMapping.layer0(InitItems.BLUE_RIBBON.get()), itemModelGenerator.output);
 
         itemModelGenerator.generateFlatItem(InitItems.MUSIC_BOX.get(), ModelTemplates.FLAT_ITEM);
         // The props' item models, the weapons' among them, come from PropItemModelProvider, shared with NeoForge.

@@ -45,9 +45,10 @@ public sealed interface LedgerEntry {
     record Handed(UUID owner, UUID holder, ItemStack stack) implements LedgerEntry {
         @Override
         public void undo(AbstractPet pet, boolean drop) {
-            ItemStack left = drop ? stack.copy() : pet.pockets().stow(stack);
-            if (!left.isEmpty()) {
-                pet.spawnAtLocation(left);
+            if (drop) {
+                pet.spawnAtLocation(stack.copy());
+            } else {
+                pet.stowOrDrop(stack);
             }
         }
 

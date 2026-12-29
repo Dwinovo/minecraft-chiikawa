@@ -42,10 +42,7 @@ public final class SlipWages {
             .withParameter(LootContextParams.THIS_ENTITY, pet)
             .create(LootContextParamSets.GIFT);
         for (ItemStack stack : reward.getRandomItems(params)) {
-            ItemStack remainder = pet.pockets().stow(stack);
-            if (!remainder.isEmpty()) {
-                pet.spawnAtLocation(remainder);
-            }
+            pet.stowOrDrop(stack);
         }
         Happenings.report(new Happening.GotPaid(pet, task));
     }

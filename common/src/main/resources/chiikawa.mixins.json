@@ -8,6 +8,7 @@
     "CreeperMixin",
     "ItemStackMixin",
     "LivingEntityDieMixin",
+    "LivingEntityTotemMixin",
     "PersistentEntitySectionManagerMixin"
   ],
   "client": [

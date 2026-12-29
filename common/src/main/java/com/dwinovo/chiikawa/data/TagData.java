@@ -69,7 +69,7 @@ public final class TagData {
             Items.APPLE, Items.BAKED_POTATO, Items.BREAD, Items.CARROT, Items.COOKED_BEEF, Items.COOKED_CHICKEN, Items.COOKED_COD,
             Items.COOKED_MUTTON, Items.COOKED_PORKCHOP, Items.COOKED_RABBIT, Items.COOKED_SALMON, Items.COOKIE, Items.GLOW_BERRIES,
             Items.GOLDEN_APPLE, Items.GOLDEN_CARROT, Items.HONEY_BOTTLE, Items.MELON_SLICE, Items.MUSHROOM_STEW, Items.PUMPKIN_PIE,
-            Items.POTATO, Items.BEETROOT, Items.RABBIT_STEW, Items.SWEET_BERRIES);
+            Items.POTATO, Items.BEETROOT, Items.RABBIT_STEW, Items.SWEET_BERRIES, InitItems.RIBBON_COOKIE.get());
         // The vanilla seeds are in no tag that both loaders have: Forge's is forge:seeds and Fabric's
         // API has none, whereas later versions ship c:seeds. So it is made here, as they have it.
         TagKey<Item> seeds = TagKey.create(Registries.ITEM, new ResourceLocation("c", "seeds"));
@@ -97,7 +97,8 @@ public final class TagData {
         // Sweets, which Rakko gives its owner out of its bag; a pack can add to them.
         tags.add(InitTag.SWEETS,
             Items.CAKE, Items.COOKIE, Items.PUMPKIN_PIE, Items.HONEY_BOTTLE, Items.SWEET_BERRIES);
-        tags.add(InitTag.NEVER_GIFTED);
+        // A pet does not give away what may save its life.
+        tags.add(InitTag.NEVER_GIFTED, InitItems.BLUE_RIBBON.get());
         tags.add(InitTag.ENTITY_PICKABLE_ITEMS,
             Items.WHEAT, Items.WHEAT_SEEDS, Items.POTATO, Items.CARROT, Items.BEETROOT, Items.MELON_SLICE, Items.PUMPKIN);
         tags.addOptionalTag(InitTag.ENTITY_PICKABLE_ITEMS, InitTag.GIFT_FINDS.location());

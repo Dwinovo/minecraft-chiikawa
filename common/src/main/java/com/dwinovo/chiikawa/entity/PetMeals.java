@@ -1,0 +1,36 @@
+package com.dwinovo.chiikawa.entity;
+
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * A pet eating something: whoever gave it the food, or however it came by it, this is what eating it is. It is worth a
+ * snack's healing, and what the food leaves behind, a stew its bowl, goes into the pet's bag, or at its feet if there is
+ * no room.
+ */
+public final class PetMeals {
+    /** What a snack is worth to a pet: a cookie heals the same whether an owner hands it over or the pet buys its own. */
+    public static final float HEAL = 4.0F;
+
+    private PetMeals() {
+    }
+
+    /**
+     * The pet eats one of these. Server side.
+     *
+     * <p>A food is eaten the way vanilla has any mob eat it, which plays the sound, gives the food's effects and hands
+     * back what the food's item makes of itself, a stew its bowl. Something that is no food is only heard being eaten.
+     *
+     * @param food what it eats; left as it is, taking it from where it was is for the caller
+     */
+    public static void eat(AbstractPet pet, ItemStack food) {
+        pet.heal(HEAL);
+        if (!food.isEdible()) {
+            pet.playSound(pet.getEatingSound(food), 1.0F, 1.0F);
+            return;
+        }
+        ItemStack left = food.copyWithCount(1).finishUsingItem(pet.level(), pet);
+        if (!left.isEmpty()) {
+            pet.stowOrDrop(left);
+        }
+    }
+}

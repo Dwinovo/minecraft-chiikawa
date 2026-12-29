@@ -23,6 +23,12 @@ public class ForgeModItemModelProvider extends ItemModelProvider {
         generatedItem(InitItems.WHISTLE_CANDY.get());
         generatedItem(InitItems.PET_BELL.get());
         generatedItem(InitItems.FILM.get());
+        generatedItem(InitItems.RIBBON_COOKIE.get());
+        generatedItem(InitItems.BLUE_RIBBON.get());
+        // The same ribbon, without the glint: one sprite for both.
+        getBuilder("spent_blue_ribbon")
+            .parent(new net.minecraftforge.client.model.generators.ModelFile.UncheckedModelFile("item/generated"))
+            .texture("layer0", new ResourceLocation(Constants.MOD_ID, "item/blue_ribbon"));
         // The props' item models, the weapons' among them, come from PropItemModelProvider, shared with Fabric.
     }
 
