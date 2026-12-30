@@ -31,8 +31,8 @@ public class Utils {
      * @return the first seed stack or empty
      */
     public static ItemStack getSeed(AbstractPet pet) {
-        for(int i = 0; i < pet.getBackpack().getContainerSize(); i++) {
-            ItemStack item = pet.getBackpack().getItem(i);
+        for(int i = 0; i < pet.carriedItems().getContainerSize(); i++) {
+            ItemStack item = pet.carriedItems().getItem(i);
             if(isSeed(item)) {
                 return item;
             }
@@ -85,8 +85,8 @@ public class Utils {
      * @return the first arrow stack or empty
      */
     public static ItemStack getArrow(AbstractPet pet) {
-        for (int i = 0; i < pet.getBackpack().getContainerSize(); i++) {
-            ItemStack item = pet.getBackpack().getItem(i);
+        for (int i = 0; i < pet.carriedItems().getContainerSize(); i++) {
+            ItemStack item = pet.carriedItems().getItem(i);
             if (ProjectileWeaponItem.ARROW_ONLY.test(item)) {
                 return item;
             }
@@ -133,8 +133,8 @@ public class Utils {
             return ItemStack.EMPTY;
         }
         BlockState baseState = world.getBlockState(basePos);
-        for (int i = 0; i < pet.getBackpack().getContainerSize(); i++) {
-            ItemStack stack = pet.getBackpack().getItem(i);
+        for (int i = 0; i < pet.carriedItems().getContainerSize(); i++) {
+            ItemStack stack = pet.carriedItems().getItem(i);
             if (stack.isEmpty()) {
                 continue;
             }

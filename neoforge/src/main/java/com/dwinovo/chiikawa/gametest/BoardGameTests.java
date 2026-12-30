@@ -147,7 +147,7 @@ public final class BoardGameTests {
         AbstractPet pet = holding(worker(helper, new BlockPos(4, STAND, 4)), Items.WOODEN_HOE);
         // Everything but the hand it holds the hoe in, packed with something an emerald
         // cannot join and a farmer will not pick up again.
-        for (int slot = 1; slot < pet.getBackpack().getContainerSize(); slot++) {
+        for (int slot = 0; slot < pet.getBackpack().getContainerSize(); slot++) {
             pet.getBackpack().setItem(slot, new ItemStack(Items.COBBLESTONE, Items.COBBLESTONE.getDefaultMaxStackSize()));
         }
 
