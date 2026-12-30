@@ -48,8 +48,8 @@ public final class Buy implements Step {
         Choice LIKED = new Choice() {
             @Override
             public Optional<ShopCatalog.Entry> choose(AbstractPet pet, ShopCatalog catalog) {
-                return ShopBasket.wants(PetPersonalities.of(pet.getType()), catalog, Wallet.count(pet.getBackpack()),
-                    ShopBasket.carriedIn(pet.getBackpack()), pet.getRandom());
+                return ShopBasket.wants(PetPersonalities.of(pet.getType()), catalog, Wallet.count(pet.carriedItems()),
+                    ShopBasket.carriedIn(pet.carriedItems()), pet.getRandom());
             }
 
             @Override
@@ -115,7 +115,7 @@ public final class Buy implements Step {
         if (pet.pockets().roomFor(goods) < goods.getCount()) {
             return StepStatus.gaveUp("no_room");
         }
-        if (!Wallet.pay(pet.getBackpack(), entry.buy())) {
+        if (!Wallet.pay(pet.carriedItems(), entry.buy())) {
             return StepStatus.gaveUp("cannot_pay");
         }
         choice.keep(pet, goods);

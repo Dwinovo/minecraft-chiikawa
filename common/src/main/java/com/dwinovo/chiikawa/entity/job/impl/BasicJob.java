@@ -34,7 +34,7 @@ public class BasicJob implements PetCapability {
 
     @Override
     public boolean canAssume(AbstractPet pet) {
-        ItemStack stack = pet.getBackpack().getItem(0);
+        ItemStack stack = pet.getMainHandItem();
         return stack.is(toolTag);
     }
 

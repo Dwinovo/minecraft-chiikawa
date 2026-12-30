@@ -28,7 +28,7 @@ public class NeoForgeCapabilityHelper implements ICapabilityHelper {
     }
 
     private static <T extends AbstractPet> void registerPet(RegisterCapabilitiesEvent event, EntityType<T> type) {
-        event.registerEntity(Capabilities.Item.ENTITY, type, (pet, context) -> VanillaContainerWrapper.of(pet.getBackpack()));
-        event.registerEntity(Capabilities.Item.ENTITY_AUTOMATION, type, (pet, context) -> VanillaContainerWrapper.of(pet.getBackpack()));
+        event.registerEntity(Capabilities.Item.ENTITY, type, (pet, context) -> VanillaContainerWrapper.of(pet.carriedItems()));
+        event.registerEntity(Capabilities.Item.ENTITY_AUTOMATION, type, (pet, context) -> VanillaContainerWrapper.of(pet.carriedItems()));
     }
 }
