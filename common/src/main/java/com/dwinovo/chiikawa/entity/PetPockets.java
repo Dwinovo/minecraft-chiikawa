@@ -4,18 +4,13 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Where a pet puts away what it is given or finds. The backpack is one list of slots, but only some of them are room: slot
- * 0 is what the pet holds and slot 1 the bag it wears, and a thing put into either would change its job or take its bag's
- * place. So the room is the pet's own pockets, and the bag's ten while it wears a bag; {@link SimpleContainer#addItem}, which
- * fills any empty slot in order, is never used on a pet's backpack, this is.
- */
+/** Fills the pet's own pockets and, while a bag is worn, the ten it adds. */
 public final class PetPockets {
     private final SimpleContainer backpack;
     private final BooleanSupplier wearingBag;
 
     /**
-     * @param backpack the pet's backpack, the hand and the bag's slot in it included
+     * @param backpack storage only, starting at the first pocket
      * @param wearingBag whether the bag's own slots are there to use
      */
     public PetPockets(SimpleContainer backpack, BooleanSupplier wearingBag) {
@@ -47,7 +42,7 @@ public final class PetPockets {
     public ItemStack stow(ItemStack stack, int vacated) {
         ItemStack left = stack.copy();
         join(left);
-        if (vacated >= start() && vacated < end()) {
+        if (vacated >= 0 && vacated < end()) {
             fill(left, vacated);
         }
         fill(left);
@@ -57,7 +52,7 @@ public final class PetPockets {
     /** Moves what it can of the stack into the stacks of the same item there are. */
     private void join(ItemStack left) {
         int end = end();
-        for (int slot = start(); slot < end && !left.isEmpty(); slot++) {
+        for (int slot = 0; slot < end && !left.isEmpty(); slot++) {
             ItemStack held = backpack.getItem(slot);
             if (!held.isEmpty() && ItemStack.isSameItemSameTags(held, left)) {
                 int moved = Math.min(left.getCount(), capacityOf(held) - held.getCount());
@@ -73,7 +68,7 @@ public final class PetPockets {
     /** Moves what it can of the stack into empty slots. */
     private void fill(ItemStack left) {
         int end = end();
-        for (int slot = start(); slot < end && !left.isEmpty(); slot++) {
+        for (int slot = 0; slot < end && !left.isEmpty(); slot++) {
             fill(left, slot);
         }
     }
@@ -90,7 +85,7 @@ public final class PetPockets {
      */
     public int roomFor(ItemStack stack) {
         int room = 0;
-        for (int slot = start(); slot < end() && room < stack.getCount(); slot++) {
+        for (int slot = 0; slot < end() && room < stack.getCount(); slot++) {
             ItemStack held = backpack.getItem(slot);
             if (held.isEmpty()) {
                 room += capacityOf(stack);
@@ -104,10 +99,6 @@ public final class PetPockets {
     /** How much of this kind a slot holds, full. */
     private int capacityOf(ItemStack stack) {
         return Math.min(backpack.getMaxStackSize(), stack.getMaxStackSize());
-    }
-
-    private static int start() {
-        return AbstractPet.BAG_SLOT + 1;
     }
 
     private int end() {

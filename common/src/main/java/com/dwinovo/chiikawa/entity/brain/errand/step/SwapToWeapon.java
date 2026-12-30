@@ -11,8 +11,8 @@ import com.dwinovo.chiikawa.entity.brain.errand.run.StepStatus;
  * the pet fights as a fencer or an archer for as long as the swap lasts. Gives up if the weapon is not in the bag after
  * all. Done in the tick it takes, so it is never cut half way.
  *
- * <p>The tool is the pet's to take back, by {@link #swapBack}, when the errand ends however it does; that and this step are
- * the only writers of the tool put aside, and it is never saved, see {@code AbstractPet#lendTool}.
+ * <p>{@link #swapBack} returns the tool when the errand ends. If the pet is saved first,
+ * loading it restores the tool from the pocket recorded by {@link AbstractPet#lendTool}.
  */
 public final class SwapToWeapon implements Step {
     private final Arms.Weapon weapon;

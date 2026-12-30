@@ -37,7 +37,7 @@ public class FabricCapabilityHelper implements ICapabilityHelper {
     private static void registerPetStorage(EntityType<? extends AbstractPet> type) {
         ENTITY_ITEM_STORAGE.registerForTypes((entity, context) -> {
             if (entity instanceof AbstractPet pet) {
-                return InventoryStorage.of(pet.getBackpack(), null);
+                return InventoryStorage.of(pet.carriedItems(), null);
             }
             return null;
         }, type);

@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 import net.minecraft.world.Container;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -63,7 +62,7 @@ public final class FilmRolls {
      * @param overflow where a roll goes that there is no room for beside the film it came from
      * @return the roll the shot is on, nothing if there was no film to record it on
      */
-    public static Optional<ItemStack> record(SimpleContainer container, UnaryOperator<ItemStack> stow, Item film, int exposures,
+    public static Optional<ItemStack> record(Container container, UnaryOperator<ItemStack> stow, Item film, int exposures,
             PhotoData shot, Consumer<ItemStack> overflow) {
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             ItemStack stack = container.getItem(slot);
