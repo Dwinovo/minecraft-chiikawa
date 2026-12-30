@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -260,8 +261,8 @@ public final class InteractGameTests {
         pet.mobInteract(owner, InteractionHand.MAIN_HAND);
 
         helper.assertTrue(Wallet.count(pet.getBackpack()) == coins, "the pet has " + Wallet.count(pet.getBackpack()) + " emeralds");
-        helper.assertTrue(pet.getBackpack().getItem(AbstractPet.MAINHAND_SLOT).isEmpty(), "the money went into the pet's hand");
-        helper.assertTrue(pet.getBackpack().getItem(AbstractPet.BAG_SLOT).isEmpty(), "the money went into the pet's bag slot");
+        helper.assertTrue(pet.getMainHandItem().isEmpty(), "the money went into the pet's hand");
+        helper.assertTrue(pet.getItemBySlot(EquipmentSlot.CHEST).isEmpty(), "the money went into the pet's bag slot");
         for (int slot = AbstractPet.BACKPACK_SIZE; slot < pet.getBackpack().getContainerSize(); slot++) {
             helper.assertTrue(pet.getBackpack().getItem(slot).isEmpty(), "the money went into a bag the pet is not wearing");
         }
