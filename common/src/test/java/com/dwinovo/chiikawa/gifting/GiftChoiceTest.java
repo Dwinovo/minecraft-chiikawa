@@ -182,12 +182,12 @@ class GiftChoiceTest {
     }
 
     @Test
-    void theToolInHandAndTheBagItWearsAreNeverPresents() {
+    void theFirstTwoPocketsAreStorageToo() {
         SimpleContainer bag = bag();
-        bag.setItem(AbstractPet.MAINHAND_SLOT, new ItemStack(Items.BOOK, 2));
-        bag.setItem(AbstractPet.BAG_SLOT, new ItemStack(Items.POPPY, 2));
+        bag.setItem(0, new ItemStack(Items.BOOK, 2));
+        bag.setItem(1, new ItemStack(Items.POPPY, 2));
 
-        assertTrue(of(thinking(), bag, FURUHONYA, liking(), NOTHING_NEVER).isEmpty());
+        assertEquals(List.of(Items.BOOK, Items.POPPY), items(of(thinking(), bag, FURUHONYA, liking(), NOTHING_NEVER)));
     }
 
     @Test

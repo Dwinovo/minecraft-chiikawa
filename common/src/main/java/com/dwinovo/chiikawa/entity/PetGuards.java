@@ -2,7 +2,7 @@ package com.dwinovo.chiikawa.entity;
 
 import java.util.Optional;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.Container;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -28,12 +28,12 @@ public final class PetGuards {
         if (settings.isEmpty() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
-        SimpleContainer backpack = pet.getBackpack();
-        for (int slot = 0; slot < backpack.getContainerSize(); slot++) {
-            Optional<GuardSettings.Guard> guard = settings.get().of(backpack.getItem(slot));
+        Container items = pet.carriedItems();
+        for (int slot = 0; slot < items.getContainerSize(); slot++) {
+            Optional<GuardSettings.Guard> guard = settings.get().of(items.getItem(slot));
             if (guard.isPresent()) {
-                backpack.removeItem(slot, 1);
-                putAway(pet, guard.get().spent(), slot);
+                items.removeItem(slot, 1);
+                putAway(pet, guard.get().spent(), slot - PetInventory.FIRST_POCKET);
                 pet.setHealth(1.0F);
                 pet.removeAllEffects();
                 pet.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 900, 1));
