@@ -10,6 +10,7 @@ import com.dwinovo.chiikawa.data.LanguageData;
 import com.dwinovo.chiikawa.data.ManualData;
 import com.dwinovo.chiikawa.data.ModAdvancementProvider;
 import com.dwinovo.chiikawa.entity.AbstractPet;
+import com.dwinovo.chiikawa.entity.PetInventory;
 import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.init.InitTabs;
 import com.dwinovo.chiikawa.item.BagItem;
@@ -183,7 +184,7 @@ public final class SupplyGameTests {
         PetBackpackMenu menu = new PetBackpackMenu(1, owner.getInventory(), pet);
 
         menu.setCarried(new ItemStack(InitItems.STAR_POUCH.get()));
-        menu.clicked(AbstractPet.BAG_SLOT, 0, ClickType.PICKUP, owner);
+        menu.clicked(PetInventory.BAG_SLOT, 0, ClickType.PICKUP, owner);
 
         helper.assertTrue(pet.getItemBySlot(EquipmentSlot.CHEST).is(InitItems.STAR_POUCH.get()),
             Component.literal("the star pouch did not go on"));
@@ -198,7 +199,7 @@ public final class SupplyGameTests {
         ServerPlayer owner = player(helper);
         AbstractPet pet = wildPet(helper, new BlockPos(3, STAND, 3));
         pet.tame(owner);
-        Slot bagSlot = new PetBackpackMenu(1, owner.getInventory(), pet).slots.get(AbstractPet.BAG_SLOT);
+        Slot bagSlot = new PetBackpackMenu(1, owner.getInventory(), pet).slots.get(PetInventory.BAG_SLOT);
 
         for (Item bag : bags()) {
             helper.assertTrue(bagSlot.mayPlace(new ItemStack(bag)), Component.literal("the bag slot refused a " + bag));
@@ -217,8 +218,9 @@ public final class SupplyGameTests {
         pet.setItemSlot(EquipmentSlot.CHEST, new ItemStack(InitItems.BACKPACK.get()));
         pet.getBackpack().setItem(FIRST_BAG_SLOT, new ItemStack(Items.CAKE));
 
-        pet.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
-        pet.dropBagContents();
+        ItemStack removed = pet.carriedItems().removeItem(PetInventory.BAG_SLOT, 1);
+        helper.assertTrue(removed.is(InitItems.BACKPACK.get()) && !pet.isWearingBag(),
+            Component.literal("the item handler failed to take the bag off"));
 
         helper.assertTrue(pet.getBackpack().getItem(FIRST_BAG_SLOT).isEmpty(),
             Component.literal("the cake stayed in a bag nobody is wearing"));
@@ -226,11 +228,19 @@ public final class SupplyGameTests {
         helper.succeed();
     }
 
-    /** The worn bag rides in the pet's own pockets, so it is saved and revived with it. */
+    /** Equipping through the menu changes the mob's equipment and leaves storage alone. */
     @GameTest(template = "floor8", batch = BATCH, timeoutTicks = 100)
     public static void the_worn_bag_is_part_of_what_the_pet_carries(GameTestHelper helper) {
         AbstractPet pet = wildPet(helper, new BlockPos(3, STAND, 3));
-        pet.getBackpack().setItem(AbstractPet.BAG_SLOT, new ItemStack(InitItems.BACKPACK.get()));
+        ServerPlayer owner = player(helper);
+        PetBackpackMenu menu = new PetBackpackMenu(1, owner.getInventory(), pet);
+        menu.slots.get(PetInventory.BAG_SLOT).set(new ItemStack(InitItems.BACKPACK.get()));
+        menu.slots.get(PetInventory.MAINHAND_SLOT).set(new ItemStack(Items.WOODEN_HOE));
+        helper.assertTrue(pet.getMainHandItem().is(Items.WOODEN_HOE), Component.literal("the menu did not equip the hoe"));
+        helper.assertTrue(pet.getBackpack().isEmpty(), Component.literal("equipment was also kept in storage"));
+        pet.pockets().stow(new ItemStack(Items.WHEAT));
+        helper.assertTrue(pet.getBackpack().getItem(0).is(Items.WHEAT) && pet.getMainHandItem().is(Items.WOODEN_HOE),
+            Component.literal("the first pocket and the hand overlap"));
 
         helper.assertTrue(pet.getItemBySlot(EquipmentSlot.CHEST).is(InitItems.BACKPACK.get()),
             Component.literal("a bag put in the bag slot is not what the pet is wearing"));
@@ -251,7 +261,7 @@ public final class SupplyGameTests {
         int withPet = new PetBackpackMenu(1, owner.getInventory(), pet).slots.size();
         int withoutPet = new PetBackpackMenu(2, owner.getInventory(), PetBackpackMenu.NO_PET).slots.size();
 
-        helper.assertTrue(withPet == withoutPet,
+        helper.assertTrue(withPet == withoutPet && withPet == 27 + 36,
             Component.literal("the server lays out " + withPet + " slots and the client " + withoutPet));
         helper.succeed();
     }
@@ -340,14 +350,72 @@ public final class SupplyGameTests {
         pet.tame(owner);
         PetBackpackMenu menu = new PetBackpackMenu(1, owner.getInventory(), pet);
 
-        helper.assertFalse(menu.slots.get(FIRST_BAG_SLOT).isActive(),
+        int first = PetInventory.FIRST_POCKET + FIRST_BAG_SLOT;
+        ItemStack cake = new ItemStack(Items.CAKE);
+        helper.assertFalse(pet.carriedItems().canPlaceItem(PetInventory.BAG_SLOT, cake),
+            Component.literal("the item handler would equip a cake as a bag"));
+        helper.assertFalse(pet.carriedItems().canPlaceItem(first, cake) || menu.slots.get(first).mayPlace(cake),
+            Component.literal("an item could enter a pocket without a bag"));
+        helper.assertFalse(menu.slots.get(first).isActive(),
             Component.literal("a pet with no bag had the bag's slots open"));
 
         pet.setItemSlot(EquipmentSlot.CHEST, new ItemStack(InitItems.BACKPACK.get()));
 
-        helper.assertTrue(menu.slots.get(FIRST_BAG_SLOT).isActive(),
+        helper.assertTrue(pet.carriedItems().canPlaceItem(first, cake) && menu.slots.get(first).mayPlace(cake),
+            Component.literal("the bag did not open for both the menu and the item handler"));
+        helper.assertTrue(menu.slots.get(first).isActive(),
             Component.literal("the bag went on and its slots stayed shut"));
         helper.succeed();
+    }
+
+    /** Every exchange, including taking the last item off, changes equipment, the job and the menu together. */
+    @GameTest(template = "floor8", batch = BATCH, timeoutTicks = 100)
+    public static void menu_equipment_and_the_mob_agree_after_repeated_swaps(GameTestHelper helper) {
+        ServerPlayer owner = player(helper);
+        AbstractPet pet = wildPet(helper, new BlockPos(3, STAND, 3));
+        pet.tame(owner);
+        PetBackpackMenu menu = new PetBackpackMenu(1, owner.getInventory(), pet);
+        for (Item item : List.of(Items.WOODEN_HOE, Items.IRON_SWORD, Items.DIAMOND_SWORD)) {
+            menu.setCarried(new ItemStack(item));
+            menu.clicked(PetInventory.MAINHAND_SLOT, 0, ClickType.PICKUP, owner);
+            helper.assertTrue(pet.getMainHandItem().is(item) && pet.getPetJobId() == pet.jobFromMainhand().id(),
+                Component.literal("changing tools did not update the hand and job together"));
+        }
+        menu.setCarried(ItemStack.EMPTY);
+        menu.clicked(PetInventory.MAINHAND_SLOT, 0, ClickType.PICKUP, owner);
+        helper.assertTrue(pet.getMainHandItem().isEmpty() && pet.getPetJobId() == pet.jobFromMainhand().id(),
+            Component.literal("taking the tool back did not clear the job"));
+        menu.setCarried(new ItemStack(InitItems.BACKPACK.get()));
+        menu.clicked(PetInventory.BAG_SLOT, 0, ClickType.PICKUP, owner);
+        pet.getBackpack().setItem(FIRST_BAG_SLOT, new ItemStack(Items.CAKE));
+        menu.clicked(PetInventory.BAG_SLOT, 0, ClickType.PICKUP, owner);
+        helper.assertTrue(!pet.isWearingBag() && pet.getBackpack().getItem(FIRST_BAG_SLOT).isEmpty(),
+            Component.literal("the menu left items in a removed bag"));
+        helper.assertItemEntityPresent(Items.CAKE, new BlockPos(3, STAND, 3), 4.0);
+        helper.succeed();
+    }
+
+    /** Wait for vanilla to apply each modifier before making the next change. */
+    @GameTest(template = "floor8", batch = BATCH, timeoutTicks = 100)
+    public static void attack_damage_follows_each_change_of_weapon(GameTestHelper helper) {
+        ServerPlayer owner = player(helper);
+        AbstractPet pet = wildPet(helper, new BlockPos(3, STAND, 3));
+        pet.tame(owner);
+        PetBackpackMenu menu = new PetBackpackMenu(1, owner.getInventory(), pet);
+        Slot hand = menu.slots.get(PetInventory.MAINHAND_SLOT);
+        double base = pet.getAttributeValue(Attributes.ATTACK_DAMAGE);
+
+        helper.startSequence()
+            .thenExecute(() -> hand.set(new ItemStack(Items.WOODEN_SWORD)))
+            .thenWaitUntil(() -> helper.assertTrue(pet.getAttributeValue(Attributes.ATTACK_DAMAGE) == base + 3,
+                Component.literal("the first sword did not increase damage")))
+            .thenExecute(() -> hand.set(new ItemStack(Items.DIAMOND_SWORD)))
+            .thenWaitUntil(() -> helper.assertTrue(pet.getAttributeValue(Attributes.ATTACK_DAMAGE) == base + 6,
+                Component.literal("damage did not follow the change of weapon")))
+            .thenExecute(() -> hand.set(ItemStack.EMPTY))
+            .thenWaitUntil(() -> helper.assertTrue(pet.getAttributeValue(Attributes.ATTACK_DAMAGE) == base,
+                Component.literal("the empty hand kept a weapon modifier")))
+            .thenSucceed();
     }
 
     /** Every bag there is: the props that are bags. */

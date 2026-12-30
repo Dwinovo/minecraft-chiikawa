@@ -14,13 +14,11 @@ import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.init.InitRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -31,7 +29,7 @@ import net.minecraft.world.level.GameType;
 
 /**
  * A pet with a hoe in its hand and a sword in its bag that is hit takes the sword up, fights, and takes the hoe back: a
- * swap that lasts for the fight and no longer, and is never saved.
+ * swap that ends with the fight or when the pet is loaded.
  */
 @GameTestHolder(Constants.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -40,7 +38,7 @@ public final class DefendSelfGameTests {
     private static final int STAND = 2;
     private static final BlockPos HERE = new BlockPos(4, STAND, 4);
     /** The pocket of the backpack the spare sword is in. */
-    private static final int POCKET = 2;
+    private static final int POCKET = 0;
     /** Long enough to be hurt, know it, take the sword up, walk over and land the blow. */
     private static final int FIGHT_TICKS = 600;
     /** Long enough to be sure a pet that was going to give something back has done so. */
@@ -80,11 +78,11 @@ public final class DefendSelfGameTests {
     }
 
     /**
-     * A pet saved in the middle of the fight is saved with its hoe in its hand and the sword in the bag, as it was before,
-     * and so is the pet that is read from the save; the pet in the world goes on holding the sword.
+     * A save during combat records the temporary swap. Loading puts the hoe back in hand without
+     * interrupting the fight or duplicating either item.
      */
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = FIGHT_TICKS)
-    public static void a_farmer_saved_mid_fight_is_saved_holding_its_hoe(GameTestHelper helper) {
+    public static void a_farmer_saved_mid_fight_recovers_its_hoe_on_load(GameTestHelper helper) {
         AbstractPet pet = farmerWithASword(helper);
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(8, STAND, 4));
         zombie.setNoAi(true);
@@ -97,12 +95,10 @@ public final class DefendSelfGameTests {
                 Component.literal("the farmer never took the sword up, doing " + pet.getIntent())))
             .thenExecute(() -> {
                 CompoundTag saved = GameTestKit.saved(pet).orElseThrow();
-                NonNullList<ItemStack> kept = NonNullList.withSize(AbstractPet.FULL_BACKPACK_SIZE, ItemStack.EMPTY);
-                ContainerHelper.loadAllItems(GameTestKit.read(helper, saved).childOrEmpty("Backpack"), kept);
-                helper.assertTrue(kept.get(AbstractPet.MAINHAND_SLOT).is(Items.WOODEN_HOE), Component.literal("the save has " + kept.get(AbstractPet.MAINHAND_SLOT) + " in the hand"));
-                helper.assertTrue(kept.get(POCKET).is(Items.IRON_SWORD), Component.literal("the save has " + kept.get(POCKET) + " where the sword is kept"));
-
                 AbstractPet loaded = GameTestKit.petFrom(helper, saved);
+                helper.assertTrue(loaded.getBackpack().getItem(POCKET).is(Items.IRON_SWORD), Component.literal("the sword did not return to its pocket"));
+                helper.assertTrue(loaded.carriedItems().countItem(Items.WOODEN_HOE) == 1
+                    && loaded.carriedItems().countItem(Items.IRON_SWORD) == 1, Component.literal("loading lost or duplicated equipment"));
                 helper.assertTrue(loaded.getMainHandItem().is(Items.WOODEN_HOE), Component.literal("the pet read from the save holds " + loaded.getMainHandItem()));
                 helper.assertTrue(loaded.getPetJobId() == InitRegistry.FARMER_ID, Component.literal("the pet read from the save is not a farmer"));
                 helper.assertTrue(pet.getMainHandItem().is(Items.IRON_SWORD), Component.literal("saving took the sword out of the pet's hand"));

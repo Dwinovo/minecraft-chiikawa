@@ -52,8 +52,8 @@ public final class PhotoScout {
 
     /** The camera a pet carries, the first it comes to. */
     private static Optional<Equipped> equipped(AbstractPet pet) {
-        for (int slot = 0; slot < pet.getBackpack().getContainerSize(); slot++) {
-            ItemStack stack = pet.getBackpack().getItem(slot);
+        for (int slot = 0; slot < pet.carriedItems().getContainerSize(); slot++) {
+            ItemStack stack = pet.carriedItems().getItem(slot);
             if (!stack.isEmpty()) {
                 Identifier item = BuiltInRegistries.ITEM.getKey(stack.getItem());
                 Optional<CameraSettings> camera = CameraSettings.of(item);
@@ -76,7 +76,7 @@ public final class PhotoScout {
         }
         Optional<Equipped> equipped = equipped(pet);
         Optional<CameraSettings> camera = equipped.map(Equipped::settings);
-        boolean hasFilm = camera.filter(settings -> FilmRolls.hasRoom(pet.getBackpack(), filmOf(settings))).isPresent();
+        boolean hasFilm = camera.filter(settings -> FilmRolls.hasRoom(pet.carriedItems(), filmOf(settings))).isPresent();
         LivingEntity owner = pet.getOwner();
         boolean ownerInRange = owner instanceof ServerPlayer && owner.isAlive()
             && camera.filter(settings -> pet.distanceTo(owner) <= settings.ownerRange()).isPresent();

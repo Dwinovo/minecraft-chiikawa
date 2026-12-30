@@ -13,6 +13,7 @@ import com.dwinovo.chiikawa.entity.brain.PetMind;
 import com.dwinovo.chiikawa.entity.brain.errand.inbox.Message;
 import com.dwinovo.chiikawa.entity.brain.errand.ErrandIds;
 import com.dwinovo.chiikawa.gifting.GiftOccasion;
+import com.dwinovo.chiikawa.init.InitItems;
 import com.dwinovo.chiikawa.init.InitMemory;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,14 +24,18 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Unit;
+import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -38,6 +43,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 /**
  * What a pet keeps of its memories when its save holds one the build has no place for. Vanilla reads the saved
@@ -91,6 +97,36 @@ public final class SaveGameTests {
     @BeforeBatch(batch = BATCH)
     public static void settle(ServerLevel level) {
         settleWorld(level, Difficulty.NORMAL, NOON);
+    }
+
+    /** A save from before the hand and the worn bag moved to vanilla equipment, including the last extra pocket. */
+    @GameTest(template = "floor8", batch = BATCH, timeoutTicks = 20)
+    public static void old_equipment_and_pockets_survive_migration_and_another_save(GameTestHelper helper) {
+        AbstractPet pet = ownedPet(helper, new BlockPos(3, 2, 3));
+        AbstractPet migrated = readBack(helper, pet, saved -> {
+            saved.remove("Pockets");
+            NonNullList<ItemStack> legacy = NonNullList.withSize(27, ItemStack.EMPTY);
+            legacy.set(0, new ItemStack(Items.WOODEN_HOE));
+            legacy.set(1, new ItemStack(InitItems.BACKPACK.get()));
+            legacy.set(2, new ItemStack(Items.COOKIE, 7));
+            legacy.set(26, new ItemStack(Items.DIAMOND, 3));
+            TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+            ContainerHelper.saveAllItems(output, legacy);
+            saved.put("Backpack", output.buildResult());
+        });
+        AbstractPet loaded = readBack(helper, migrated, saved ->
+            helper.assertFalse(saved.contains("Backpack"), Component.literal("the legacy equipment copy was saved again")));
+        for (AbstractPet restored : List.of(migrated, loaded)) {
+            helper.assertTrue(restored.getMainHandItem().is(Items.WOODEN_HOE) && restored.isWearingBag(),
+                Component.literal("the old equipment did not reach the mob's equipment slots"));
+            helper.assertTrue(restored.carriedItems().countItem(Items.WOODEN_HOE) == 1
+                && restored.carriedItems().countItem(InitItems.BACKPACK.get()) == 1, Component.literal("equipment was duplicated"));
+            helper.assertTrue(restored.getBackpack().getItem(0).getCount() == 7
+                && restored.getBackpack().getItem(0).is(Items.COOKIE)
+                && restored.getBackpack().getItem(24).getCount() == 3
+                && restored.getBackpack().getItem(24).is(Items.DIAMOND), Component.literal("the contents shifted during migration"));
+        }
+        helper.succeed();
     }
 
     /** The control: with nothing in the save the pet has no place for, every memory comes back. */
