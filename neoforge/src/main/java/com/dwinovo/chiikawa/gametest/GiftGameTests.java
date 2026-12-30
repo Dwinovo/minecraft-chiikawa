@@ -262,7 +262,7 @@ public final class GiftGameTests {
     public static void a_pet_treated_with_a_cookie_gives_one_of_its_cookies_back(GameTestHelper helper) {
         ServerPlayer owner = ownerAcross(helper);
         AbstractPet pet = ownedBy(helper, InitEntity.USAGI_PET.get(), owner);
-        pet.getBackpack().setItem(AbstractPet.BAG_SLOT + 1, new ItemStack(Items.COOKIE, 3));
+        pet.getBackpack().setItem(0, new ItemStack(Items.COOKIE, 3));
         owner.setShiftKeyDown(false);
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COOKIE));
 
