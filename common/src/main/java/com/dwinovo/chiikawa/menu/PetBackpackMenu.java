@@ -98,7 +98,8 @@ public class PetBackpackMenu extends AbstractContainerMenu {
         if (pet != null) {
             handler.startOpen(playerInventory.player);
         }
-        this.addSlot(new Slot(handler, PetInventory.MAINHAND_SLOT, MAINHAND_X, MAINHAND_Y));
+        this.addSlot(new Slot(handler, PetInventory.MAINHAND_SLOT, MAINHAND_X, MAINHAND_Y,
+            Slot.Section.EQUIPMENT));
         this.addSlot(new BagSlot(handler, BAG_X, BAG_Y));
         for (int pocket = 0; pocket < AbstractPet.FULL_BACKPACK_SIZE; pocket++) {
             int slot = PetInventory.FIRST_POCKET + pocket;
@@ -106,7 +107,8 @@ public class PetBackpackMenu extends AbstractContainerMenu {
             int index = inBag ? pocket - AbstractPet.BACKPACK_SIZE : pocket;
             int x = PET_GRID_X + index % GRID_COLUMNS * SLOT_PITCH;
             int y = (inBag ? BAG_ROWS_Y : PET_GRID_Y) + index / GRID_COLUMNS * SLOT_PITCH;
-            this.addSlot(inBag ? new BagContentSlot(handler, slot, x, y) : new Slot(handler, slot, x, y));
+            this.addSlot(inBag ? new BagContentSlot(handler, slot, x, y)
+                : new Slot(handler, slot, x, y, Slot.Section.CONTAINER));
         }
 
         for (int row = 0; row < 3; row++) {
@@ -217,6 +219,14 @@ public class PetBackpackMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return pet == null || (pet.isAlive() && player.distanceToSqr(pet) <= 64.0D);
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (pet != null) {
+            petContainer.stopOpen(player);
+        }
     }
 
     @Override
