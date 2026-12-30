@@ -219,6 +219,14 @@ public class PetBackpackMenu extends AbstractContainerMenu {
     }
 
     @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (pet != null) {
+            petContainer.stopOpen(player);
+        }
+    }
+
+    @Override
     public ItemStack quickMoveStack(Player player, int slotIndex) {
         if (player.level().isClientSide()) {
             return ItemStack.EMPTY;
