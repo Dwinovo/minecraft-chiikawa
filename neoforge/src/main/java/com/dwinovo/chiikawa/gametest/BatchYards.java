@@ -23,11 +23,13 @@ final class BatchYards {
     private BatchYards() {
     }
 
-    /** Notes the yard a case of this batch is run in. */
-    static synchronized void note(String batch, GameTestHelper helper) {
+    /** Records this yard and returns whether it is the first case to start in the batch. */
+    static synchronized boolean note(String batch, GameTestHelper helper) {
         AABB yard = helper.getBounds();
-        BY_BATCH.computeIfAbsent(batch, name -> new ArrayList<>()).add(new BoundingBox(
+        List<BoundingBox> yards = BY_BATCH.computeIfAbsent(batch, name -> new ArrayList<>());
+        yards.add(new BoundingBox(
             (int) yard.minX, (int) yard.minY, (int) yard.minZ, (int) yard.maxX - 1, (int) yard.maxY - 1, (int) yard.maxZ - 1));
+        return yards.size() == 1;
     }
 
     /** Clears the yards of this batch's cases, the blocks and what lives in them, as the game clears a yard to place one. */
