@@ -98,7 +98,9 @@ public final class GameTestCatalog {
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace,
             holder.getSimpleName().toLowerCase(Locale.ROOT) + "." + name);
         FUNCTIONS.register(id.getPath(), () -> helper -> {
-            BatchYards.note(batch, helper);
+            if (BatchYards.note(batch, helper)) {
+                BEFORE_BATCH.getOrDefault(batch, List.of()).forEach(handle -> run(handle, helper.getLevel()));
+            }
             body.accept(helper);
         });
         CASES.add(new Case(id, namespace, template, batch, timeoutTicks));
@@ -176,7 +178,7 @@ public final class GameTestCatalog {
 
         @Override
         public void setup(ServerLevel level) {
-            BEFORE_BATCH.getOrDefault(name, List.of()).forEach(handle -> run(handle, level));
+            // The clock keeps running while the test chunks load. The first case sets the scene.
         }
 
         @Override
