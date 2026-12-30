@@ -35,10 +35,16 @@ public class PetBackpackScreen extends AbstractContainerScreen<PetBackpackMenu> 
     @Override
     protected void init() {
         super.init();
-        this.leftPos = PetScreenLayout.left(this.width);
-        this.topPos = PetScreenLayout.top(this.height);
         header.buttons(this.leftPos, this.topPos, this.font::width, this::pet).forEach(this::addRenderableWidget);
         addRenderableWidget(pickUpRow.button(this.leftPos, this.topPos, this::pet));
+    }
+
+    @Override
+    protected void updateSlotWidgets() {
+        // Vanilla fixes each slot's draw and hit bounds here. Center the panel with the pet above it first.
+        this.leftPos = PetScreenLayout.left(this.width);
+        this.topPos = PetScreenLayout.top(this.height);
+        super.updateSlotWidgets();
     }
 
     private AbstractPet pet() {
