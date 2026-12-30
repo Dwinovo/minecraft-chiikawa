@@ -38,14 +38,14 @@ public record Arms(boolean wielding, Optional<Weapon> swap) {
 
     /**
      * @param hand what is in the pet's hand
-     * @param backpack what is in each pocket of its backpack, the hand's included, by pocket
+     * @param backpack what is in each storage pocket, in order
      * @param arrows whether it has arrows to loose
      * @return what it has to fight with
      */
     public static Arms choose(Kind hand, List<Kind> backpack, boolean arrows) {
         Optional<Weapon> swap = Optional.empty();
         for (int slot = 0; slot < backpack.size() && swap.isEmpty(); slot++) {
-            if (slot != AbstractPet.MAINHAND_SLOT && slot != AbstractPet.BAG_SLOT && usable(backpack.get(slot), arrows)) {
+            if (usable(backpack.get(slot), arrows)) {
                 swap = Optional.of(new Weapon(slot, backpack.get(slot) == Kind.BOW));
             }
         }
@@ -58,7 +58,7 @@ public record Arms(boolean wielding, Optional<Weapon> swap) {
         for (int slot = 0; slot < pet.getBackpack().getContainerSize(); slot++) {
             backpack.add(kindOf(pet.getBackpack().getItem(slot)));
         }
-        return choose(backpack.get(AbstractPet.MAINHAND_SLOT), backpack, !Utils.getArrow(pet).isEmpty());
+        return choose(kindOf(pet.getMainHandItem()), backpack, !Utils.getArrow(pet).isEmpty());
     }
 
     /** @return whether a pet can fight with a thing of this kind: a sword always, a bow if it has an arrow */

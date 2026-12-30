@@ -105,7 +105,7 @@ public sealed interface EpisodePart {
         @Override
         public boolean able(AbstractPet pet, List<ItemStack> provided) {
             return NearestShop.of(pet).filter(shop -> shop.catalog().sale(item)
-                    .filter(entry -> Wallet.count(pet.getBackpack()) >= entry.buy()
+                    .filter(entry -> Wallet.count(pet.carriedItems()) >= entry.buy()
                         && pet.pockets().roomFor(new ItemStack(item, entry.count())) >= entry.count())
                     .isPresent())
                 .filter(shop -> PetConstraints.anchorOf(pet, PetOwnership.of(pet))
@@ -177,7 +177,7 @@ public sealed interface EpisodePart {
 
         private OptionalInt slot(AbstractPet pet) {
             SimpleContainer backpack = pet.getBackpack();
-            for (int slot = AbstractPet.BAG_SLOT + 1; slot < backpack.getContainerSize(); slot++) {
+            for (int slot = 0; slot < backpack.getContainerSize(); slot++) {
                 if (matches(backpack.getItem(slot))) {
                     return OptionalInt.of(slot);
                 }
