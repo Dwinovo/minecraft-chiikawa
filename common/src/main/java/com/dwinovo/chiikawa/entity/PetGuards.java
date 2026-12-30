@@ -3,7 +3,7 @@ package com.dwinovo.chiikawa.entity;
 import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.Container;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DeathProtection;
@@ -28,12 +28,12 @@ public final class PetGuards {
         if (settings.isEmpty() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
-        SimpleContainer backpack = pet.getBackpack();
-        for (int slot = 0; slot < backpack.getContainerSize(); slot++) {
-            Optional<GuardSettings.Guard> guard = settings.get().of(backpack.getItem(slot));
+        Container items = pet.carriedItems();
+        for (int slot = 0; slot < items.getContainerSize(); slot++) {
+            Optional<GuardSettings.Guard> guard = settings.get().of(items.getItem(slot));
             if (guard.isPresent()) {
-                ItemStack used = backpack.removeItem(slot, 1);
-                putAway(pet, guard.get().spent(), slot);
+                ItemStack used = items.removeItem(slot, 1);
+                putAway(pet, guard.get().spent(), slot - PetInventory.FIRST_POCKET);
                 pet.setHealth(1.0F);
                 // The totem's own effects, though what guards a pet is no totem: in a player's paw it does nothing.
                 DeathProtection.TOTEM_OF_UNDYING.applyEffects(used, pet);

@@ -42,7 +42,7 @@ public final class OpenContainer implements Step {
         if (!(pet.level() instanceof ServerLevel level) || !deliveries.isContainer(level, container)) {
             return StepStatus.gaveUp("gone");
         }
-        if (!deliveries.worthVisiting(level, container, pet.getBackpack())) {
+        if (!deliveries.worthVisiting(level, container, pet.carriedItems())) {
             return StepStatus.gaveUp("nothing_to_deliver");
         }
         pet.getNavigation().stop();

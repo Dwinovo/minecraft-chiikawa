@@ -103,7 +103,7 @@ public sealed interface Goal {
     record Container(BlockPos pos, Deliveries deliveries) implements Goal {
         private boolean worthTheWalk(LiveHandle live) {
             return live.pet().level() instanceof ServerLevel level
-                && deliveries.worthVisiting(level, pos, live.pet().getBackpack());
+                && deliveries.worthVisiting(level, pos, live.pet().carriedItems());
         }
 
         @Override
