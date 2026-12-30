@@ -1240,10 +1240,8 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     }
 
     /**
-     * Nothing a pet carries falls out when it dies; it all stays in the doll. Vanilla's
-     * {@link net.minecraft.world.entity.Mob#dropCustomDeathLoot} would otherwise drop each
-     * equipment slot by chance, including the main hand tool, which is the first backpack
-     * slot, and that equipment drop is all it adds to the empty default, so it is not called.
+     * The doll carries the pet's equipment and storage. The mob's default custom loot
+     * would drop equipment separately, including items guaranteed to drop by the menu.
      */
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
