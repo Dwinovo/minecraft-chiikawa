@@ -52,6 +52,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.DifficultyInstance;
@@ -90,8 +91,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -112,12 +111,10 @@ import org.jetbrains.annotations.Nullable;
  * Base implementation of a tamable pet with job, inventory, and ranged attack support.
  */
 public class AbstractPet extends TamableAnimal implements RangedAttackMob, ChiikawaAnimated, Projection {
-    /**
-     * The pet's own pockets: slot 0 is what it holds, slot 1 is what it wears, and the
-     * rest is room for things — fifteen, three full rows of five in its screen. The bag's
-     * own ten come after them.
-     */
-    public static final int BACKPACK_SIZE = 17;
+    /** Three rows of five pockets, plus two more rows while wearing a bag. */
+    public static final int BACKPACK_SIZE = 15;
+    public static final int BAG_SIZE = 10;
+    public static final int FULL_BACKPACK_SIZE = BACKPACK_SIZE + BAG_SIZE;
     /**
      * What every pet is made of. One builder rather than eight copies of the same four
      * lines, and {@code ATTACK_SPEED} is among them so that a weapon's own speed means
@@ -140,14 +137,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     /** 1.20.2 names an attribute modifier by a UUID, as vanilla's own do. */
     private static final UUID EAGER_SPEED_ID = UUID.fromString("d23339ca-ef17-3397-8014-84e6b890d0a4");
 
-    /** Slot the held tool lives in; see {@link #getItemBySlot}. */
-    public static final int MAINHAND_SLOT = 0;
-    /** Slot the worn bag lives in, for the same reason the tool lives in a slot. */
-    public static final int BAG_SLOT = 1;
-    /** How much room a bag adds. */
-    public static final int BAG_SIZE = 10;
-    /** Everything: pockets plus whatever the bag adds when one is worn. */
-    public static final int FULL_BACKPACK_SIZE = BACKPACK_SIZE + BAG_SIZE;
     /** Synced {@link PetDirective} ordinal; same slot and {@code PetMode} save key as 0.0.9. */
     private static final EntityDataAccessor<Byte> PET_MODE = SynchedEntityData.defineId(AbstractPet.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> PET_JOB = SynchedEntityData.defineId(AbstractPet.class, EntityDataSerializers.INT);
@@ -274,21 +263,12 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     private final GiftIntentions giftIntentions = new GiftIntentions();
     /** No tool is put aside, see {@link #lentTool}. */
     private static final int NOT_LENT = -1;
-    /**
-     * The pocket of the backpack that holds the tool the pet put aside to take up a weapon, or {@link #NOT_LENT}. Not saved:
-     * a pet is saved with its tool in its hand, as {@link #itemsAsKept} has it, so that a weapon swapped in for a fight is
-     * never what a pet is found holding. Written only by the pet's swap steps, through {@link #lendTool} and {@link #takeToolBack}.
-     */
+    /** If a weapon is on loan, this pocket holds the tool to take back when the fight ends or the pet is loaded. */
     private int lentTool = NOT_LENT;
-    private final SimpleContainer backpack = new SimpleContainer(FULL_BACKPACK_SIZE) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            AbstractPet.this.refreshJobFromMainhand();
-        }
-    };
-    /** Where what the pet is given or finds goes; never the hand or the bag's slot, see {@link PetPockets}. */
+    private final SimpleContainer backpack = new SimpleContainer(FULL_BACKPACK_SIZE);
     private final PetPockets pockets = new PetPockets(backpack, this::isWearingBag);
+    private final PetInventory carried = new PetInventory(
+        equipmentSlot(EquipmentSlot.MAINHAND), equipmentSlot(EquipmentSlot.CHEST), backpack);
 
     /**
      * Creates a new pet instance tied to its entity type and level.
@@ -304,19 +284,70 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         this.getNavigation().setCanFloat(true);
     }
 
-    /**
-     * Returns the container used as the pet's backpack.
-     *
-     * @return backpack inventory
-     */
+    /** A live view of one mob slot for the inventory, shared by the menu and item handlers. */
+    private Container equipmentSlot(EquipmentSlot slot) {
+        return new Container() {
+            @Override
+            public int getContainerSize() {
+                return 1;
+            }
+
+            @Override
+            public boolean isEmpty() {
+                return getItemBySlot(slot).isEmpty();
+            }
+
+            @Override
+            public ItemStack getItem(int index) {
+                return index == 0 ? getItemBySlot(slot) : ItemStack.EMPTY;
+            }
+
+            @Override
+            public void setItem(int index, ItemStack item) {
+                if (index == 0) {
+                    setItemSlot(slot, item);
+                }
+            }
+
+            @Override
+            public ItemStack removeItem(int index, int amount) {
+                return getItem(index).split(amount);
+            }
+
+            @Override
+            public ItemStack removeItemNoUpdate(int index) {
+                ItemStack item = getItem(index);
+                setItem(index, ItemStack.EMPTY);
+                return item;
+            }
+
+            @Override
+            public void clearContent() {
+                setItemSlot(slot, ItemStack.EMPTY);
+            }
+
+            @Override
+            public void setChanged() {
+            }
+
+            @Override
+            public boolean stillValid(Player player) {
+                return isAlive() && player.distanceToSqr(AbstractPet.this) <= 64.0;
+            }
+        };
+    }
+
+    /** All carried items in menu order. The first two slots are the mob's own equipment. */
+    public PetInventory carriedItems() {
+        return carried;
+    }
+
+    /** Storage only. A pocket number never addresses equipment. */
     public SimpleContainer getBackpack() {
         return backpack;
     }
 
-    /**
-     * @return where to put away what the pet is given or finds: its own pockets, and the bag's while it wears one, and
-     *         never the hand or the bag's slot; the backpack's own {@code addItem} fills those too
-     */
+    /** Where to put away what the pet is given or finds. */
     public PetPockets pockets() {
         return pockets;
     }
@@ -343,21 +374,9 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     }
 
     private void exchangeHandWith(int pocket) {
-        ItemStack inHand = backpack.getItem(MAINHAND_SLOT);
-        backpack.setItem(MAINHAND_SLOT, backpack.getItem(pocket));
+        ItemStack inHand = getMainHandItem();
+        setItemSlot(EquipmentSlot.MAINHAND, backpack.getItem(pocket));
         backpack.setItem(pocket, inHand);
-    }
-
-    /** @return the items of the backpack as they are saved: with the tool back in the hand, if it is put aside for a weapon */
-    private NonNullList<ItemStack> itemsAsKept() {
-        NonNullList<ItemStack> items = getBackpackItems();
-        if (lentTool == NOT_LENT || lentTool >= items.size()) {
-            return items;
-        }
-        NonNullList<ItemStack> kept = NonNullList.of(ItemStack.EMPTY, items.toArray(new ItemStack[0]));
-        kept.set(MAINHAND_SLOT, items.get(lentTool));
-        kept.set(lentTool, items.get(MAINHAND_SLOT));
-        return kept;
     }
 
     /**
@@ -635,7 +654,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
      * change is just a synced value flip plus a tell to the pet's mind to decide
      * again right away.
      */
-    public void refreshJobFromMainhand() {
+    private void refreshJobFromMainhand() {
         if (level().isClientSide()) {
             return;
         }
@@ -812,14 +831,13 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     }
 
     @Override
-    public ItemStack getItemBySlot(EquipmentSlot slot) {
+    public void onEquipItem(EquipmentSlot slot, ItemStack previous, ItemStack current) {
+        super.onEquipItem(slot, previous, current);
         if (slot == EquipmentSlot.MAINHAND) {
-            return backpack.getItem(MAINHAND_SLOT);
+            refreshJobFromMainhand();
+        } else if (slot == EquipmentSlot.CHEST && !level().isClientSide() && !isWearingBag()) {
+            dropBagContents();
         }
-        if (slot == EquipmentSlot.CHEST) {
-            return backpack.getItem(BAG_SLOT);
-        }
-        return super.getItemBySlot(slot);
     }
 
     /**
@@ -835,40 +853,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
             }
         }
         return best == null ? InitRegistry.NONE.get() : best;
-    }
-
-    @Override
-    public void setItemSlot(EquipmentSlot slot, ItemStack stack) {
-        if (slot == EquipmentSlot.MAINHAND) {
-            backpack.setItem(MAINHAND_SLOT, stack);
-            refreshJobFromMainhand();
-            return;
-        }
-        if (slot == EquipmentSlot.CHEST) {
-            backpack.setItem(BAG_SLOT, stack);
-            return;
-        }
-        super.setItemSlot(slot, stack);
-    }
-
-    /**
-     * The bag slot used to be ordinary storage. A pet saved before pets could wear a bag
-     * may have anything in it, so whatever is there moves into the first free pocket —
-     * or onto the floor if there is none. Either way the owner can find it again.
-     */
-    private void clearBagSlotOfOldStorage() {
-        ItemStack inBagSlot = backpack.getItem(BAG_SLOT);
-        if (inBagSlot.isEmpty() || BagItem.isBag(inBagSlot)) {
-            return;
-        }
-        backpack.setItem(BAG_SLOT, ItemStack.EMPTY);
-        for (int slot = BAG_SLOT + 1; slot < BACKPACK_SIZE; slot++) {
-            if (backpack.getItem(slot).isEmpty()) {
-                backpack.setItem(slot, inBagSlot);
-                return;
-            }
-        }
-        spawnAtLocation(inBagSlot);
     }
 
     /**
@@ -921,7 +905,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
 
     /** Whether the pet is wearing a bag, which is what the last ten slots wait for. */
     public boolean isWearingBag() {
-        return BagItem.isBag(backpack.getItem(BAG_SLOT));
+        return carried.isWearingBag();
     }
 
     /**
@@ -929,7 +913,10 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
      * in it has to go somewhere a player can see, rather than vanishing or being quietly
      * stuffed into pockets that were already full.
      */
-    public void dropBagContents() {
+    private void dropBagContents() {
+        if (lentTool >= BACKPACK_SIZE) {
+            takeToolBack();
+        }
         for (int slot = BACKPACK_SIZE; slot < backpack.getContainerSize(); slot++) {
             ItemStack stack = backpack.removeItemNoUpdate(slot);
             if (!stack.isEmpty()) {
@@ -1187,11 +1174,37 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         }
     }
 
+    /** Vanilla saves the weapon in hand. Only the pocket number is needed to undo a temporary swap on load. */
+    private void restoreTool(int pocket) {
+        lentTool = pocket >= 0 && pocket < backpack.getContainerSize() ? pocket : NOT_LENT;
+        takeToolBack();
+    }
+
+    /** Before equipment lived on the mob, it occupied the first two entries of Backpack. */
+    private void loadOldBackpack(NonNullList<ItemStack> legacy) {
+        for (int i = 0; i < backpack.getContainerSize(); i++) {
+            backpack.setItem(i, legacy.get(i + PetInventory.FIRST_POCKET));
+        }
+        setItemSlot(EquipmentSlot.MAINHAND, legacy.get(PetInventory.MAINHAND_SLOT));
+        ItemStack bag = legacy.get(PetInventory.BAG_SLOT);
+        if (BagItem.isBag(bag)) {
+            setItemSlot(EquipmentSlot.CHEST, bag);
+        } else if (!bag.isEmpty()) {
+            // Before wearable bags this was another ordinary pocket.
+            ItemStack left = pockets.stow(bag);
+            if (!left.isEmpty()) {
+                spawnAtLocation(left);
+            }
+        }
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("Backpack", ContainerHelper.saveAllItems(new CompoundTag(), itemsAsKept()));
-        tag.putInt("PetJob", getPetJobId());
+        tag.put("Pockets", ContainerHelper.saveAllItems(new CompoundTag(), getBackpackItems()));
+        if (lentTool != NOT_LENT) {
+            tag.putInt("LentTool", lentTool);
+        }
         tag.putByte("PetMode", this.entityData.get(PET_MODE));
         CompoundTag task = this.entityData.get(TASK);
         if (!task.isEmpty()) {
@@ -1216,15 +1229,17 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("Backpack", Tag.TAG_COMPOUND)) {
-            NonNullList<ItemStack> items = NonNullList.withSize(backpack.getContainerSize(), ItemStack.EMPTY);
-            ContainerHelper.loadAllItems(tag.getCompound("Backpack"), items);
+        backpack.clearContent();
+        if (tag.contains("Pockets", Tag.TAG_COMPOUND)) {
+            NonNullList<ItemStack> items = NonNullList.withSize(FULL_BACKPACK_SIZE, ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(tag.getCompound("Pockets"), items);
             setBackpackItems(items);
-            clearBagSlotOfOldStorage();
+        } else if (tag.contains("Backpack", Tag.TAG_COMPOUND)) {
+            NonNullList<ItemStack> legacy = NonNullList.withSize(carried.getContainerSize(), ItemStack.EMPTY);
+            ContainerHelper.loadAllItems(tag.getCompound("Backpack"), legacy);
+            loadOldBackpack(legacy);
         }
-        if (tag.contains("PetJob", Tag.TAG_INT)) {
-            setPetJobId(tag.getInt("PetJob"));
-        }
+        restoreTool(tag.contains("LentTool", Tag.TAG_INT) ? tag.getInt("LentTool") : NOT_LENT);
         if (tag.contains("PetMode", Tag.TAG_BYTE)) {
             this.entityData.set(PET_MODE, tag.getByte("PetMode"));
         }
@@ -1356,7 +1371,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     /**
      * Nothing a pet carries falls out when it dies; it all stays in the doll. Vanilla
      * would otherwise drop each equipment slot by chance, including the main hand tool,
-     * which is the first backpack slot.
+     * which belongs in the doll.
      */
     @Override
     protected float getEquipmentDropChance(EquipmentSlot slot) {

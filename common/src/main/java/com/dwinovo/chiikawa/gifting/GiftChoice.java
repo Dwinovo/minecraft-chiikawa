@@ -1,6 +1,5 @@
 package com.dwinovo.chiikawa.gifting;
 
-import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.brain.personality.Personality;
 import com.dwinovo.chiikawa.item.GiftReadiness;
 import com.dwinovo.chiikawa.shop.ShopBasket;
@@ -106,7 +105,7 @@ public final class GiftChoice {
         if (intention.keepsake().isEmpty() || never.test(intention.keepsake().get())) {
             return List.of();
         }
-        for (int slot = AbstractPet.BAG_SLOT + 1; slot < bag.getContainerSize(); slot++) {
+        for (int slot = 0; slot < bag.getContainerSize(); slot++) {
             ItemStack stack = bag.getItem(slot);
             if (!stack.isEmpty() && ItemStack.isSameItemSameTags(stack, intention.keepsake().get())) {
                 return List.of(new Pick(slot, stack.getItem(), 1));
@@ -126,7 +125,7 @@ public final class GiftChoice {
             Function<ItemStack, OptionalInt> weigh, Function<ItemStack, Optional<Boolean>> readiness, int least) {
         List<Pick> picks = new ArrayList<>();
         Set<Item> seen = new HashSet<>();
-        for (int slot = AbstractPet.BAG_SLOT + 1; slot < bag.getContainerSize(); slot++) {
+        for (int slot = 0; slot < bag.getContainerSize(); slot++) {
             ItemStack stack = bag.getItem(slot);
             if (stack.isEmpty() || !givable.test(stack) || weigh.apply(stack).isEmpty()) {
                 continue;
@@ -143,7 +142,7 @@ public final class GiftChoice {
 
     private static int count(Container bag, Item item) {
         int count = 0;
-        for (int slot = AbstractPet.BAG_SLOT + 1; slot < bag.getContainerSize(); slot++) {
+        for (int slot = 0; slot < bag.getContainerSize(); slot++) {
             ItemStack stack = bag.getItem(slot);
             count += stack.is(item) ? stack.getCount() : 0;
         }

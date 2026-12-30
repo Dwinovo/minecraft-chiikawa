@@ -44,7 +44,7 @@ public class ForgeCapabilityHelper implements ICapabilityHelper {
         Entity entity = event.getObject();
         if (entity instanceof AbstractPet pet) {
             LazyOptional<IPetBackpackHandler> petHandler =
-                LazyOptional.of(() -> new PetBackpackHandler(pet.getBackpack()));
+                LazyOptional.of(() -> new PetBackpackHandler(pet.carriedItems()));
             LazyOptional<IItemHandler> itemHandler = petHandler.cast();
             event.addCapability(ITEM_HANDLER_CAP, new ICapabilityProvider() {
                 @Override
