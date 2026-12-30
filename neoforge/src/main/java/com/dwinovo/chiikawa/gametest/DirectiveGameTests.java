@@ -9,6 +9,7 @@ import static com.dwinovo.chiikawa.gametest.GameTestKit.settleWorld;
 
 import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.AbstractPet;
+import com.dwinovo.chiikawa.entity.PetInventory;
 import com.dwinovo.chiikawa.entity.PetDirective;
 import com.dwinovo.chiikawa.init.InitEntity;
 import com.dwinovo.chiikawa.init.InitItems;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.GameType;
@@ -97,12 +99,15 @@ public final class DirectiveGameTests {
      */
     @GameTest(template = "floor8", batch = BATCH, timeoutTicks = DEATH_TICKS)
     public static void a_dead_pet_keeps_its_tool_in_the_doll(GameTestHelper helper) {
-        AbstractPet pet = holding(ownedPet(helper, new BlockPos(3, STAND, 3)), Items.WOODEN_HOE);
+        AbstractPet pet = ownedPet(helper, new BlockPos(3, STAND, 3));
+        pet.carriedItems().setItem(PetInventory.MAINHAND_SLOT, new ItemStack(Items.WOODEN_HOE));
+        pet.carriedItems().setItem(PetInventory.BAG_SLOT, new ItemStack(InitItems.BACKPACK.get()));
         pet.hurt(pet.damageSources().generic(), pet.getMaxHealth() * 2.0F);
 
         helper.runAtTickTime(DEATH_TICKS / 2, () -> {
             helper.assertTrue(pet.isDeadOrDying(), Component.literal("the pet shrugged off a killing blow"));
             helper.assertItemEntityNotPresent(Items.WOODEN_HOE, new BlockPos(3, STAND, 3), 6.0);
+            helper.assertItemEntityNotPresent(InitItems.BACKPACK.get(), new BlockPos(3, STAND, 3), 6.0);
             helper.assertItemEntityPresent(InitItems.USAGI_DOLL.get(), new BlockPos(3, STAND, 3), 6.0);
             helper.succeed();
         });

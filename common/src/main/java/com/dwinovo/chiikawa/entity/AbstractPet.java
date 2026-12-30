@@ -277,7 +277,6 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
         // brain-side FloatBehavior bobs the pet to the surface smoothly instead of
         // sink-fighting the jump (which caused the repeated bouncing). One-time setup.
         this.getNavigation().setCanFloat(true);
-        keepEquipmentOnDeath();
     }
 
     /** All carried items in menu order. The first two slots are the mob's own equipment. */
@@ -1260,6 +1259,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
+        keepEquipmentOnDeath();
         super.dropCustomDeathLoot(level, source, recentlyHit);
 
         Item dollItem = getReviveDollItem();
@@ -1273,10 +1273,8 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
     }
 
     /**
-     * Nothing a pet carries falls out when it dies; it all stays in the doll. Vanilla
-     * would otherwise drop each equipment slot by chance, including the main hand tool,
-     * which belongs in the doll. Set again after loading, which also ignores drop
-     * chances saved on existing pets.
+     * Equipping through the mob's slot container guarantees a drop. Set the chances at death,
+     * after the last change of equipment, so everything stays in the doll.
      */
     private void keepEquipmentOnDeath() {
         for (EquipmentSlot slot : EquipmentSlot.VALUES) {
