@@ -41,7 +41,7 @@ public final class DepositOne implements Step {
     public static Predicate<Handle> whileItemsFit(BlockPos container, Deliveries deliveries) {
         return handle -> {
             AbstractPet pet = LiveHandle.of(handle).pet();
-            return pet.level() instanceof ServerLevel level && deliveries.worthVisiting(level, container, pet.getBackpack());
+            return pet.level() instanceof ServerLevel level && deliveries.worthVisiting(level, container, pet.carriedItems());
         };
     }
 
@@ -55,7 +55,7 @@ public final class DepositOne implements Step {
         if (!(pet.level() instanceof ServerLevel level)) {
             return StepStatus.gaveUp("gone");
         }
-        ItemStack source = deliveries.first(pet.getBackpack());
+        ItemStack source = deliveries.first(pet.carriedItems());
         if (source.isEmpty()) {
             return StepStatus.DONE;
         }
