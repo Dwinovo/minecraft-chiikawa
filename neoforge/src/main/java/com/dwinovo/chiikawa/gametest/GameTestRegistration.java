@@ -117,7 +117,9 @@ public final class GameTestRegistration {
         String name = className + "." + method.toLowerCase(Locale.ROOT);
         String structure = prefix == null || prefix.value() ? className + "." + template : template;
         FUNCTIONS.register(name, () -> helper -> {
-            BatchYards.note(batch, helper);
+            if (BatchYards.note(batch, helper)) {
+                SETTLERS.getOrDefault(batch, List.of()).forEach(settler -> invoke(settler, helper.getLevel()));
+            }
             body.accept(helper);
         });
         CASES.add(new Case(ResourceLocation.fromNamespaceAndPath(namespace, name),
@@ -192,7 +194,7 @@ public final class GameTestRegistration {
 
         @Override
         public void setup(ServerLevel level) {
-            SETTLERS.getOrDefault(name, List.of()).forEach(settler -> invoke(settler, level));
+            // The clock keeps running while the test chunks load. The first case sets the scene.
         }
 
         @Override
