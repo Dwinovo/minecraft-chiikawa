@@ -137,14 +137,21 @@ public final class WhistleGameTests {
         AbstractPet wild = wildPet(helper, new BlockPos(10, STAND, 10));
         PetDirective before = wild.getPetDirective();
 
-        PetWhistle.Heard heard = PetWhistle.blow(owner, PetDirective.FOLLOW, YARD);
-
-        helper.assertTrue(heard.owned() == 0 && heard.wild() == 1, "heard by " + heard);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(wild.distanceToSqr(owner) < 6.0 * 6.0, "the wild pet did not come over");
-            helper.assertFalse(wild.isTame(), "the whistle tamed the pet");
-            helper.assertTrue(wild.getPetDirective() == before, "the whistle gave a wild pet an order");
-        });
+        // The far end of this yard can be in a chunk the level is not tracking yet.
+        // Wait for the pet to enter the level's entity index, then blow exactly once.
+        helper.startSequence()
+            .thenWaitUntil(() -> helper.assertTrue(helper.getLevel().getEntity(wild.getUUID()) == wild,
+                "the level never started tracking the wild pet"))
+            .thenExecute(() -> {
+                PetWhistle.Heard heard = PetWhistle.blow(owner, PetDirective.FOLLOW, YARD);
+                helper.assertTrue(heard.owned() == 0 && heard.wild() == 1, "heard by " + heard);
+            })
+            .thenWaitUntil(() -> {
+                helper.assertTrue(wild.distanceToSqr(owner) < 6.0 * 6.0, "the wild pet did not come over");
+                helper.assertFalse(wild.isTame(), "the whistle tamed the pet");
+                helper.assertTrue(wild.getPetDirective() == before, "the whistle gave a wild pet an order");
+            })
+            .thenSucceed();
     }
 
     /** Someone else's pet, or a wild one told to sit, is not moved by a whistle that is not for it. */
