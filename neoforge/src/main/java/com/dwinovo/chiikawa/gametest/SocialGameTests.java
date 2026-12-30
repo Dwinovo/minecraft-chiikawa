@@ -430,7 +430,12 @@ public final class SocialGameTests {
 
         helper.startSequence()
             .thenIdle(SETTLE_TICKS)
-            .thenExecute(() -> thinkOf(momonga, EpisodeData.CLING, chiikawa))
+            .thenExecute(() -> {
+                // This case checks the parting line. Bring the two back together after their initial stroll.
+                momonga.snapTo(helper.absoluteVec(new Vec3(7.5, STAND, 8.5)));
+                chiikawa.snapTo(helper.absoluteVec(new Vec3(8.5, STAND, 8.5)));
+                thinkOf(momonga, EpisodeData.CLING, chiikawa);
+            })
             .thenWaitUntil(() -> helper.assertTrue("clung_to".equals(chiikawa.getPerformance()),
                 "the scene never began: " + state(momonga, chiikawa)))
             .thenWaitUntil(() -> helper.assertTrue(sceneOver(momonga, chiikawa), "the scene never ended"))
