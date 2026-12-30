@@ -11,7 +11,6 @@ import com.dwinovo.chiikawa.Constants;
 import com.dwinovo.chiikawa.entity.anim.PetActivity;
 import com.dwinovo.chiikawa.camera.CameraSettings;
 import com.dwinovo.chiikawa.camera.FilmRolls;
-import com.dwinovo.chiikawa.camera.PhotoScout;
 import com.dwinovo.chiikawa.data.ShopCatalogData;
 import com.dwinovo.chiikawa.entity.AbstractPet;
 import com.dwinovo.chiikawa.entity.PetDirective;
@@ -47,6 +46,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -727,8 +727,9 @@ public final class CameraGameTests {
 
     /** Remembers every biome as photographed, so a view is never what it would take a photo of. */
     private static void seenEveryView(AbstractPet pet) {
+        // A rain case leaves plains in the desert. A stroll across the edge must not offer a view.
         pet.getBrain().setMemory(InitMemory.PHOTOGRAPHED_BIOMES.get(),
-            PhotoScout.biomeOf(pet).map(List::of).orElseThrow());
+            List.copyOf(pet.level().registryAccess().lookupOrThrow(Registries.BIOME).keySet()));
     }
 
     /**
