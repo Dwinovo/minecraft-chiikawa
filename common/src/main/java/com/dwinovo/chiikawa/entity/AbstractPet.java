@@ -1136,10 +1136,7 @@ public class AbstractPet extends TamableAnimal implements RangedAttackMob, Chiik
             setItemSlot(EquipmentSlot.CHEST, bag);
         } else if (!bag.isEmpty()) {
             // Before wearable bags this was another ordinary pocket.
-            ItemStack left = pockets.stow(bag);
-            if (!left.isEmpty()) {
-                spawnAtLocation(left);
-            }
+            stowOrDrop(bag);
         }
     }
 
