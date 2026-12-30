@@ -398,6 +398,29 @@ public final class SupplyGameTests {
         helper.succeed();
     }
 
+    /** Wait for vanilla to apply each modifier before making the next change. */
+    @GameTest(template = "floor8", batch = BATCH, timeoutTicks = 100)
+    public static void attack_damage_follows_each_change_of_weapon(GameTestHelper helper) {
+        ServerPlayer owner = player(helper);
+        AbstractPet pet = wildPet(helper, new BlockPos(3, STAND, 3));
+        pet.tame(owner);
+        PetBackpackMenu menu = new PetBackpackMenu(1, owner.getInventory(), pet);
+        Slot hand = menu.slots.get(PetInventory.MAINHAND_SLOT);
+        double base = pet.getAttributeValue(Attributes.ATTACK_DAMAGE);
+
+        helper.startSequence()
+            .thenExecute(() -> hand.set(new ItemStack(Items.WOODEN_SWORD)))
+            .thenWaitUntil(() -> helper.assertTrue(pet.getAttributeValue(Attributes.ATTACK_DAMAGE) == base + 3,
+                "the first sword did not increase damage"))
+            .thenExecute(() -> hand.set(new ItemStack(Items.DIAMOND_SWORD)))
+            .thenWaitUntil(() -> helper.assertTrue(pet.getAttributeValue(Attributes.ATTACK_DAMAGE) == base + 6,
+                "damage did not follow the change of weapon"))
+            .thenExecute(() -> hand.set(ItemStack.EMPTY))
+            .thenWaitUntil(() -> helper.assertTrue(pet.getAttributeValue(Attributes.ATTACK_DAMAGE) == base,
+                "the empty hand kept a weapon modifier"))
+            .thenSucceed();
+    }
+
     /** Every bag there is: the props that are bags. */
     private static List<Item> bags() {
         return InitItems.PROPS.stream().map(Supplier::get).filter(BagItem.class::isInstance)

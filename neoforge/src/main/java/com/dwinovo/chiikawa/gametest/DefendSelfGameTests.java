@@ -32,7 +32,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
  * A pet with a hoe in its hand and a sword in its bag that is hit takes the sword up, fights, and takes the hoe back: a
- * swap that lasts for the fight and no longer, and is never saved.
+ * swap that ends with the fight or when the pet is loaded.
  */
 @GameTestHolder(Constants.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -85,7 +85,7 @@ public final class DefendSelfGameTests {
      * interrupting the fight or duplicating either item.
      */
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = FIGHT_TICKS)
-    public static void a_farmer_saved_mid_fight_is_saved_holding_its_hoe(GameTestHelper helper) {
+    public static void a_farmer_saved_mid_fight_recovers_its_hoe_on_load(GameTestHelper helper) {
         AbstractPet pet = farmerWithASword(helper);
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(8, STAND, 4));
         zombie.setNoAi(true);
