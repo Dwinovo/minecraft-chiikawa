@@ -378,7 +378,7 @@ public final class SocialGameTests {
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = SCENE_TICKS)
     public static void a_treat_changes_hands_and_is_eaten(GameTestHelper helper) {
         AbstractPet rakko = wild(helper, InitEntity.RAKKO_PET.get(), new BlockPos(4, STAND, 8));
-        rakko.getBackpack().setItem(AbstractPet.BAG_SLOT + 1, new ItemStack(Items.COOKIE, 2));
+        rakko.getBackpack().setItem(0, new ItemStack(Items.COOKIE, 2));
         AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
         chiikawa.setHealth(chiikawa.getMaxHealth() / 2);
         float hungry = chiikawa.getHealth();
@@ -541,7 +541,7 @@ public final class SocialGameTests {
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = SCENE_TICKS)
     public static void a_treat_not_yet_eaten_goes_back_when_the_scene_is_cut_short(GameTestHelper helper) {
         AbstractPet rakko = wild(helper, InitEntity.RAKKO_PET.get(), new BlockPos(4, STAND, 8));
-        rakko.getBackpack().setItem(AbstractPet.BAG_SLOT + 1, new ItemStack(Items.COOKIE, 2));
+        rakko.getBackpack().setItem(0, new ItemStack(Items.COOKIE, 2));
         AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
         chiikawa.setHealth(chiikawa.getMaxHealth() / 2);
         float hungry = chiikawa.getHealth();
@@ -561,7 +561,7 @@ public final class SocialGameTests {
     @GameTest(template = "floor16", batch = BATCH, timeoutTicks = SCENE_TICKS)
     public static void a_scene_whose_pet_is_removed_is_off_and_puts_back_what_it_lent(GameTestHelper helper) {
         AbstractPet rakko = wild(helper, InitEntity.RAKKO_PET.get(), new BlockPos(4, STAND, 8));
-        rakko.getBackpack().setItem(AbstractPet.BAG_SLOT + 1, new ItemStack(Items.COOKIE, 2));
+        rakko.getBackpack().setItem(0, new ItemStack(Items.COOKIE, 2));
         AbstractPet chiikawa = wild(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(8, STAND, 8));
         AtomicReference<UUID> played = new AtomicReference<>();
 
