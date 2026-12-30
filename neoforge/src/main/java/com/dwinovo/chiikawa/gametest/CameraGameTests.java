@@ -45,6 +45,7 @@ import java.util.function.BiConsumer;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -530,6 +531,10 @@ public final class CameraGameTests {
         owner.teleportTo(far.getX() + 0.5, far.getY(), far.getZ() + 0.5);
         AbstractPet pet = photographer(helper, InitEntity.HACHIWARE_PET.get(), owner, true, true);
         seenEveryView(pet);
+        // Its area is round its home: with none it is round wherever the pet stands, and a stroll
+        // toward the friend would take the friend into it.
+        pet.getBrain().setMemory(MemoryModuleType.HOME,
+            GlobalPos.of(helper.getLevel().dimension(), pet.blockPosition()));
         // Sixteen blocks off on the diagonal of the yard: in sight, and beyond the thirteen it reaches.
         AbstractPet friend = pet(helper, InitEntity.CHIIKAWA_PET.get(), new BlockPos(15, STAND, 15), false);
         friend.setNoAi(true);
