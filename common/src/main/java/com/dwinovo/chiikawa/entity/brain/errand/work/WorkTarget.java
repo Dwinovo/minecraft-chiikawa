@@ -211,12 +211,12 @@ public sealed interface WorkTarget {
 
         @Override
         public boolean holds(ServerLevel level, AbstractPet pet, BlockPos pos) {
-            return deliveries().worthVisiting(level, pos, pet.getBackpack());
+            return deliveries().worthVisiting(level, pos, pet.carriedItems());
         }
 
         @Override
         public boolean worthFinding(AbstractPet pet) {
-            return deliveries().hasItems(pet.getBackpack());
+            return deliveries().hasItems(pet.carriedItems());
         }
 
         @Override
