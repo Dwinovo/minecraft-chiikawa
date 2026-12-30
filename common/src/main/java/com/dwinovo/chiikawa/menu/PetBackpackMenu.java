@@ -1,8 +1,8 @@
 package com.dwinovo.chiikawa.menu;
 
 import com.dwinovo.chiikawa.entity.AbstractPet;
+import com.dwinovo.chiikawa.entity.PetInventory;
 import com.dwinovo.chiikawa.init.InitMenu;
-import com.dwinovo.chiikawa.item.BagItem;
 import com.dwinovo.chiikawa.network.PetPayloads.PetOutlookPayload;
 import com.dwinovo.chiikawa.platform.Services;
 
@@ -13,6 +13,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,7 +23,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.SimpleContainer;
 import com.dwinovo.chiikawa.shop.Wallet;
 
 public class PetBackpackMenu extends AbstractContainerMenu {
@@ -49,8 +49,7 @@ public class PetBackpackMenu extends AbstractContainerMenu {
     public static final int HOTBAR_Y = 137;
 
     private final AbstractPet pet;
-    private final Level level;
-    private final SimpleContainer petContainer;
+    private final PetInventory petContainer;
     private final int petSlotCount;
     /** Which entity the pet is, fixed when the menu is opened; the client finds the pet in its level by it. */
     private final int petId;
@@ -91,32 +90,23 @@ public class PetBackpackMenu extends AbstractContainerMenu {
         super(InitMenu.PET_BACKPACK.get(), containerId);
         this.pet = pet;
         this.petId = petId;
-        this.level = playerInventory.player.level();
         this.viewer = playerInventory.player instanceof ServerPlayer player ? player : null;
 
-        SimpleContainer handler = pet != null ? pet.getBackpack() : new SimpleContainer(petSlots());
+        PetInventory handler = pet != null ? pet.carriedItems() : PetInventory.clientMenu();
         this.petContainer = handler;
         this.petSlotCount = handler.getContainerSize();
         if (pet != null) {
             handler.startOpen(playerInventory.player);
         }
-        if (petSlotCount > 0) {
-            this.addSlot(new Slot(handler, AbstractPet.MAINHAND_SLOT, MAINHAND_X, MAINHAND_Y));
-            this.addSlot(new BagSlot(handler, BAG_X, BAG_Y));
-            int slot = AbstractPet.BAG_SLOT + 1;
-            for (int row = 0; slot < Math.min(petSlotCount, AbstractPet.BACKPACK_SIZE); row++) {
-                for (int col = 0; col < GRID_COLUMNS && slot < AbstractPet.BACKPACK_SIZE; col++) {
-                    this.addSlot(new Slot(handler, slot++,
-                        PET_GRID_X + col * SLOT_PITCH, PET_GRID_Y + row * SLOT_PITCH));
-                }
-            }
-            // The bag's own ten, waiting under the pet's grid for a bag to be worn.
-            for (int row = 0; slot < petSlotCount; row++) {
-                for (int col = 0; col < GRID_COLUMNS && slot < petSlotCount; col++) {
-                    this.addSlot(new BagContentSlot(handler, slot++,
-                        PET_GRID_X + col * SLOT_PITCH, BAG_ROWS_Y + row * SLOT_PITCH));
-                }
-            }
+        this.addSlot(new Slot(handler, PetInventory.MAINHAND_SLOT, MAINHAND_X, MAINHAND_Y));
+        this.addSlot(new BagSlot(handler, BAG_X, BAG_Y));
+        for (int pocket = 0; pocket < AbstractPet.FULL_BACKPACK_SIZE; pocket++) {
+            int slot = PetInventory.FIRST_POCKET + pocket;
+            boolean inBag = pocket >= AbstractPet.BACKPACK_SIZE;
+            int index = inBag ? pocket - AbstractPet.BACKPACK_SIZE : pocket;
+            int x = PET_GRID_X + index % GRID_COLUMNS * SLOT_PITCH;
+            int y = (inBag ? BAG_ROWS_Y : PET_GRID_Y) + index / GRID_COLUMNS * SLOT_PITCH;
+            this.addSlot(inBag ? new BagContentSlot(handler, slot, x, y) : new Slot(handler, slot, x, y));
         }
 
         for (int row = 0; row < 3; row++) {
@@ -128,25 +118,6 @@ public class PetBackpackMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) {
             this.addSlot(new Slot(playerInventory, col, PLAYER_INV_X + col * SLOT_PITCH, HOTBAR_Y));
         }
-    }
-
-    /**
-     * How many pockets a pet has, and so how many slots a menu builds for one. The client
-     * is handed a menu without the pet in it and has to lay out the same slots all the
-     * same: one fewer and the first packet of contents falls off the end of the list, which
-     * is a disconnect rather than a missing slot.
-     */
-    public static int petSlots() {
-        return AbstractPet.FULL_BACKPACK_SIZE;
-    }
-
-    /**
-     * The pet this menu is about, on either side. The server has it in hand; the client
-     * looks it up by the id the menu carries, which is what lets a slot know whether the
-     * pet is wearing its bag.
-     */
-    private AbstractPet pet() {
-        return pet != null ? pet : getPet(level);
     }
 
     /**
@@ -194,43 +165,36 @@ public class PetBackpackMenu extends AbstractContainerMenu {
     }
 
     /** Where the worn bag goes: one bag, and nothing else. */
-    private final class BagSlot extends Slot {
-        private BagSlot(SimpleContainer handler, int x, int y) {
-            super(handler, AbstractPet.BAG_SLOT, x, y);
+    private static final class BagSlot extends Slot {
+        private BagSlot(Container handler, int x, int y) {
+            super(handler, PetInventory.BAG_SLOT, x, y);
         }
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return BagItem.isBag(stack);
+            return container.canPlaceItem(PetInventory.BAG_SLOT, stack);
         }
 
         @Override
         public int getMaxStackSize() {
             return 1;
         }
-
-        @Override
-        public void onTake(Player player, ItemStack stack) {
-            super.onTake(player, stack);
-            // Taking the bag off empties it where the owner can see, rather than leaving
-            // ten slots of things in a bag nobody is wearing.
-            AbstractPet wearer = pet();
-            if (wearer != null && !wearer.isWearingBag()) {
-                wearer.dropBagContents();
-            }
-        }
     }
 
     /** One of the bag's own slots: there to be used only while a bag is worn. */
     private final class BagContentSlot extends Slot {
-        private BagContentSlot(SimpleContainer handler, int index, int x, int y) {
+        private BagContentSlot(Container handler, int index, int x, int y) {
             super(handler, index, x, y);
         }
 
         @Override
         public boolean isActive() {
-            AbstractPet wearer = pet();
-            return wearer != null && wearer.isWearingBag();
+            return petContainer.isWearingBag();
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return container.canPlaceItem(getContainerSlot(), stack);
         }
     }
 
@@ -258,7 +222,7 @@ public class PetBackpackMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         if (pet != null) {
-            pet.getBackpack().stopOpen(player);
+            petContainer.stopOpen(player);
         }
     }
 

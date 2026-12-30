@@ -584,7 +584,7 @@ final class ErrandScenarios {
         AbstractPet pet = GameTestKit.wild(helper, InitEntity.USAGI_PET.get(), new BlockPos(3, STAND, 3));
         pet.tame(owner);
         pet.setPetDirective(PetDirective.FREE);
-        pet.getBackpack().setItem(AbstractPet.BAG_SLOT + 1, new ItemStack(Items.COOKIE, COOKIES));
+        pet.getBackpack().setItem(0, new ItemStack(Items.COOKIE, COOKIES));
         PetMind.post(pet, new Message.Occasion(GiftOccasion.FILM_FULL, Optional.empty()));
         return new Scenario(pet, 1, ran -> Optional.empty());
     }
@@ -1057,7 +1057,7 @@ final class ErrandScenarios {
 
         private static AbstractPet makeRakko(GameTestHelper helper) {
             AbstractPet rakko = GameTestKit.wild(helper, InitEntity.RAKKO_PET.get(), RAKKO);
-            rakko.getBackpack().setItem(AbstractPet.BAG_SLOT + 1, new ItemStack(Items.COOKIE, COOKIES));
+            rakko.getBackpack().setItem(0, new ItemStack(Items.COOKIE, COOKIES));
             return rakko;
         }
 
