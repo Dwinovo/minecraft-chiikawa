@@ -88,10 +88,10 @@ public final class SupplyGameTests {
         List<Map.Entry<ResourceLocation, ManualPage>> chapters = ManualData.all().entrySet().stream()
             .sorted(Comparator.comparingInt(entry -> entry.getValue().order())).toList();
         helper.assertTrue(chapters.stream().map(entry -> entry.getKey().getPath()).toList()
-            .equals(List.of("meet", "work", "shop", "care", "camera", Component.literal("licence"))),
+            .equals(List.of("meet", "work", "shop", "care", "camera", "licence")),
             Component.literal("the chapters are " + chapters.stream().map(entry -> entry.getKey().getPath()).toList()));
         helper.assertTrue(chapters.stream().map(entry -> entry.getValue().link()).toList().equals(List.of(
-            "play/taming", "play/work", "play/shop", "play/care", "play/camera", Component.literal("play/licence"))),
+            "play/taming", "play/work", "play/shop", "play/care", "play/camera", "play/licence")),
             Component.literal("the links are " + chapters.stream().map(entry -> entry.getValue().link()).toList()));
         helper.succeed();
     }
