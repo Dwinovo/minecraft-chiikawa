@@ -167,7 +167,7 @@ public final class HarvestGameTests {
 
     /** Takes everything out of the bag but the tool in the pet's hand, which is the bag's first slot. */
     private static void emptyBag(AbstractPet pet) {
-        for (int slot = AbstractPet.MAINHAND_SLOT + 1; slot < pet.getBackpack().getContainerSize(); slot++) {
+        for (int slot = 0; slot < pet.getBackpack().getContainerSize(); slot++) {
             pet.getBackpack().setItem(slot, ItemStack.EMPTY);
         }
     }
@@ -175,7 +175,7 @@ public final class HarvestGameTests {
     /** @return what the pet's bag holds apart from the tool in its hand, by item and count */
     private static Map<String, Integer> bag(AbstractPet pet) {
         Map<String, Integer> held = new TreeMap<>();
-        for (int slot = AbstractPet.MAINHAND_SLOT + 1; slot < pet.getBackpack().getContainerSize(); slot++) {
+        for (int slot = 0; slot < pet.getBackpack().getContainerSize(); slot++) {
             ItemStack stack = pet.getBackpack().getItem(slot);
             if (!stack.isEmpty()) {
                 held.merge(stack.getItem().getDescriptionId(), stack.getCount(), Integer::sum);

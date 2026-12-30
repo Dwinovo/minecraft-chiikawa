@@ -8,50 +8,42 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.dwinovo.chiikawa.entity.brain.combat.Arms.Kind;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /** What a pet has to fight with, from what each pocket of its backpack holds. */
 class ArmsTest {
-    /** A hand, a pocket for the bag it wears, and a few pockets for things. */
-    private static List<Kind> backpack(Kind hand, Kind... pockets) {
-        List<Kind> all = new ArrayList<>(List.of(hand, OTHER));
-        all.addAll(List.of(pockets));
-        return all;
-    }
-
     @Test
     void aSwordInHandIsAWeaponAndABowInHandIsOneOnlyWithAnArrowToLoose() {
-        assertTrue(Arms.choose(SWORD, backpack(SWORD), false).wielding());
-        assertTrue(Arms.choose(BOW, backpack(BOW), true).wielding());
-        assertFalse(Arms.choose(BOW, backpack(BOW), false).wielding());
-        assertFalse(Arms.choose(OTHER, backpack(OTHER), true).wielding());
+        assertTrue(Arms.choose(SWORD, List.of(), false).wielding());
+        assertTrue(Arms.choose(BOW, List.of(), true).wielding());
+        assertFalse(Arms.choose(BOW, List.of(), false).wielding());
+        assertFalse(Arms.choose(OTHER, List.of(), true).wielding());
     }
 
     @Test
     void aWeaponInTheBagIsOneToTakeUpAndTheFirstPocketOfThemIsTheOne() {
-        Arms arms = Arms.choose(OTHER, backpack(OTHER, OTHER, BOW, SWORD), true);
+        Arms arms = Arms.choose(OTHER, List.of(OTHER, BOW, SWORD), true);
 
         assertFalse(arms.wielding());
-        assertEquals(Optional.of(new Arms.Weapon(3, true)), arms.swap());
-        assertEquals(Optional.of(new Arms.Weapon(4, false)), Arms.choose(OTHER, backpack(OTHER, OTHER, OTHER, SWORD), true).swap());
+        assertEquals(Optional.of(new Arms.Weapon(1, true)), arms.swap());
+        assertEquals(Optional.of(new Arms.Weapon(2, false)), Arms.choose(OTHER, List.of(OTHER, OTHER, SWORD), true).swap());
     }
 
     @Test
     void aBowInTheBagWithNothingToLooseIsNoWeapon() {
-        assertEquals(Optional.empty(), Arms.choose(OTHER, backpack(OTHER, BOW), false).swap());
-        assertEquals(Optional.of(new Arms.Weapon(3, false)), Arms.choose(OTHER, backpack(OTHER, BOW, SWORD), false).swap());
+        assertEquals(Optional.empty(), Arms.choose(OTHER, List.of(BOW), false).swap());
+        assertEquals(Optional.of(new Arms.Weapon(1, false)), Arms.choose(OTHER, List.of(BOW, SWORD), false).swap());
     }
 
     @Test
-    void thePocketForTheBagThePetWearsIsNotOneToSwapFrom() {
-        assertEquals(Optional.empty(), Arms.choose(OTHER, List.of(OTHER, SWORD), true).swap());
+    void theFirstStoragePocketCanHoldAWeapon() {
+        assertEquals(Optional.of(new Arms.Weapon(0, false)), Arms.choose(OTHER, List.of(SWORD), true).swap());
     }
 
     @Test
     void theHandIsNotAPocketToSwapFrom() {
-        assertEquals(Optional.empty(), Arms.choose(SWORD, backpack(SWORD), true).swap());
+        assertEquals(Optional.empty(), Arms.choose(SWORD, List.of(), true).swap());
     }
 }
