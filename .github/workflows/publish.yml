@@ -7,10 +7,10 @@ name: Publish
 #   版本号  gradle.properties 的 version——游戏里显示的也是它
 #   loader  ./gradlew releaseJars 产出的 build/release/<loader>/,一个 loader 一个 jar
 #
-# 两段:
-#   build    构建一次 → 打 tag v<版本>-<MC>[-<渠道>],把这个版本钉在这个提交上
+# 公告只写在默认分支的 changelogs/<版本>.en.md 和 .zh.md。各平台共用,英文在前。
+#   build    读取公告,构建一次 → 打 tag v<版本>-<MC>[-<渠道>],标记各 MC 版本的源码
 #   upload   每个 loader 一路,传 Modrinth 与 CurseForge
-# 两段用的是同一次构建的产物。玩家从 Modrinth 和 CurseForge 下载,GitHub 上不建 Release。
+#   release  把同一批 jar 加到共用的 GitHub Release v<版本>[-<渠道>]
 #
 # 中途失败了,在这次运行的页面点 "Re-run failed jobs"——只重跑失败的那几路,发出去的不会重发。
 # 别重新点 Run workflow:tag 已经打上,会被当成"这个版本发过了"拒掉。
@@ -24,7 +24,7 @@ on:
         default: beta
 
 permissions:
-  contents: write # 打 tag
+  contents: write # 打 tag、创建 GitHub Release 并上传 jar
   actions: read # 查这个提交的 Build 是不是绿的
 
 # 同一条分支同一时刻只跑一次发版;不同分支互不相干。
@@ -39,12 +39,14 @@ jobs:
       version: ${{ steps.facts.outputs.version }}
       mc: ${{ steps.facts.outputs.mc }}
       tag: ${{ steps.facts.outputs.tag }}
+      release: ${{ steps.facts.outputs.release }}
+      source: ${{ steps.notes.outputs.source }}
       loaders: ${{ steps.jars.outputs.loaders }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # 要看全部 tag:判重,以及找上一个版本写更新日志
+          fetch-depth: 0 # 判重需要全部 tag,公告来自默认分支
 
       - name: Read what this branch releases
         id: facts
@@ -68,13 +70,38 @@ jobs:
             exit 1
           fi
           tag="v${version}-${mc}"
-          [ "$CHANNEL" = release ] || tag="${tag}-${CHANNEL}"
+          release="$version"
+          if [ "$CHANNEL" != release ]; then
+            tag="${tag}-${CHANNEL}"
+            release="${release}-${CHANNEL}"
+          fi
           {
             echo "version=$version"
             echo "mc=$mc"
             echo "tag=$tag"
+            echo "release=$release"
             echo "java=$(prop java_version)"
           } >> "$GITHUB_OUTPUT"
+
+      - name: Read the changelog from the default branch
+        id: notes
+        shell: bash
+        env:
+          VERSION: ${{ steps.facts.outputs.version }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          source="$(git rev-parse "origin/$DEFAULT_BRANCH")"
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          mkdir -p build
+          for lang in en zh; do
+            file="changelogs/${VERSION}.${lang}.md"
+            if ! git show "$source:$file" > "build/changelog.$lang.md" || ! grep -q '[^[:space:]]' "build/changelog.$lang.md"; then
+              echo "::error::$DEFAULT_BRANCH 分支的 $file 缺失或为空,请写好两种语言的公告再发版"
+              exit 1
+            fi
+          done
+          { cat build/changelog.en.md; printf '\n---\n\n'; cat build/changelog.zh.md; } > build/changelog.md
 
       # 能不能发,判据是 Build 工作流对这个提交的结论。这里不再跑一遍测试。
       - name: Require a green Build on this commit
@@ -110,32 +137,6 @@ jobs:
         id: jars
         shell: bash
         run: echo "loaders=$(ls build/release | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
-
-      # 更新日志:上一个版本以来的 feat 与 fix 提交。publish/release/ci/build 这几个 scope
-      # 改的是发版机制本身,玩家用不上,不收。
-      - name: Write changelog
-        shell: bash
-        env:
-          MC: ${{ steps.facts.outputs.mc }}
-        run: |
-          set -euo pipefail
-          prev="$(git describe --tags --abbrev=0 --match "v*-${MC}" --match "v*-${MC}-*" HEAD 2>/dev/null || true)"
-          if [ -z "$prev" ]; then
-            echo "First Chiikawa release for Minecraft ${MC}." > build/changelog.md
-            exit 0
-          fi
-          section() {
-            local lines
-            lines="$(git log --no-merges --format=%s "${prev}..HEAD" \
-              | grep -E "^$1(\([^)]*\))?!?: " \
-              | grep -vE "^$1\((publish|release|ci|build)\)" \
-              | sed -E "s/^$1(\([^)]*\))?!?: /- /" \
-              | awk '!seen[$0]++' || true)"
-            [ -z "$lines" ] || printf '### %s\n\n%s\n\n' "$2" "$lines"
-          }
-          { section feat "New features"; section fix "Fixes"; } > build/changelog.md
-          [ -s build/changelog.md ] || echo "Maintenance release." > build/changelog.md
-          cat build/changelog.md
 
       - name: Keep the jars and changelog for the next jobs
         uses: actions/upload-artifact@v7
@@ -201,3 +202,33 @@ jobs:
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
           curseforge-id: 1106419
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+
+  release:
+    needs: [build, upload]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: build
+
+      - name: Add this Minecraft version to the shared GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE: ${{ needs.build.outputs.release }}
+          SOURCE: ${{ needs.build.outputs.source }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          set -euo pipefail
+          page="v$RELEASE"
+          flags=()
+          [ "$CHANNEL" = release ] || flags+=(--prerelease)
+          # 共用 tag 指向读取公告时的默认分支提交。并发创建时,只有确认同名 Release 已存在才能继续。
+          exists() { gh release view "$page" > /dev/null 2>&1; }
+          exists \
+            || gh release create "$page" --target "$SOURCE" --title "Chiikawa $RELEASE" \
+                 --notes-file build/changelog.md "${flags[@]}" \
+            || exists
+          gh release upload "$page" build/release/*/*.jar --clobber
