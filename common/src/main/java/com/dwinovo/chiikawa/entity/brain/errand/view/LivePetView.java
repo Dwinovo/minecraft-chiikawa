@@ -453,7 +453,7 @@ public final class LivePetView implements PetView {
     private Optional<GlobalPos> findShopWorthVisiting() {
         return NearestShop.of(pet)
             .filter(shop -> ShopBasket.wantsAnything(personality(), shop.catalog(),
-                Wallet.count(pet.getBackpack()), ShopBasket.carriedIn(pet.getBackpack())))
+                Wallet.count(pet.carriedItems()), ShopBasket.carriedIn(pet.carriedItems())))
             .map(shop -> GlobalPos.of(pet.level().dimension(), shop.getBlockPos()));
     }
 

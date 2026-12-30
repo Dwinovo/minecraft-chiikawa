@@ -14,10 +14,8 @@ import org.junit.jupiter.api.Test;
 
 /** Where a pet puts things: its own pockets, and the bag's only while it wears one, never the hand or the bag's slot. */
 class PetPocketsTest {
-    private static final int FIRST_POCKET = AbstractPet.BAG_SLOT + 1;
     /** An emerald's stack size, which the game only knows once the items have their components. */
     private static int stackSize;
-    private static final int POCKETS = AbstractPet.BACKPACK_SIZE - FIRST_POCKET;
 
     private final SimpleContainer backpack = new SimpleContainer(AbstractPet.FULL_BACKPACK_SIZE);
     private boolean wearingBag;
@@ -32,7 +30,7 @@ class PetPocketsTest {
     }
 
     private void fillPockets(ItemStack stack) {
-        for (int slot = FIRST_POCKET; slot < AbstractPet.BACKPACK_SIZE; slot++) {
+        for (int slot = 0; slot < AbstractPet.BACKPACK_SIZE; slot++) {
             backpack.setItem(slot, stack.copy());
         }
     }
@@ -47,20 +45,20 @@ class PetPocketsTest {
     }
 
     @Test
-    void a_stack_goes_into_a_pocket_and_the_hand_stays_empty() {
+    void a_stack_goes_into_the_first_pocket() {
         ItemStack left = pockets.stow(new ItemStack(Items.EMERALD, 24));
 
         assertTrue(left.isEmpty());
-        assertTrue(backpack.getItem(AbstractPet.MAINHAND_SLOT).isEmpty());
-        assertEquals(24, backpack.getItem(FIRST_POCKET).getCount());
+        assertEquals(24, backpack.getItem(0).getCount());
     }
 
     @Test
-    void the_slot_for_the_bag_stays_empty() {
+    void different_items_go_in_consecutive_pockets() {
         pockets.stow(new ItemStack(Items.EMERALD, 24));
         pockets.stow(new ItemStack(Items.WHEAT, 5));
 
-        assertTrue(backpack.getItem(AbstractPet.BAG_SLOT).isEmpty());
+        assertTrue(backpack.getItem(0).is(Items.EMERALD));
+        assertTrue(backpack.getItem(1).is(Items.WHEAT));
     }
 
     @Test
@@ -71,8 +69,6 @@ class PetPocketsTest {
 
         assertEquals(24, left.getCount());
         assertTrue(bagSlotsEmpty());
-        assertTrue(backpack.getItem(AbstractPet.MAINHAND_SLOT).isEmpty());
-        assertTrue(backpack.getItem(AbstractPet.BAG_SLOT).isEmpty());
     }
 
     @Test
@@ -84,19 +80,17 @@ class PetPocketsTest {
 
         assertTrue(left.isEmpty());
         assertEquals(24, backpack.getItem(AbstractPet.BACKPACK_SIZE).getCount());
-        assertTrue(backpack.getItem(AbstractPet.MAINHAND_SLOT).isEmpty());
-        assertTrue(backpack.getItem(AbstractPet.BAG_SLOT).isEmpty());
     }
 
     @Test
     void a_stack_that_matches_is_filled_before_an_empty_slot_is_used() {
-        backpack.setItem(FIRST_POCKET + 3, new ItemStack(Items.EMERALD, 40));
+        backpack.setItem(3, new ItemStack(Items.EMERALD, 40));
 
         ItemStack left = pockets.stow(new ItemStack(Items.EMERALD, 30));
 
         assertTrue(left.isEmpty());
-        assertEquals(stackSize, backpack.getItem(FIRST_POCKET + 3).getCount());
-        assertEquals(6, backpack.getItem(FIRST_POCKET).getCount());
+        assertEquals(stackSize, backpack.getItem(3).getCount());
+        assertEquals(6, backpack.getItem(0).getCount());
     }
 
     @Test
@@ -107,7 +101,7 @@ class PetPocketsTest {
         pockets.stow(new ItemStack(Items.EMERALD, 5));
 
         assertEquals(15, backpack.getItem(AbstractPet.BACKPACK_SIZE + 2).getCount());
-        assertTrue(backpack.getItem(FIRST_POCKET).isEmpty());
+        assertTrue(backpack.getItem(0).isEmpty());
     }
 
     @Test
@@ -117,10 +111,8 @@ class PetPocketsTest {
 
         ItemStack left = pockets.stow(given);
 
-        assertEquals(30 - POCKETS, left.getCount());
+        assertEquals(30 - AbstractPet.BACKPACK_SIZE, left.getCount());
         assertEquals(30, given.getCount());
-        assertTrue(backpack.getItem(AbstractPet.MAINHAND_SLOT).isEmpty());
-        assertTrue(backpack.getItem(AbstractPet.BAG_SLOT).isEmpty());
         assertTrue(bagSlotsEmpty());
     }
 
@@ -129,15 +121,15 @@ class PetPocketsTest {
         ItemStack left = pockets.stow(new ItemStack(Items.EMERALD, stackSize + 10));
 
         assertTrue(left.isEmpty());
-        assertEquals(stackSize, backpack.getItem(FIRST_POCKET).getCount());
-        assertEquals(10, backpack.getItem(FIRST_POCKET + 1).getCount());
+        assertEquals(stackSize, backpack.getItem(0).getCount());
+        assertEquals(10, backpack.getItem(1).getCount());
     }
 
     @Test
     void room_is_what_stow_would_take() {
         fillPockets(new ItemStack(Items.DIRT, 64));
-        backpack.setItem(FIRST_POCKET, new ItemStack(Items.EMERALD, stackSize - 4));
-        backpack.setItem(FIRST_POCKET + 1, ItemStack.EMPTY);
+        backpack.setItem(0, new ItemStack(Items.EMERALD, stackSize - 4));
+        backpack.setItem(1, ItemStack.EMPTY);
 
         assertEquals(4 + stackSize, pockets.roomFor(new ItemStack(Items.EMERALD, 2 * stackSize)));
         assertEquals(5, pockets.roomFor(new ItemStack(Items.EMERALD, 5)));
